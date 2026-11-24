@@ -8,6 +8,7 @@ import contextlib
 import functools
 import http.server
 import json
+import sys
 import os
 import re
 from pathlib import Path
@@ -80,6 +81,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 def main():
     root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0,str(root / "tests"))
     # Catch missing dictionary entries instead of silently accepting fallback text.
     catalogs = (root / 'js/i18n.js').read_text(encoding='utf-8')
     sections = re.split(r"    (?:'pt-BR'|en|es): \{", catalogs)[1:]
@@ -130,7 +132,11 @@ def main():
           const browserLanguage = new URLSearchParams(location.search).get('browserLanguage') || 'en-US';
           Object.defineProperty(navigator, 'language', { value: browserLanguage });
           Object.defineProperty(navigator, 'languages', { value: [browserLanguage] });
-          window.setInterval = fn => { window.uiTick = fn; return 1; };
+          window.uiNow = 0;
+          window.uiEpoch = Date.now();
+          Date.now = () => uiEpoch + uiNow;
+          Object.defineProperty(performance, 'now', { value: () => uiNow });
+          window.setInterval = fn => { window.uiTick = () => { uiNow += 1000; fn(); }; return 1; };
           window.clearInterval = () => { window.uiTick = null; };
           window.uiNotifications = 0;
           window.uiMessages = [];
@@ -161,6 +167,21 @@ def main():
             (artifacts / name).write_bytes(base64.b64decode(image['data']))
 
         capture('desktop-dark.png')
+        if os.environ.get('POMODORO_RECOMMENDATIONS_ONLY') == '1':
+            from recommendations_check import run as run_recommendations
+            run_recommendations(client,capture)
+            print(f'Screenshots: {artifacts}')
+            return
+        if os.environ.get('POMODORO_METHODS_ONLY') == '1':
+            from methods_check import run as run_methods
+            run_methods(client,capture)
+            print(f'Screenshots: {artifacts}')
+            return
+        if os.environ.get('POMODORO_ANALYTICS_ONLY') == '1':
+            from analytics_check import run as run_analytics
+            run_analytics(client,capture)
+            print(f'Screenshots: {artifacts}')
+            return
         client.js('$("startPauseBtn").click(); uiTick()')
         assert client.js('$("timeDisplay").textContent') == '24:59'
         assert client.js('document.documentElement.dataset.running') == 'true'
@@ -298,7 +319,7 @@ def main():
             client.js('$("startPauseBtn").click()')
             count = client.js('$("pomodoroCount").textContent')
             client.call('Page.reload')
-            time.sleep(.2)
+            time.sleep(.5)
             client.js('window.$ = id => document.getElementById(id)')
             assert client.js('document.documentElement.lang') == locale
             assert client.js('$("pomodoroCount").textContent') == count
@@ -318,13 +339,13 @@ def main():
         for browser, locale in [('pt-PT', 'pt-BR'), ('en-GB', 'en'), ('es-MX', 'es'), ('fr-FR', 'pt-BR')]:
             client.js('localStorage.removeItem("pomodoro.language.v1")')
             client.call('Page.navigate', {'url': f'http://127.0.0.1:{server.server_port}/index.html?browserLanguage={browser}'})
-            time.sleep(.2)
+            time.sleep(.5)
             client.js('window.$ = id => document.getElementById(id)')
             assert client.js('document.documentElement.lang') == locale
             assert client.js('document.querySelectorAll(".task-item").length') == 2
             assert client.js('uiErrors') == []
         client.js('localStorage.setItem("pomodoro.language.v1", "invalid"); location.reload()')
-        time.sleep(.2)
+        time.sleep(.5)
         assert client.js('document.documentElement.lang') == 'pt-BR'
         # Checkbox labels describe the next action, including after language
         # changes and reloads. Keep user text and all other task fields intact.
@@ -357,7 +378,7 @@ def main():
                 client.js(f'PomodoroI18n.setLanguage("{locale}")')
                 assert client.js('uiErrors') == []
                 client.call('Page.reload')
-                time.sleep(.2)
+                time.sleep(.5)
                 assert client.js('document.documentElement.lang') == locale
                 assert client.js('document.querySelectorAll(".task-item input")[1].checked') is done
                 assert client.js('document.querySelectorAll(".task-item input")[1].getAttribute("aria-label")') == actions[1 if done else 0] + original_text
@@ -456,7 +477,7 @@ def main():
                 client.js(f'localStorage.setItem("pomodoro.theme.v1", "{saved_theme}")')
             client.call('Emulation.setEmulatedMedia', {'features': [{'name': 'prefers-color-scheme', 'value': system}]})
             client.call('Page.reload')
-            time.sleep(.2)
+            time.sleep(.5)
             assert client.js('uiThemeBeforeStyles') == expected_theme
             assert client.js('document.documentElement.dataset.theme') == expected_theme
             assert client.js('PomodoroThemes.getTheme()') == expected_theme
@@ -464,6 +485,206 @@ def main():
             assert client.js('localStorage.getItem("pomodoro.theme.v1")') == saved_theme
             assert client.js('document.documentElement.lang') == 'es'
             assert client.js('uiErrors') == []
+
+        # Advanced tasks: start with legacy data, exercising migration and validation.
+        def reload_tasks(data):
+            client.js('localStorage.setItem("pomodoro.tasks.v1",'+json.dumps(json.dumps(data))+'); localStorage.removeItem("pomodoro.tasks.preferences.v1")')
+            client.call('Page.reload')
+            time.sleep(.3)
+            client.js('window.$ = id => document.getElementById(id)')
+
+        reload_tasks([{'id':'old','text':'Legacy','done':True}, None, {'text':''}, {'id':'old','text':'Second'}])
+        migrated=client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))')
+        assert len(migrated)==2 and migrated[0]['id']=='old' and migrated[0]['done']
+        assert migrated[1]['id']!='old' and migrated[0]['estimatedPomodoros']==1
+        assert migrated[0]['createdAt'] and migrated[0]['completedPomodoros']==0
+        client.js('$("taskAdvanced").click()')
+        assert client.js('$("taskDialog").open && document.activeElement.id === "taskTitle"')
+        client.js('$("taskTitle").value="Alpha"; $("taskDescription").value="Keep <b>literal</b>"; $("taskPriority").value="high"; $("taskDue").value="2020-01-02"; $("taskCategory").value="Work"; $("taskEstimate").value=2; $("taskEditor").requestSubmit()')
+        created=client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[2]')
+        assert created['text']=='Alpha' and created['priority']=='high' and created['category']=='Work' and created['dueDate']=='2020-01-02'
+        assert client.js('!!document.querySelector(".task-overdue") && !document.querySelector(".task-description b")')
+        client.js('document.querySelectorAll(".task-edit")[2].click(); $("taskTitle").value="Alpha edited"; $("taskEditor").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[2].id')==created['id']
+        client.js('$("taskFilter").value="completed"; $("taskFilter").dispatchEvent(new Event("change"))')
+        assert client.js('document.querySelectorAll(".task-item").length')==1
+        client.js('$("taskFilter").value="pending"; $("taskFilter").dispatchEvent(new Event("change")); $("taskSort").value="priority"; $("taskSort").dispatchEvent(new Event("change"))')
+        assert client.js('document.querySelector(".task-text").textContent')=='Alpha edited'
+        for option in ['due','title','created']:
+            client.js(f'$("taskSort").value="{option}"; $("taskSort").dispatchEvent(new Event("change"))')
+            expected='Second' if option=='created' else 'Alpha edited'
+            assert client.js('document.querySelector(".task-text").textContent')==expected
+        client.js('$("taskFilter").value="all"; $("taskFilter").dispatchEvent(new Event("change")); document.querySelectorAll(".task-focus")[2].click()')
+        assert client.js('$("activeTask").textContent.includes("Alpha edited")')
+        # A session owns the selected ID across pause/resume and selection changes.
+        client.js('$("settingsBtn").click(); $("focusInput").value=1; $("autoStartInput").checked=false; $("soundInput").checked=false; $("saveSettingsBtn").click(); document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); window.staleTick=uiTick; uiTick(); $("startPauseBtn").click(); document.querySelectorAll(".task-focus")[1].click(); $("startPauseBtn").click(); for(let i=0;i<59;i++)uiTick(); staleTick(); staleTick()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[2].completedPomodoros')==1
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[1].completedPomodoros')==0
+        # Breaks, reset, skip, cancelled modes and deleted targets never earn progress.
+        client.js('$("startPauseBtn").click(); for(let i=0;i<60;i++)uiTick(); $("startPauseBtn").click(); uiTick(); $("resetBtn").click(); staleTick(); $("startPauseBtn").click(); $("skipBtn").click(); document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); document.querySelector("[data-mode=short]").click()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[1].completedPomodoros')==0
+        client.js('document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); document.querySelectorAll(".task-delete")[1].click(); document.querySelectorAll(".task-focus")[1].click(); for(let i=0;i<60;i++)uiTick()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[1].completedPomodoros')==1
+        # Estimates are informational: exceeding them does not complete the task.
+        client.js('document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); for(let i=0;i<60;i++)uiTick(); document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); for(let i=0;i<60;i++)uiTick()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[1].completedPomodoros')==3
+        assert not client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[1].done')
+        client.js('$("taskSort").value="priority"; $("taskSort").dispatchEvent(new Event("change")); $("taskFilter").value="pending"; $("taskFilter").dispatchEvent(new Event("change"))')
+        client.call('Page.reload'); time.sleep(.3)
+        client.js('window.$ = id => document.getElementById(id)')
+        assert client.js('$("taskFilter").value==="pending" && $("taskSort").value==="priority" && $("activeTask").textContent.includes("Alpha edited")')
+        for locale in ['pt-BR','en','es']:
+            for theme in ['light','dark']:
+                client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}"); $("taskAdvanced").focus(); $("taskAdvanced").click()')
+                for width in [320,768,1440]:
+                    client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=800,deviceScaleFactor=1,mobile=width==320))
+                    assert client.js('document.documentElement.scrollWidth <= innerWidth && $("taskDialog").scrollWidth <= $("taskDialog").clientWidth')
+                client.call('Input.dispatchKeyEvent',{'type':'keyDown','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
+                time.sleep(.1)
+                assert client.js('!$("taskDialog").open && document.activeElement.id==="taskAdvanced"')
+        reload_tasks({'invalid':True})
+        assert client.js('document.querySelectorAll(".task-item").length')==0
+        client.js('localStorage.setItem("pomodoro.tasks.v1","{broken")')
+        client.call('Page.reload');time.sleep(.3)
+        assert client.js('!!document.querySelector(".task-empty") && uiErrors.length===0')
+
+        # Optional estimates are independent of Pomodoro counts and advanced edits.
+        reload_tasks([{'id':'legacy-duration','text':'Legacy duration','done':False},
+                      {'id':'invalid-duration','text':'Invalid duration','estimatedMinutes':-2},
+                      {'id':'fraction-duration','text':'Fraction duration','estimatedMinutes':1.5}])
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1")).every(task=>task.estimatedMinutes===0)')
+        assert client.js('$("quickDurationSelect").value')=='0'
+        client.js('$("taskInput").value="Without estimate"; $("taskForm").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[3].estimatedMinutes')==0
+        for minutes in [15,25,30,45,60,90,120]:
+            client.js(f'$("quickDurationSelect").value="{minutes}"; $("quickDurationSelect").dispatchEvent(new Event("change")); $("taskInput").value="Preset {minutes}"; $("taskForm").requestSubmit()')
+            assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1")).at(-1).estimatedMinutes')==minutes
+        assert client.js('$("pendingDuration").textContent.includes("6 h 25 min")')
+        client.js('$("quickDurationSelect").value="custom"; $("quickDurationSelect").dispatchEvent(new Event("change")); $("quickDurationHours").value=1; $("quickDurationMinutes").value=40; $("taskInput").value="Custom"; $("taskForm").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1")).at(-1).estimatedMinutes')==100
+        client.js('$("quickDurationMinutes").value=60; $("taskInput").value="Invalid custom"; $("taskForm").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1")).length')==12
+        client.js('$("quickDurationMinutes").value=0; $("quickDurationHours").value=-1; $("taskForm").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1")).length')==12
+        # Duration editing stays inline and restores keyboard focus after saving.
+        client.js('document.querySelectorAll(".task-duration")[11].click()')
+        assert client.js('!$("taskDialog").open && document.activeElement.id==="editDurationSelect"')
+        client.js('$("editDurationHours").value=2; $("editDurationMinutes").value=5; document.querySelector(".duration-inline").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[11].estimatedMinutes')==125
+        assert client.js('document.activeElement.classList.contains("task-duration")')
+        assert client.js('$("pendingDuration").textContent.includes("8 h 30 min")')
+        client.js('document.querySelectorAll(".task-item > input")[11].click()')
+        assert client.js('$("pendingDuration").textContent.includes("6 h 25 min")')
+        client.js('document.querySelectorAll(".task-item > input")[11].click()')
+        assert client.js('$("pendingDuration").textContent.includes("8 h 30 min")')
+        client.js('document.querySelectorAll(".task-edit")[11].click(); $("taskTitle").value="Custom renamed"; $("taskEditor").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[11].estimatedMinutes')==125
+        client.js('document.querySelectorAll(".task-duration")[11].click(); $("editDurationSelect").value="0"; $("editDurationSelect").dispatchEvent(new Event("change")); document.querySelector(".duration-inline").requestSubmit()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[11].estimatedMinutes')==0
+        assert client.js('$("pendingDuration").textContent.includes("6 h 25 min")')
+        client.js('document.querySelectorAll(".task-duration")[11].click(); $("editDurationSelect").value="30"; document.querySelector(".duration-cancel").click()')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[11].estimatedMinutes')==0
+        client.js('document.querySelectorAll(".task-delete")[10].click()')
+        assert client.js('$("pendingDuration").textContent.includes("4 h 25 min")')
+        client.js('$("taskFilter").value="completed"; $("taskFilter").dispatchEvent(new Event("change"))')
+        assert client.js('!!document.querySelector(".task-empty") && $("pendingDuration").textContent.includes("4 h 25 min")')
+        client.call('Page.reload'); time.sleep(.5)
+        client.js('window.$ = id => document.getElementById(id); $("taskFilter").value="all"; $("taskFilter").dispatchEvent(new Event("change"))')
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[9].estimatedMinutes')==90
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[10].text')=='Custom renamed'
+        for locale in ['pt-BR','en','es']:
+            for theme in ['light','dark']:
+                client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}"); $("quickDurationSelect").value="custom"; $("quickDurationSelect").dispatchEvent(new Event("change")); document.querySelectorAll(".task-duration")[9].click()')
+                assert client.js('$("quickDurationSelect").getAttribute("aria-label") === PomodoroI18n.t("duration.label")')
+                assert client.js('$("quickDurationSelect").options[0].textContent === PomodoroI18n.t("duration.none")')
+                assert client.js('$("pendingDuration").textContent === PomodoroI18n.t("duration.total",{duration:PomodoroI18n.t("duration.mixedFormat",{hours:4,minutes:25})})')
+                for width in [320,375,768,1440]:
+                    client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=800,deviceScaleFactor=1,mobile=width<400))
+                    assert client.js('document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll(".duration-picker")].every(n=>n.getBoundingClientRect().right <= innerWidth)')
+                # Live translation preserves the unsaved custom hours and minutes.
+                client.js('$("editDurationHours").value=3; PomodoroI18n.setLanguage("en")')
+                assert client.js('$("editDurationHours").value')=='3'
+                client.call('Input.dispatchKeyEvent',{'type':'keyDown','key':'Escape','code':'Escape','windowsVirtualKeyCode':27})
+                assert client.js('!document.querySelector(".duration-inline")')
+        assert client.js('uiErrors')==[]
+
+        # Incremental monotonic checkpoints: partial work survives every exit path.
+        reload_tasks([{'id':'time-a','text':'Time A','estimatedMinutes':1},
+                      {'id':'time-b','text':'Time B'},
+                      {'id':'invalid-time','text':'Invalid time','actualFocusMs':-1}])
+        client.js('PomodoroI18n.setLanguage("en"); $("settingsBtn").click(); $("focusInput").value=1; $("autoStartInput").checked=false; $("soundInput").checked=false; $("saveSettingsBtn").click(); document.querySelectorAll(".task-focus")[0].click()')
+        def actual(index):
+            return client.js(f'JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[{index}].actualFocusMs')
+        assert actual(0)==0 and actual(2)==0
+        client.js('$("startPauseBtn").click(); window.timeStale=uiTick; for(let i=0;i<20;i++)uiTick(); uiNow+=250; $("startPauseBtn").click()')
+        assert actual(0)==20250
+        client.js('timeStale(); uiNow+=60000; document.dispatchEvent(new Event("pomodoro:taskwillchange"))')
+        assert actual(0)==20250
+        client.js('$("startPauseBtn").click(); for(let i=0;i<10;i++)uiTick(); uiNow+=250; document.querySelectorAll(".task-focus")[1].click(); for(let i=0;i<5;i++)uiTick(); uiNow+=125; $("startPauseBtn").click()')
+        assert actual(0)==30500 and actual(1)==5125
+        client.js('$("startPauseBtn").click(); uiNow+=500; $("resetBtn").click()')
+        assert actual(1)==5625
+        assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[1].completedPomodoros')==0
+        client.js('document.querySelector("[data-mode=short]").click(); $("startPauseBtn").click(); for(let i=0;i<5;i++)uiTick(); $("skipBtn").click(); $("startPauseBtn").click(); for(let i=0;i<10;i++)uiTick(); uiNow+=375; dispatchEvent(new Event("pagehide")); dispatchEvent(new Event("pagehide"))')
+        assert actual(1)==16000
+        assert client.js('document.documentElement.dataset.running')=='false'
+        client.call('Page.reload');time.sleep(.5)
+        client.js('window.$ = id => document.getElementById(id); uiNow+=900000')
+        assert actual(0)==30500 and actual(1)==16000
+        # Count delayed active ticks, flush mode changes, and keep fractional work.
+        client.js('$("startPauseBtn").click(); uiNow+=6000; uiTick(); uiNow+=250; document.querySelector("[data-mode=short]").click()')
+        assert actual(1)==23250
+        client.js('document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); uiNow+=125; dispatchEvent(new Event("beforeunload")); dispatchEvent(new Event("beforeunload")); $("resetBtn").click()')
+        assert actual(1)==23375
+        # Changing an estimate after focus began preserves its original baseline.
+        client.js('document.querySelectorAll(".task-duration")[0].click(); $("editDurationSelect").value="custom"; $("editDurationSelect").dispatchEvent(new Event("change")); $("editDurationHours").value=0; $("editDurationMinutes").value=2; document.querySelector(".duration-inline").requestSubmit(); document.querySelectorAll(".task-edit")[0].click()')
+        assert client.js('$("taskTimeDetails").textContent.includes("Original estimate: 1 min") && $("taskTimeDetails").textContent.includes("0.49 min less (49.17%)")')
+        client.js('$("taskClose").click(); document.querySelectorAll(".task-item > input")[0].click()')
+        assert client.js('document.querySelector(".task-time-comparison").classList.contains("time-under")')
+        client.js('$("taskFilter").value="completed"; $("taskFilter").dispatchEvent(new Event("change"))')
+        assert client.js('document.querySelector(".task-actual").textContent')=='Focused: 0.51 min'
+        client.call('Page.reload');time.sleep(.5)
+        client.js('window.$ = id => document.getElementById(id)')
+        assert client.js('document.querySelector(".task-time-comparison").textContent')=='0.49 min less (49.17%)'
+        # Exact/under/over math and unestimated work, in all locales and both themes.
+        reload_tasks([{'id':'under','text':'Under','estimatedMinutes':1,'actualFocusMs':30000,'done':True},
+                      {'id':'exact','text':'Exact','estimatedMinutes':1,'actualFocusMs':60000,'done':True},
+                      {'id':'over','text':'Over','estimatedMinutes':1,'actualFocusMs':90000,'done':True},
+                      {'id':'none','text':'No estimate','actualFocusMs':60000}])
+        assert client.js('document.querySelectorAll(".task-time-comparison").length')==3
+        assert client.js('document.querySelectorAll(".task-time-progress").length')==0
+        for locale in ['pt-BR','en','es']:
+            for theme in ['light','dark']:
+                client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}")')
+                half='0.5' if locale=='en' else '0,5'
+                assert client.js('document.querySelector(".time-under.task-time-comparison").textContent')==client.js(f'PomodoroI18n.t("tracking.under",{{minutes:"{half}",percent:50}})')
+                assert client.js('document.querySelector(".time-over.task-time-comparison").textContent')==client.js(f'PomodoroI18n.t("tracking.over",{{minutes:"{half}",percent:50}})')
+                assert client.js('document.querySelector(".time-exact.task-time-comparison").textContent === PomodoroI18n.t("tracking.exact")')
+                for index in [0,1,2,3]:
+                    client.js(f'document.querySelectorAll(".task-edit")[{index}].click()')
+                    assert client.js('$("taskTimeDetails").querySelectorAll("p").length')==(2 if index==3 else 4)
+                    for width in [320,768,1440]:
+                        client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=800,deviceScaleFactor=1,mobile=width==320))
+                        assert client.js('document.documentElement.scrollWidth<=innerWidth && $("taskDialog").scrollWidth<=$("taskDialog").clientWidth')
+                    client.js('$("taskClose").click()')
+        # Reopening preserves history; new full sessions add exactly 60 seconds.
+        client.js('document.querySelectorAll(".task-item > input")[2].click(); document.querySelectorAll(".task-focus")[2].click(); document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); window.completedStale=uiTick; for(let i=0;i<60;i++)uiTick(); completedStale(); completedStale()')
+        assert actual(2)==150000
+        assert not client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[2].done')
+        assert client.js('document.querySelectorAll(".task-time-progress").length')==1
+        # Completing a running task checkpoints first and stops further accrual.
+        client.js('document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); uiNow+=250; document.querySelectorAll(".task-item > input")[2].click(); for(let i=0;i<5;i++)uiTick(); $("resetBtn").click()')
+        assert actual(2)==150250
+        assert client.js('uiErrors')==[]
+        from analytics_check import run as run_analytics
+        run_analytics(client, capture)
+        from methods_check import run as run_methods
+        run_methods(client, capture)
+        from recommendations_check import run as run_recommendations
+        run_recommendations(client, capture)
+        print('PASS: actual focus checkpoints, fractional partial sessions, pause/idle/break exclusion, switching, resets, reloads, duplicate guards, frozen estimates, difference math and completed history.')
+        print('PASS: duration presets/custom values, validation, inline editing/cancellation, pending totals, advanced compatibility, migration, persistence, translations and responsive controls.')
+        print('PASS: advanced task CRUD, fields, sorting/filtering, migration, persistence, session ownership and duplicate guards, themes/locales, mobile dialog and keyboard focus.')
         print('PASS: synchronized theme selector/button, theme persistence/legacy preferences, system detection before CSS, theme keyboard controls, theme/language independence, and existing timer/tasks/i18n/audio/notification/responsiveness regression checks.')
         print(f'Screenshots: {artifacts}')
     finally:

@@ -9,12 +9,15 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍅</text></svg>" />
   <script src="./js/themes.js"></script>
   <link rel="stylesheet" href="./css/style.css" />
+  <link rel="stylesheet" href="./css/analytics.css" />
+  <link rel="stylesheet" href="./css/methods.css" />
 </head>
 <body>
   <div class="app">
     <header class="header">
       <div class="brand"><span class="brand-mark" aria-hidden="true">◷</span><div><h1 data-i18n="app.name">Pomodoro Timer</h1><p data-i18n="brand.subtitle">A little structure. A lot more focus.</p></div></div>
       <div class="header-actions">
+        <button id="analyticsBtn" class="icon-btn" data-i18n-title="analytics.open" data-i18n-aria-label="analytics.open" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg></button>
         <button id="themeBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">☀</button>
         <button data-i18n-title="settings.open" data-i18n-aria-label="settings.open" id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
       </div>
@@ -23,6 +26,7 @@
     <main class="workspace">
       <section data-i18n-aria-label="timer.region" class="focus-panel panel" aria-label="Session timer">
         <div class="panel-heading"><h2 data-i18n="timer.heading">Your focus space</h2><span class="session-status" id="sessionStatus" role="status">Ready when you are</span></div>
+        <button id="methodBtn" class="task-action method-selector" aria-haspopup="dialog"></button>
         <div data-i18n-aria-label="timer.modeGroup" class="modes" role="group" aria-label="Session mode">
           <button class="mode-btn active" data-i18n="mode.focus" data-mode="focus" aria-pressed="true">Focus</button>
           <button class="mode-btn" data-i18n="mode.short" data-mode="short" aria-pressed="false">Short Break</button>
@@ -40,6 +44,7 @@
             <div data-i18n="timer.mantra" class="pomodoroLabel">ONE THING AT A TIME</div>
           </div>
         </div>
+        <p id="activeTask" class="active-task" role="status"></p>
         <div class="controls">
           <button data-i18n-title="timer.reset" data-i18n-aria-label="timer.reset" id="resetBtn" class="ctrl-btn secondary" title="Reset" aria-label="Reset session">
             <svg xmlns="http://www.w3.org/2000/svg" width="1.7em" height="1.7em" viewBox="0 0 512 512">
@@ -54,6 +59,7 @@
             </svg>
           </button>
         </div>
+        <button id="flowFinish" class="task-action flow-finish" type="button" data-i18n="methods.finish" hidden></button>
         <p data-i18n="timer.note" class="timer-note">Small steps. Meaningful progress.</p>
       </section>
       <aside data-i18n-aria-label="tasks.region" class="side-panel" aria-label="Tasks and daily progress">
@@ -63,9 +69,17 @@
           <form id="taskForm" class="task-form">
             <label data-i18n="tasks.new" class="sr-only" for="taskInput">New task</label>
             <input data-i18n-placeholder="tasks.placeholder" type="text" id="taskInput" placeholder="What needs your focus?" maxlength="120" autocomplete="off" />
+            <div id="quickDuration" class="duration-picker"></div>
             <button data-i18n-title="tasks.add" data-i18n-aria-label="tasks.add" type="submit" aria-label="Add task" title="Add task">+</button>
           </form>
+          <button type="button" id="taskAdvanced" class="task-action" data-i18n="tasks.advanced"></button>
+          <div class="task-toolbar">
+            <label><span data-i18n="tasks.filter"></span><select id="taskFilter"><option value="all" data-i18n="tasks.all"></option><option value="pending" data-i18n="tasks.pending"></option><option value="completed" data-i18n="tasks.completed"></option></select></label>
+            <label><span data-i18n="tasks.sort"></span><select id="taskSort"><option value="created" data-i18n="tasks.created"></option><option value="priority" data-i18n="tasks.priority"></option><option value="due" data-i18n="tasks.due"></option><option value="title" data-i18n="tasks.title"></option></select></label>
+          </div>
+          <p id="taskStorageError" role="status" data-i18n="tasks.storageError" hidden></p>
           <ul id="taskList" class="task-list"></ul>
+          <p id="pendingDuration" class="pending-duration" role="status" aria-live="polite"></p>
         </section>
         <section class="pomodoro panel" aria-labelledby="progressHeading">
           <div class="panel-heading"><h2 data-i18n="progress.heading" id="progressHeading">A little better, every day</h2><span class="progress-icon" aria-hidden="true">◷</span></div>
@@ -136,7 +150,34 @@
       <button data-i18n="settings.save" id="saveSettingsBtn" class="ctrl-btn primary full-width">Save settings</button>
     </div>
   </div>
+  <dialog id="taskDialog" class="task-dialog panel" aria-labelledby="taskDialogTitle">
+    <form id="taskEditor">
+      <div class="panel-heading"><h2 id="taskDialogTitle"></h2><button type="button" id="taskClose" class="task-action" data-i18n="tasks.close"></button></div>
+      <label><span data-i18n="tasks.title"></span><input id="taskTitle" required maxlength="120" autocomplete="off" /></label>
+      <label><span data-i18n="tasks.descriptionField"></span><textarea id="taskDescription" maxlength="2000" rows="2"></textarea></label>
+      <div class="task-fields">
+        <label><span data-i18n="tasks.priority"></span><select id="taskPriority"><option value="low" data-i18n="tasks.low"></option><option value="medium" data-i18n="tasks.medium"></option><option value="high" data-i18n="tasks.high"></option></select></label>
+        <label><span data-i18n="tasks.due"></span><input type="date" id="taskDue" /></label>
+        <label><span data-i18n="tasks.category"></span><input id="taskCategory" maxlength="80" /></label>
+        <label><span data-i18n="tasks.estimate"></span><input type="number" id="taskEstimate" min="1" max="9999" required value="1" /></label>
+        <label><span data-i18n="tasks.sessionsDone"></span><input type="number" id="taskCompleted" min="0" max="999999" required value="0" /></label>
+      </div>
+      <section id="taskTimeDetails" class="task-time-details" aria-live="polite" hidden></section>
+      <p class="section-description" data-i18n="tasks.sessionHint"></p>
+      <button type="submit" class="ctrl-btn primary full-width" data-i18n="tasks.save"></button>
+    </form>
+  </dialog>
   <script src="./js/i18n.js"></script>
+  <script src="./js/methods.js"></script>
+  <script src="./js/analytics-store.js"></script>
+  <script src="./js/tasks.js"></script>
   <script src="./js/script.js"></script>
+  <script src="./js/analytics-model.js"></script>
+  <script src="./js/recommendations.js"></script>
+  <script src="./js/recommendation-state.js"></script>
+  <script src="./js/recommendation-ui.js"></script>
+  <script src="./js/method-analytics.js"></script>
+  <script src="./js/method-ui.js"></script>
+  <script src="./js/analytics.js"></script>
 </body>
 </html>

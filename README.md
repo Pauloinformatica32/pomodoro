@@ -119,3 +119,145 @@ Browser notifications are simulated; audio checks verify Web Audio creation.
 ## License
 
 This project is licensed under the MIT License.
+
+
+## Local productivity analytics
+
+Use the statistics icon in the header to open the analytics workspace. Its
+sections share inclusive recorded-local date filters. Dashboard navigation never
+changes the timer. All charts use native SVG/CSS; no network or accounts are used.
+
+The modular implementation is in `js/analytics-store.js` (ledger and backup
+validation), `js/analytics-model.js` (pure aggregations), `js/analytics.js` (workspace)
+and `css/analytics.css`. Existing task and timer modules remain the source of truth.
+
+`pomodoro.analytics.v1` stores `{version: 1, recordingSince, sessions, events}`.
+Sessions have stable IDs, mode, state, start/end timestamps, initial task snapshot,
+interruption reason, and measured active segments. Segments contain epoch-based
+start/end timestamps, integer milliseconds, recorded-local date/hour/UTC offset,
+uninterrupted-run ID, and task metadata snapshots. Segments split at hour and
+midnight boundaries. Task events capture creation, edits, completion, reopening
+and deletion, with the task estimate and lifetime actual duration at that instant.
+Deleting a task does not delete its historical snapshots. Current task counts and
+the completion-rate denominator exclude deleted tasks and are explicitly labelled
+as current status. Historical completed-task counts use distinct task IDs in the
+selected period. Streaks cover all recorded history, and any positive focus counts
+as an active day; the current streak may end today or yesterday.
+
+Average daily focus includes calendar days with zero recorded focus after recording
+began. Average session duration uses active segments in the selected period;
+uninterrupted focus groups reset at pauses. Planning accuracy uses the latest
+recorded completion per task in the range, excludes tasks without valid estimates,
+and classifies a difference within 10 percent inclusive as within-estimate. Mean
+absolute error averages absolute per-task errors; total absolute difference is the
+absolute difference between aggregate estimated and actual durations. Completion
+snapshots, rather than current task edits, determine historical planning results.
+
+The timer measures monotonic elapsed time rather than assuming every callback is
+one second. Delayed/background callbacks catch up only to the remaining session
+length. Paused, stopped, and offline time are excluded. Time running in a background
+tab counts as focus: browser APIs cannot reliably infer whether someone is working
+away from the keyboard or physically idle. No keyboard-inactivity heuristic is used.
+Reloads retain measured totals and recover an unfinished session as interrupted at
+its last checkpoint; offline time is never invented. History and task totals are
+batched roughly every 15 seconds, plus explicit actions/page-exit checkpoints.
+A crash can lose up to the unsaved interval. Browser/OS suspension where the
+monotonic clock stops cannot be reconstructed. Concurrent editing in multiple tabs
+is not coordinated; use one active timer tab.
+
+Earlier task totals are preserved without fabricating dates, sessions or completion
+events. Coverage starts with installation of this ledger. Dates/hours retain their
+recorded local buckets across timezone changes; displayed session timestamps use
+the current timezone. Exports include selected-range CSV statistics and the complete
+versioned historical JSON ledger. CSV text is escaped against spreadsheet formulas.
+Import validates structure, timestamps, durations, offsets, snapshots and size limits,
+merges by stable ID, skips existing IDs, and does not overwrite tasks or settings.
+Imported unfinished sessions become interrupted. Invalid backups fail as a whole;
+quota failures leave the prior in-memory ledger intact. Imports are limited to 10 MB
+and 100,000 combined session/event records. Existing same-ID records take precedence.
+
+Clearing requires explicit confirmation and only clears the analytics ledger, keeping
+tasks, their lifetime totals, timer settings and preferences. Export a backup first
+if you need to restore history. Storage errors leave recording usable in memory with
+a visible warning; export before leaving. Browser-local storage is finite and is
+not a substitute for a backup.
+
+Run `python tests/browser_check.py` for all regressions (including analytics), or
+`python tests/analytics_check.py` for the dedicated analytics suite. Both use isolated
+Chrome profiles and test-only synthetic fixtures; production has no demo statistics.
+
+
+## Study and focus methods
+
+Use the compact method button above the timer to inspect or apply Classic Pomodoro
+(25/5, 15-minute long break every four focus sessions), Microfocus (12/3), Structured
+Focus (24/6), Extended Focus (50/10), Immersion (90/20), Flowtime, or Custom. All
+compatible duration/cycle fields can be edited. Named personal presets are saved
+locally (up to 30). Restore Default Values resets the selected draft; Apply confirms
+it. Opening or translating the method dialog does not interrupt the timer. Applying
+another configuration during an active or paused session requires confirmation,
+checkpoints measured partial work, and records the old session as interrupted.
+Existing legacy custom durations migrate to Custom instead of being discarded.
+New installations default to Classic. Existing settings controls remain synchronized.
+
+`js/methods.js` owns the registry and validated `pomodoro.methods.v1` structure:
+`{version, selected, overrides, presets, cycle, preferences}`. Method-local cycle
+progress survives reloads; applying another configuration starts a fresh cycle. `js/method-ui.js` implements
+the native dialogs, optional reflection form, and selector; `css/methods.css` reuses
+the application palette. `js/method-analytics.js` supplies descriptive comparisons
+and a local preference-matching heuristic. No external API is called by these features.
+
+Flowtime counts up measured active focus milliseconds, excluding pauses and offline
+time. Finish Focus records a successful manual ending, then suggests a break using
+`round(activeFocusMinutes * breakRatio)`, bounded to 1-120 minutes. The editable
+ratio defaults to 20 percent, and the suggested break can be adjusted before starting.
+The formula, rounding and bounds are app-specific practical choices, not an optimal
+or directly validated protocol. A Flowtime focus has no automatic time target.
+A manually completed Flowtime focus is distinct from reset/skipped/reload-interrupted
+focus. It does not increment fixed-duration Pomodoro counters or task Pomodoro
+estimates; actual task time and method session statistics are still recorded. Breaks
+remain countdown timers. Auto-start remains available after a completed break.
+
+Research notes are translated in Portuguese, English and Spanish and include uses,
+limitations and DOI links. Studied schedules are distinguished from adaptations:
+
+- [Biwer et al. (2023)](https://doi.org/10.1111/bjep.12593): studied 12/3 and 24/6.
+- [Albulescu et al. (2022)](https://doi.org/10.1371/journal.pone.0272460): meta-analysis
+  of micro-breaks, with small well-being effects and no significant overall performance effect.
+- [Smits et al. (2025)](https://doi.org/10.3390/bs15070861): compared 25/5, Flowtime and
+  self-regulated breaks; task completion and flow did not differ between groups.
+- [When to Take a Break (2026)](https://doi.org/10.3390/bs16071158): compared 12/3 with
+  self-regulated breaks; learning-test performance did not significantly differ.
+
+The 50/10 and 90/20 presets are practical adaptations, not directly validated optimal
+protocols. Classic long-break cycles are conventional extensions. Customized timings
+are adaptations. The Flowtime implementation is not a replication of a published
+protocol. No duration is presented as optimal for everyone, and focused time is not
+a measure of learning outcomes or a diagnosis of attention conditions.
+
+Each new historical session contains an immutable `method` configuration snapshot
+and optional `ratings`. Legacy sessions without these fields remain Unknown rather
+than being guessed as Classic. Completion events retain associated method snapshots
+from actual recorded task work; a multi-method task may appear under multiple methods.
+The Study Methods analytics tab separates configurations and shows measured focus,
+average active session time, completed/interrupted sessions, manual Flowtime endings,
+completion rates, task associations, completion-time planning results, and self-reports.
+Completion rate excludes running/paused sessions and compares only terminal focus
+sessions ending in the selected range. These are observational descriptions, not
+rankings of effectiveness; methods with different target lengths are not equivalent.
+Historical JSON backups include the snapshots/ratings; the preset library and opt-in
+preferences remain in their separate local setting, rather than the analytics backup.
+
+Suggestions and ratings are independently disabled by default. Optional suggestions
+use all recorded method history, require at least ten measured terminal focus
+sessions overall and five in an available configuration, then match the user's
+preferred duration/style. Every suggestion gives its sample size, descriptive
+completion rate and preference-based reason. It never selects the most total minutes
+as the most productive method. Optional concentration/fatigue ratings use a 1-5
+self-report scale, may be skipped, and are not clinical assessments. Disabling ratings
+stops collection but preserves previously saved historical ratings. Neither feature
+sends user information elsewhere or makes medical or learning-outcome predictions.
+
+Run `python tests/methods_check.py` for dedicated method coverage. The complete
+`python tests/browser_check.py` suite also includes method and analytics checks,
+using isolated browser profiles and synthetic fixtures only in tests.
