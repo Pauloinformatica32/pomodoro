@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/analytics.css" />
   <link rel="stylesheet" href="./css/methods.css" />
+  <link rel="stylesheet" href="./css/themes.css" />
 </head>
 <body>
   <div class="app">
@@ -18,7 +19,7 @@
       <div class="brand"><span class="brand-mark" aria-hidden="true">◷</span><div><h1 data-i18n="app.name">Pomodoro Timer</h1><p data-i18n="brand.subtitle">A little structure. A lot more focus.</p></div></div>
       <div class="header-actions">
         <button id="analyticsBtn" class="icon-btn" data-i18n-title="analytics.open" data-i18n-aria-label="analytics.open" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg></button>
-        <button id="themeBtn" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">☀</button>
+        <button id="themeBtn" class="icon-btn" aria-haspopup="dialog" aria-controls="appearanceDialog" data-i18n-title="appearance.open" data-i18n-aria-label="appearance.open"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.6 1.6 0 0 1 .8-3H17a4 4 0 0 0 4-4C21 6 17 3 12 3Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8" r=".8"/></svg></button>
         <button data-i18n-title="settings.open" data-i18n-aria-label="settings.open" id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
       </div>
     </header>
@@ -129,6 +130,7 @@
       <fieldset class="settings-group appearance-group">
         <legend id="appearanceHeading" data-i18n="appearance.heading">Aparência</legend>
         <p id="appearanceDescription" class="appearance-description" data-i18n="appearance.description">Escolha um tema. A mudança é imediata e salva automaticamente.</p>
+        <button id="appearanceOpen" class="task-action" type="button" aria-haspopup="dialog" aria-controls="appearanceDialog"><span data-i18n="appearance.open"></span> · <span id="appearanceCurrent"></span></button>
         <div id="themeOptions" class="theme-options" role="radiogroup" aria-labelledby="appearanceHeading" aria-describedby="appearanceDescription"></div>
         <p id="themeError" class="appearance-error" data-i18n="appearance.error" role="status" hidden></p>
       </fieldset>
@@ -150,6 +152,38 @@
       <button data-i18n="settings.save" id="saveSettingsBtn" class="ctrl-btn primary full-width">Save settings</button>
     </div>
   </div>
+  <dialog id="appearanceDialog" class="appearance-dialog panel" aria-labelledby="appearanceTitle" aria-describedby="appearanceDialogDescription">
+    <div class="settings-header"><h2 id="appearanceTitle" data-i18n="appearance.heading"></h2><button id="appearanceClose" class="icon-btn" data-i18n-aria-label="appearance.close" data-i18n-title="appearance.close">×</button></div>
+    <p id="appearanceDialogDescription" class="section-description" data-i18n="appearance.description"></p>
+    <div id="appearanceOptions" class="appearance-grid" role="radiogroup" aria-labelledby="appearanceTitle"></div>
+    <p class="appearance-error" data-i18n="appearance.error" role="status" hidden></p>
+    <button id="appearanceReset" type="button" class="task-action" data-i18n="appearance.reset"></button>
+    <section class="timer-appearance" aria-labelledby="timerColorsTitle">
+      <h3 id="timerColorsTitle" data-i18n="timerAppearance.heading"></h3>
+      <p class="section-description" data-i18n="timerAppearance.description"></p>
+      <fieldset class="timer-color-modes"><legend data-i18n="timerAppearance.mode"></legend>
+        <label><input type="radio" name="timer-color-mode" value="theme" checked><span data-i18n="timerAppearance.follow"></span></label>
+        <label><input type="radio" name="timer-color-mode" value="single"><span data-i18n="timerAppearance.single"></span></label>
+        <label><input type="radio" name="timer-color-mode" value="individual"><span data-i18n="timerAppearance.individual"></span></label>
+      </fieldset>
+      <div id="timerColorEditors" class="timer-color-editors"></div>
+      <label class="timer-glow-control" for="timerGlow"><span data-i18n="timerAppearance.glow"></span><output id="timerGlowValue" for="timerGlow">24%</output><input id="timerGlow" type="range" min="0" max="100" step="1" value="24"></label>
+      <div class="timer-live-preview">
+        <div class="timer-preview-modes" role="group" data-i18n-aria-label="timerAppearance.previewModes">
+          <button type="button" class="task-action" data-preview-mode="focus" data-i18n="mode.focus" aria-pressed="true"></button>
+          <button type="button" class="task-action" data-preview-mode="short" data-i18n="mode.short" aria-pressed="false"></button>
+          <button type="button" class="task-action" data-preview-mode="long" data-i18n="mode.long" aria-pressed="false"></button>
+        </div>
+        <div id="timerColorPreview" class="timer-color-preview">
+          <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="timer-preview-track" cx="80" cy="80" r="67"/><circle class="timer-preview-ring" cx="80" cy="80" r="67"/></svg>
+          <div><span id="timerPreviewLabel"></span><strong id="timerPreviewDigits">25:00</strong></div>
+        </div>
+        <p class="section-description" data-i18n="timerAppearance.previewNote"></p>
+      </div>
+      <p id="timerColorError" class="appearance-error" role="status" hidden data-i18n="timerAppearance.error"></p>
+      <button id="timerColorsReset" type="button" class="task-action" data-i18n="timerAppearance.reset"></button>
+    </section>
+  </dialog>
   <dialog id="taskDialog" class="task-dialog panel" aria-labelledby="taskDialogTitle">
     <form id="taskEditor">
       <div class="panel-heading"><h2 id="taskDialogTitle"></h2><button type="button" id="taskClose" class="task-action" data-i18n="tasks.close"></button></div>

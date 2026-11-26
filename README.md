@@ -23,7 +23,7 @@ The application helps organize focused work sessions and breaks using the Pomodo
   - Add tasks
   - Mark tasks as completed
   - Delete tasks
-- Light and dark themes
+- Original light/dark themes plus eight minimalist palettes
 - Automatic system theme detection
 - Settings, tasks, progress, and theme saved in `localStorage`
 - Responsive layout
@@ -51,7 +51,7 @@ The application helps organize focused work sessions and breaks using the Pomodo
    - Automatic start of the next session
    - Sound notifications
 5. Add tasks in the **Tasks** section and mark them as completed while you work.
-6. Use the theme button to switch between light and dark mode.
+6. Use the palette button to open Appearance and choose a theme.
 
 ## Default Settings
 
@@ -77,18 +77,17 @@ No backend, account, or database is required.
 
 ## Themes
 
-Settings → Appearance lets you choose the existing Dark or Light theme.
-The header button and the selector use the same controller and stay synchronized.
-Selections apply immediately and use the original `pomodoro.theme.v1` key.
-Without a valid saved preference, the initial theme follows the system setting.
+The header palette button opens a responsive Appearance dialog with miniature timer/task previews, localized descriptions, and an explicit selected indicator. Dark and Light retain their original palettes; Midnight, Graphite, Lavender, Sage, Coffee, Ocean, Ivory and Rosewood add quiet alternatives. Settings → Appearance uses the same registry and stays synchronized.
 
-`js/themes.js` contains the theme registry and the application/persistence logic.
-It runs before the stylesheet to apply the initial theme before rendering.
-To add a future theme, register its unique `id`, translated `nameKey` and
-`actionKey`, and button `icon`; add those translations in `js/i18n.js`; then
-override the existing CSS variables in a `:root[data-theme="id"]` block.
-The settings options are generated from the registry. Only `dark` and `light`
-are registered today, with their original palettes unchanged.
+Selections apply immediately using the original `pomodoro.theme.v1` string key. Existing preferences need no conversion. Invalid values fall back safely to the system setting. Reset to system default clears the explicit choice and follows system changes. Theme selection never changes timer, task or productivity state.
+
+`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` supplies palette tokens and the appearance dialog styles. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. To add a theme, register its unique ID, palette and kind, add matching name/description keys to all three locales in `js/i18n.js`, and override the color tokens in CSS. The reserved `kind` field allows future theme families; no immersive themes are included.
+
+Run `python tests/browser_check.py` for the complete suite, including `tests/themes_check.py`. Set `POMODORO_THEMES_ONLY=1` to run the dedicated appearance matrix. Tests use isolated Chrome profiles and print the screenshot directory. Every theme is captured at desktop and mobile sizes, including its appearance dialog.
+
+The separate **Timer Colors** section provides Follow theme, Single color and Individual colors, a soft curated palette, native pickers, validated three/six-digit HEX fields, and a 0–100% ring glow control. Its circular preview switches modes independently of the live session. Custom colors affect only the timer; label tones and button text adjust for readability, while timer digits and application colors retain the theme. Switching styles retains custom choices. Reset timer restores theme defaults and 24% glow without changing the theme or discarding saved custom colors.
+
+`pomodoro.timerAppearance.v1` stores these settings separately. The synchronous controller validates saved colors/modes and clamps numeric glow values; malformed fields fall back safely. Dedicated `--timer-*` properties isolate the timer from global accents. Run the full suite above, or set `POMODORO_TIMER_COLORS_ONLY=1` for `tests/timer_colors_check.py` coverage.
 
 ## Languages
 

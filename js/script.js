@@ -14,11 +14,6 @@
     sound: true,
   };
 
-  const modeColors = {
-    focus: 'var(--focus)',
-    short: 'var(--short)',
-    long: 'var(--long)',
-  };
 
   let settings = {...loadSettings(),...durationConfig(window.PomodoroMethods.current())};
   function durationConfig(v){return {focus:v.focus,short:v.short,long:v.long,cycles:v.cycles};}
@@ -160,7 +155,7 @@
   function setMode(newMode, { resetTimer = true } = {}) {
     if (resetTimer) { pauseTimer(); endHistory('interrupted','mode'); }
     mode = newMode;
-    document.documentElement.style.setProperty('--accent', modeColors[mode]);
+    document.documentElement.dataset.sessionMode = mode;
     el.modeButtons.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
       btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));

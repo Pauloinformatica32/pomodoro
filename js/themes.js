@@ -1,97 +1,246 @@
-/* Theme registry and controller. Loaded before CSS to avoid a theme flash.
- * Future themes need a registry entry, translated names/actions, and a CSS
- * :root[data-theme="id"] block overriding the existing color variables.
- */
+/* Central registry; synchronous bootstrap before CSS. v1 string preferences stay compatible. */
 (() => {
   const STORAGE_KEY = 'pomodoro.theme.v1';
-  const themes = Object.freeze([
-    Object.freeze({ id: 'dark', nameKey: 'appearance.dark', actionKey: 'theme.dark', icon: '☾' }),
-    Object.freeze({ id: 'light', nameKey: 'appearance.light', actionKey: 'theme.light', icon: '☀' }),
-  ]);
-
-  let currentTheme;
-  let controlsReady = false;
-  let storageFailed = false;
-
-  function initialTheme() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (themes.some((theme) => theme.id === saved)) return saved;
-    } catch { /* Use the system preference if storage is unavailable. */ }
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches
-      ? 'light' : 'dark';
+  const palettes = [
+    ['dark','#0b101b','#111927','#263247','#67e8f9'],
+    ['light','#f0f4f9','#ffffff','#d5deea','#08778b'],
+    ['midnight','#0e131d','#131b29','#293448','#b9a0fa'],
+    ['graphite','#141414','#202020','#383838','#bcbcbc'],
+    ['lavender','#1c1825','#292334','#42364f','#b9a0d9'],
+    ['sage','#18221e','#23302a','#384b40','#a3bea5'],
+    ['coffee','#211b18','#302722','#493a31','#c7a587'],
+    ['ocean','#111e28','#192c39','#304754','#87b8cd'],
+    ['ivory','#f2efe8','#fcfaf5','#ddd5c8','#93775c'],
+    ['rosewood','#251c23','#34272f','#503b47','#c99cae'],
+  ];
+  // kind reserves room for future families; only minimalist themes ship.
+  const themes = Object.freeze(palettes.map(([id,background,panel,border,accent]) =>
+    Object.freeze({id,kind:'minimalist',nameKey:`appearance.${id}`,descriptionKey:`appearance.${id}Description`,
+      palette:Object.freeze({background,panel,border,accent})})));
+  const valid = id => themes.some(theme => theme.id === id);
+  const system = window.matchMedia?.('(prefers-color-scheme: light)');
+  const systemTheme = () => system?.matches ? 'light' : 'dark';
+  let followsSystem = true, currentTheme = systemTheme(), controlsReady = false, storageFailed = false;
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (valid(saved)) {currentTheme = saved; followsSystem = false;}
+  } catch { /* Storage is optional. */ }
+  const TIMER_KEY = 'pomodoro.timerAppearance.v1';
+  const timerDefaults = Object.freeze({mode:'theme',single:'#b9a0d9',focus:'#87cbd6',short:'#a3c9b1',long:'#b9a0d9',glow:24});
+  const timerModes = ['theme','single','individual'];
+  const colorKeys = ['single','focus','short','long'];
+  const softColors = [['cyan','#87cbd6'],['blue','#91b5d6'],['lavender','#b9a0d9'],['pink','#d3a3b9'],['sage','#a3bea5'],['mint','#a3c9b1'],['peach','#ddb59a'],['beige','#c9b99c'],['white','#f4f2ed'],['gray','#bcbcbc']];
+  let timerStorageFailed = false;
+  let previewMode = 'focus';
+  function hex(value) {
+    if (typeof value !== 'string') return null;
+    const valueTrimmed = value.trim();
+    if (/^#[0-9a-f]{6}$/i.test(valueTrimmed)) return valueTrimmed.toLowerCase();
+    if (/^#[0-9a-f]{3}$/i.test(valueTrimmed)) return '#'+[...valueTrimmed.slice(1)].map(c=>c+c).join('').toLowerCase();
+    return null;
   }
-
-  function nextTheme() {
-    const index = themes.findIndex((theme) => theme.id === currentTheme);
-    return themes[(index + 1) % themes.length];
+  function sanitizeTimer(value) {
+    const result = {...timerDefaults};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+    if (timerModes.includes(value.mode)) result.mode = value.mode;
+    for (const key of colorKeys) result[key] = hex(value[key]) || result[key];
+    if (typeof value.glow === 'number' && Number.isFinite(value.glow)) result.glow = Math.round(Math.min(100,Math.max(0,value.glow)));
+    return result;
   }
-
-  function updateControls() {
-    if (!controlsReady) return;
-    const { t } = window.PomodoroI18n;
-    const next = nextTheme();
-    const button = document.getElementById('themeBtn');
-    button.textContent = next.icon;
-    button.title = t(next.actionKey);
-    button.setAttribute('aria-label', t(next.actionKey));
-    document.querySelectorAll('#themeOptions input').forEach((radio) => {
-      radio.checked = radio.value === currentTheme;
-      radio.closest('.theme-option').classList.toggle('is-selected', radio.checked);
-    });
-    document.getElementById('themeError').hidden = !storageFailed;
+  let timerSettings = {...timerDefaults};
+  try {timerSettings = sanitizeTimer(JSON.parse(localStorage.getItem(TIMER_KEY)));} catch { /* Malformed or inaccessible settings use safe defaults. */ }
+  const rgb = color => [1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  const luminance = values => values.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  const contrast = (a,b) => {const x=luminance(rgb(a)),y=luminance(rgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+  function readable(color) {
+    const background = themes.find(theme=>theme.id===currentTheme).palette.panel;
+    const target = ['light','ivory'].includes(currentTheme) ? '#302a24' : '#eeeaf0';
+    let result = color;
+    for (let step=0;step<=20 && contrast(result,background)<4.5;step++) {
+      const amount=step/20;
+      result = '#'+rgb(color).map((v,i)=>Math.round(v*(1-amount)+rgb(target)[i]*amount).toString(16).padStart(2,'0')).join('');
+    }
+    return result;
   }
-
-  function applyTheme(id, persist = true) {
-    if (!themes.some((theme) => theme.id === id)) return false;
-    currentTheme = id;
-    document.documentElement.setAttribute('data-theme', id);
-    if (persist) {
-      try {
-        localStorage.setItem(STORAGE_KEY, id);
-        storageFailed = false;
-      } catch {
-        // Keep the selected appearance usable even if persistence is blocked.
-        storageFailed = true;
+  function applyTimer() {
+    const root = document.documentElement;
+    for (const mode of ['focus','short','long']) {
+      for (const prefix of ['--timer-','--timer-readable-','--timer-ink-']) root.style.removeProperty(prefix+mode);
+      if (timerSettings.mode !== 'theme') {
+        const color = timerSettings[timerSettings.mode === 'single' ? 'single' : mode];
+        root.style.setProperty('--timer-'+mode,color);
+        root.style.setProperty('--timer-readable-'+mode,readable(color));
+        root.style.setProperty('--timer-ink-'+mode,contrast(color,'#000000') >= contrast(color,'#ffffff') ? '#000000' : '#ffffff');
       }
     }
-    updateControls();
-    return true;
+    root.style.setProperty('--timer-glow',timerSettings.glow+'%');
+    updateTimerControls();
   }
-
-  // Bootstrap uses the same application path without overwriting saved data.
-  applyTheme(initialTheme(), false);
-
-  window.PomodoroThemes = Object.freeze({
-    themes,
-    getTheme: () => currentTheme,
-    setTheme: (id) => applyTheme(id),
-    toggle: () => applyTheme(nextTheme().id),
-  });
-
-  document.addEventListener('DOMContentLoaded', () => {
-    const options = document.getElementById('themeOptions');
-    themes.forEach((theme) => {
-      const label = document.createElement('label');
-      label.className = 'theme-option';
-      const radio = document.createElement('input');
-      radio.type = 'radio';
-      radio.name = 'appearance-theme';
-      radio.value = theme.id;
-      const name = document.createElement('span');
-      name.dataset.i18n = theme.nameKey;
-      name.textContent = window.PomodoroI18n.t(theme.nameKey);
-      radio.addEventListener('change', () => {
-        if (radio.checked) applyTheme(theme.id);
-      });
-      label.append(radio, name);
-      options.appendChild(label);
+  function setTimer(patch) {
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return false;
+    if ('mode' in patch && !timerModes.includes(patch.mode)) return false;
+    if ('glow' in patch && (typeof patch.glow !== 'number' || !Number.isFinite(patch.glow))) return false;
+    for (const key of colorKeys) if (key in patch && !hex(patch[key])) return false;
+    timerSettings = sanitizeTimer({...timerSettings,...patch});
+    try {localStorage.setItem(TIMER_KEY,JSON.stringify(timerSettings)); timerStorageFailed=false;}
+    catch {timerStorageFailed=true;}
+    applyTimer(); return true;
+  }
+  function updateTimerControls() {
+    if (!controlsReady) return;
+    const {t} = window.PomodoroI18n;
+    document.querySelectorAll('[name="timer-color-mode"]').forEach(input=>{input.checked=input.value===timerSettings.mode;});
+    for (const key of colorKeys) {
+      const editor=document.getElementById('timerEditor-'+key);
+      editor.hidden = timerSettings.mode === 'theme' || (timerSettings.mode === 'single' ? key!=='single' : key==='single');
+      const input=document.getElementById('timerHex-'+key);
+      if (document.activeElement !== input) {
+        input.value=timerSettings[key]; input.removeAttribute('aria-invalid');
+        document.getElementById('timerValidation-'+key).hidden=true;
+      }
+      document.getElementById('timerPicker-'+key).value=timerSettings[key];
+      editor.querySelectorAll('[data-color]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.color===timerSettings[key])));
+    }
+    document.getElementById('timerGlow').value=timerSettings.glow;
+    document.getElementById('timerGlowValue').textContent=timerSettings.glow+'%';
+    document.getElementById('timerColorError').hidden=!timerStorageFailed;
+    const preview=document.getElementById('timerColorPreview');
+    preview.style.setProperty('--preview-timer-accent',`var(--timer-${previewMode})`);
+    preview.style.setProperty('--preview-timer-readable',`var(--timer-readable-${previewMode})`);
+    document.getElementById('timerPreviewLabel').textContent=t('session.'+previewMode);
+    document.getElementById('timerPreviewDigits').textContent={focus:'25:00',short:'05:00',long:'15:00'}[previewMode];
+    document.querySelectorAll('[data-preview-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.previewMode===previewMode)));
+  }
+  function updateControls() {
+    if (!controlsReady) return;
+    const {t} = window.PomodoroI18n;
+    document.querySelectorAll('#themeOptions input, #appearanceOptions input').forEach(radio => {
+      radio.checked = radio.value === currentTheme;
+      radio.closest('label').classList.toggle('is-selected',radio.checked);
     });
-    controlsReady = true;
-    document.getElementById('themeBtn').addEventListener('click', window.PomodoroThemes.toggle);
-    updateControls();
+    document.querySelectorAll('.appearance-error:not(#timerColorError)').forEach(node => {node.hidden = !storageFailed;});
+    document.getElementById('appearanceCurrent').textContent = t(`appearance.${currentTheme}`);
+    const button = document.getElementById('themeBtn');
+    button.title = t('appearance.open'); button.setAttribute('aria-label',t('appearance.open'));
+  }
+  function applyTheme(id,persist = true) {
+    if (!valid(id)) return false;
+    currentTheme = id;
+    document.documentElement.dataset.theme = id;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',themes.find(theme => theme.id === id).palette.background);
+    if (persist) {
+      followsSystem = false;
+      try {localStorage.setItem(STORAGE_KEY,id); storageFailed = false;}
+      catch {storageFailed = true;}
+    }
+    applyTimer(); updateControls(); return true;
+  }
+  function reset() {
+    followsSystem = true;
+    try {localStorage.removeItem(STORAGE_KEY); storageFailed = false;}
+    catch {storageFailed = true;}
+    applyTheme(systemTheme(),false);
+  }
+  applyTheme(currentTheme,false);
+  system?.addEventListener('change',() => {if (followsSystem) applyTheme(systemTheme(),false);});
+  window.addEventListener('storage',event => {
+    if(event.key===TIMER_KEY || event.key===null) {
+      try {timerSettings=sanitizeTimer(JSON.parse(event.key===null?null:event.newValue));} catch {timerSettings={...timerDefaults};}
+      applyTimer();
+      if(event.key!==null)return;
+    }
+    if (event.key !== STORAGE_KEY && event.key !== null) return;
+    followsSystem = !valid(event.newValue);
+    applyTheme(followsSystem ? systemTheme() : event.newValue,false);
   });
-
-  // Language changes refresh labels only; they never apply or save a theme.
-  document.addEventListener('pomodoro:languagechange', updateControls);
+  window.PomodoroThemes = Object.freeze({themes,getTheme:() => currentTheme,setTheme:id => applyTheme(id),reset,
+    getTimerSettings:()=>({...timerSettings}),setTimerSettings:setTimer,resetTimer:()=>setTimer({mode:"theme",glow:24}),
+    toggle:() => applyTheme(themes[(themes.findIndex(theme => theme.id === currentTheme)+1)%themes.length].id)});
+  document.addEventListener('DOMContentLoaded',() => {
+    const dialog = document.getElementById('appearanceDialog');
+    const translated = (tag,key,className) => {
+      const node = document.createElement(tag); node.dataset.i18n = key;
+      node.textContent = window.PomodoroI18n.t(key); if (className) node.className = className; return node;
+    };
+    for (const [containerId,previews] of [['themeOptions',false],['appearanceOptions',true]]) {
+      const container = document.getElementById(containerId);
+      themes.forEach(theme => {
+        const label = document.createElement('label'); label.className = previews ? 'appearance-card' : 'theme-option';
+        const radio = document.createElement('input'); radio.type = 'radio'; radio.name = containerId; radio.value = theme.id;
+        const name = translated('span',theme.nameKey,'theme-name'); name.id = `${containerId}-${theme.id}`;
+        radio.setAttribute('aria-labelledby',name.id);
+        radio.addEventListener('change',() => {if (radio.checked) applyTheme(theme.id);});
+        label.append(radio,name);
+        if (previews) {
+          const preview = document.createElement('div'); preview.className = 'theme-preview'; preview.setAttribute('aria-hidden','true');
+          for (const [key,value] of Object.entries(theme.palette)) preview.style.setProperty(`--preview-${key}`,value);
+          // Fixed decorative markup mirrors the existing timer and task panels.
+          preview.innerHTML = '<div class="preview-header"><i></i><i></i></div><div class="preview-workspace"><div class="preview-timer"><span>25:00</span><i></i></div><div class="preview-tasks"><i></i><i></i><i></i></div></div>';
+          const description = translated('span',theme.descriptionKey,'theme-description'); description.id = `${name.id}-description`;
+          radio.setAttribute('aria-describedby',description.id);
+          label.append(preview,description,translated('span','appearance.selected','theme-selected'));
+        }
+        container.append(label);
+      });
+    }
+    const editors=document.getElementById('timerColorEditors');
+    for (const key of colorKeys) {
+      const fieldset=document.createElement('fieldset'); fieldset.id='timerEditor-'+key; fieldset.className='timer-color-editor';
+      fieldset.append(translated('legend',key==='single'?'timerAppearance.singleColor':'mode.'+key));
+      const fields=document.createElement('div'); fields.className='timer-color-fields';
+      const pickerLabel=document.createElement('label'); pickerLabel.append(translated('span','timerAppearance.picker'));
+      const picker=document.createElement('input'); picker.type='color'; picker.id='timerPicker-'+key;
+      picker.addEventListener('input',()=>setTimer({[key]:picker.value})); pickerLabel.append(picker);
+      const hexLabel=document.createElement('label'); hexLabel.append(translated('span','timerAppearance.hex'));
+      const input=document.createElement('input'); input.type='text'; input.id='timerHex-'+key; input.maxLength=7; input.spellcheck=false; input.autocomplete='off';
+      input.setAttribute('aria-describedby','timerValidation-'+key); hexLabel.append(input);
+      const validation=translated('span','timerAppearance.invalid','timer-color-validation'); validation.id='timerValidation-'+key; validation.hidden=true; validation.setAttribute('aria-live','polite');
+      input.addEventListener('input',()=>{
+        const color=hex(input.value); validation.hidden=!!color; input.setAttribute('aria-invalid',String(!color));
+        if(color) setTimer({[key]:color});
+      });
+      input.addEventListener('blur',()=>{if(hex(input.value))input.value=timerSettings[key];});
+      fields.append(pickerLabel,hexLabel,validation); fieldset.append(fields);
+      const swatches=document.createElement('div'); swatches.className='timer-swatches';
+      for(const [name,color] of softColors) {
+        const button=document.createElement('button'); button.type='button'; button.className='timer-swatch'; button.dataset.color=color;
+        button.style.setProperty('--swatch',color); button.dataset.i18nAriaLabel='timerAppearance.'+name; button.dataset.i18nTitle='timerAppearance.'+name;
+        button.setAttribute('aria-label',window.PomodoroI18n.t('timerAppearance.'+name)); button.title=window.PomodoroI18n.t('timerAppearance.'+name);
+        button.addEventListener('click',()=>setTimer({[key]:color})); swatches.append(button);
+      }
+      fieldset.append(swatches); editors.append(fieldset);
+    }
+    document.querySelectorAll('[name="timer-color-mode"]').forEach(input=>input.addEventListener('change',()=>{if(input.checked)setTimer({mode:input.value});}));
+    document.getElementById('timerGlow').addEventListener('input',event=>setTimer({glow:Number(event.target.value)}));
+    document.getElementById('timerColorsReset').addEventListener('click',()=>setTimer({mode:'theme',glow:24}));
+    document.querySelectorAll('[data-preview-mode]').forEach(button=>button.addEventListener('click',()=>{previewMode=button.dataset.previewMode;updateTimerControls();}));
+    let opener;
+    function open() {opener = document.activeElement; dialog.showModal(); dialog.querySelector('#appearanceOptions input:checked').focus();}
+    document.getElementById('themeBtn').addEventListener('click',open);
+    document.getElementById('appearanceOpen').addEventListener('click',open);
+    document.getElementById('appearanceClose').addEventListener('click',() => dialog.close());
+    document.getElementById('appearanceReset').addEventListener('click',reset);
+    dialog.addEventListener('close',() => opener?.focus());
+    dialog.addEventListener('click',event => {
+      const r = dialog.getBoundingClientRect();
+      if (event.target === dialog && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom)) dialog.close();
+    });
+    // Native radio groups supply arrows/Space. Home/End jump to either end.
+    dialog.addEventListener('keydown',event => {
+      if (event.key === 'Tab') {
+        const controls = [...dialog.querySelectorAll('button, input:not([type=radio]), input[type=radio]:checked')].filter(node=>node.getClientRects().length && !node.disabled);
+        const first = controls[0], last = controls.at(-1);
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first.focus();
+        }
+      }
+      if (!event.target.matches('#appearanceOptions input[type="radio"]') || !['Home','End'].includes(event.key)) return;
+      event.preventDefault(); const radios = [...dialog.querySelectorAll('#appearanceOptions input')];
+      const radio = event.key === 'Home' ? radios[0] : radios.at(-1); radio.focus(); radio.click();
+    });
+    controlsReady = true; updateControls(); updateTimerControls();
+  });
+  document.addEventListener('pomodoro:languagechange',()=>{updateControls();updateTimerControls();});
 })();

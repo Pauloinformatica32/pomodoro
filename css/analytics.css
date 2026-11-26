@@ -1,6 +1,6 @@
 /* Dedicated analytics workspace inherits application theme tokens. */
 .analytics-workspace { width: min(1400px,96vw); height: 94dvh; max-width: none; max-height: none; padding: 28px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); color: var(--text); overflow: auto; overscroll-behavior: contain; }
-.analytics-workspace::backdrop { background: #030812ba; backdrop-filter: blur(8px); }
+.analytics-workspace::backdrop { background: var(--backdrop); backdrop-filter: blur(8px); }
 .analytics-workspace [hidden] { display: none !important; }
 .analytics-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .analytics-header h2 { font-size: 24px; letter-spacing: -.6px; }

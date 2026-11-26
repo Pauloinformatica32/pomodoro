@@ -107,7 +107,7 @@ def run(client, capture):
     for locale in ['pt-BR','en','es']:
         js(f'PomodoroI18n.setLanguage("{locale}")')
         assert js('$("methodFocus").value')=='31'
-        for theme in ['light','dark']:
+        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
             js(f'PomodoroThemes.setTheme("{theme}")')
             for width in [320,375,768,1440]:
                 client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=950,deviceScaleFactor=1,mobile=width<400))

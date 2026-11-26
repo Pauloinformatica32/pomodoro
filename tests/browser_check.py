@@ -29,6 +29,8 @@ class CDP:
         from urllib.parse import urlsplit
         target = urlsplit(url)
         self.socket = socket.create_connection((target.hostname, target.port), 10)
+        # Small local CDP messages should not wait for TCP packet coalescing.
+        self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         self.socket.settimeout(15)
         key = base64.b64encode(os.urandom(16)).decode()
         self.socket.sendall((f'GET {target.path} HTTP/1.1\r\nHost: {target.netloc}\r\n'
@@ -91,7 +93,8 @@ def main():
     marked_keys = set(re.findall(r'data-i18n(?:-[\w-]+)?="([^"]+)"', html))
     assert marked_keys <= keys[0], f'Unknown HTML translation keys: {marked_keys - keys[0]}'
     chrome = shutil.which('chrome') or r'C:\Program Files\Google\Chrome\Application\chrome.exe'
-    artifacts = Path(tempfile.mkdtemp(prefix='pomodoro-ui-'))
+    artifacts = Path(tempfile.mkdtemp(prefix='pomodoro-ui-', dir=os.environ.get('POMODORO_ARTIFACT_DIR')))
+    print(f'Browser artifacts: {artifacts}', flush=True)
     handler = functools.partial(QuietHandler, directory=str(root))
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -163,10 +166,23 @@ def main():
         def capture(name):
             # Let theme transitions settle before checking the final appearance.
             time.sleep(.35)
-            image = client.call('Page.captureScreenshot', {'format': 'png', 'captureBeyondViewport': True})
+            # Full-page capture can resize the viewport and scroll a focused
+            # modal back to its selected radio. Preserve modal scroll positions.
+            modal_open = client.js('!!document.querySelector("dialog[open]") || !document.getElementById("settingsOverlay").classList.contains("hidden")')
+            image = client.call('Page.captureScreenshot', {'format': 'png', 'captureBeyondViewport': not modal_open})
             (artifacts / name).write_bytes(base64.b64decode(image['data']))
 
         capture('desktop-dark.png')
+        if os.environ.get('POMODORO_TIMER_COLORS_ONLY') == '1':
+            from timer_colors_check import run as run_timer_colors
+            run_timer_colors(client,capture)
+            print(f'Screenshots: {artifacts}')
+            return
+        if os.environ.get('POMODORO_THEMES_ONLY') == '1':
+            from themes_check import run as run_themes
+            run_themes(client,capture)
+            print(f'Screenshots: {artifacts}')
+            return
         if os.environ.get('POMODORO_RECOMMENDATIONS_ONLY') == '1':
             from recommendations_check import run as run_recommendations
             run_recommendations(client,capture)
@@ -230,7 +246,7 @@ def main():
             client.js('$("closeSettingsBtn").click()')
         client.call('Emulation.setDeviceMetricsOverride', dict(width=390, height=844, deviceScaleFactor=1, mobile=False))
         capture('mobile-dark.png')
-        client.js('$("themeBtn").click()')
+        client.js('$("themeBtn").click(); document.querySelector("#appearanceOptions input[value=light]").click(); $("appearanceClose").click()')
         assert client.js('localStorage.getItem("pomodoro.theme.v1")') == 'light'
         capture('mobile-light.png')
         client.call('Page.reload')
@@ -260,6 +276,7 @@ def main():
             'es': ('Iniciar', 'Pausar', 'Sesión en curso', 'Sesión en pausa', 'Hora de concentrarse', 'Tus tareas', 'Reiniciar sesión', 'Sesión de concentración finalizada', 'Hora de descansar 🎉'),
         }
         for locale, labels in expected.items():
+            client.js(f'PomodoroThemes.setTheme({json.dumps(saved["pomodoro.theme.v1"])})')
             client.js(f'document.querySelector(\'[data-language="{locale}"]\').click()')
             assert client.js('document.documentElement.lang') == locale
             assert client.js('localStorage.getItem("pomodoro.language.v1")') == locale
@@ -284,7 +301,7 @@ def main():
                 assert client.js(f'Array.from(document.querySelectorAll("[data-i18n-{attribute}]")).every(node => node.getAttribute("{attribute}") === PomodoroI18n.t(node.getAttribute("data-i18n-{attribute}")))')
 
             # Verify all translated strings in both themes and at narrow/landscape sizes.
-            for theme in ['dark', 'light']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
                 client.js(f'PomodoroThemes.setTheme("{theme}")')
                 for width, height in [(1440, 1000), (810, 900), (390, 844), (320, 568), (280, 640), (844, 390)]:
                     client.call('Emulation.setDeviceMetricsOverride', dict(width=width, height=height, deviceScaleFactor=1, mobile=False))
@@ -313,6 +330,7 @@ def main():
         # new tasks, and paused/ready states after changing locale.
         client.js('$("closeSettingsBtn").click()')
         for locale, labels in expected.items():
+            client.js(f'PomodoroThemes.setTheme({json.dumps(saved["pomodoro.theme.v1"])})')
             client.js(f'PomodoroI18n.setLanguage("{locale}"); $("resetBtn").click(); document.querySelector(\'[data-mode="focus"]\').click(); $("startPauseBtn").click(); for(let i=0;i<60;i++) uiTick()')
             assert client.js('uiMessages[uiMessages.length - 1].title') == labels[7]
             assert client.js('uiMessages[uiMessages.length - 1].body') == labels[8]
@@ -402,7 +420,7 @@ def main():
 
         # Both theme controls share the registry/controller and preserve session
         # state, data and drafts. Changing the language only translates labels.
-        assert client.js('PomodoroThemes.themes.map(theme => theme.id)') == ['dark', 'light']
+        assert client.js('PomodoroThemes.themes.map(theme => theme.id)') == ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']
         client.js('window.$ = id => document.getElementById(id); PomodoroThemes.setTheme("dark"); $("taskInput").value="Unsaved task"; $("startPauseBtn").click(); uiTick(); window.themeMarker = {}; window.themeSentinel = themeMarker; $("settingsBtn").click(); $("focusInput").value=53')
         theme_clock = client.js('$("timeDisplay").textContent')
         preserved = client.js('Object.fromEntries(["pomodoro.settings.v1", "pomodoro.tasks.v1", "pomodoro.state.v1"].map(key => [key, localStorage.getItem(key)]))')
@@ -411,8 +429,8 @@ def main():
             before = client.js('PomodoroThemes.getTheme()')
             client.js(f'PomodoroI18n.setLanguage("{locale}")')
             assert client.js('PomodoroThemes.getTheme()') == before
-            assert client.js('Array.from(document.querySelectorAll(".theme-option span")).map(node => node.textContent)') == names
-            for theme in ['dark', 'light']:
+            assert client.js('Array.from(document.querySelectorAll(".theme-option .theme-name")).slice(0,2).map(node => node.textContent)') == names
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
                 client.js(f'document.querySelector(\'#themeOptions input[value="{theme}"]\').click()')
                 assert client.js('document.documentElement.dataset.theme') == theme
                 assert client.js('PomodoroThemes.getTheme()') == theme
@@ -422,7 +440,7 @@ def main():
                 assert client.js('document.querySelector(".theme-option.is-selected input").value') == theme
                 assert client.js('document.documentElement.lang') == locale
                 assert client.js('localStorage.getItem("pomodoro.language.v1")') == locale
-                assert client.js('$("themeBtn").title') == client.js(f'PomodoroI18n.t("theme.{"dark" if theme == "light" else "light"}")')
+                assert client.js('$("themeBtn").title') == client.js(f'PomodoroI18n.t("appearance.open")')
                 assert client.js('$("themeBtn").getAttribute("aria-label") === $("themeBtn").title')
                 assert client.js('$("timeDisplay").textContent') == theme_clock
                 assert client.js('document.documentElement.dataset.running') == 'true'
@@ -433,7 +451,7 @@ def main():
             client.js('document.querySelector(".appearance-group").scrollIntoView({block:"center"})')
             capture(f'appearance-{locale}-light.png')
             # The existing header button must update the new selector too.
-            client.js('$("closeSettingsBtn").click(); $("themeBtn").click(); $("settingsBtn").click(); $("focusInput").value=53')
+            client.js('$("closeSettingsBtn").click(); $("themeBtn").click(); document.querySelector("#appearanceOptions input[value=dark]").click(); $("appearanceClose").click(); $("settingsBtn").click(); $("focusInput").value=53')
             assert client.js('document.querySelector("#themeOptions input:checked").value') == 'dark'
             assert client.js('PomodoroThemes.getTheme()') == 'dark'
             assert client.js('document.documentElement.lang') == locale
@@ -470,6 +488,16 @@ def main():
             ('dark', 'light', 'dark'), ('light', 'dark', 'light'),
             (None, 'light', 'light'), (None, 'dark', 'dark'),
             ('unregistered', 'light', 'light'),
+            ('{broken', 'dark', 'dark'),
+            ('midnight', 'light', 'midnight'),
+            ('graphite', 'light', 'graphite'),
+            ('lavender', 'light', 'lavender'),
+            ('sage', 'light', 'sage'),
+            ('coffee', 'light', 'coffee'),
+            ('ocean', 'light', 'ocean'),
+            ('ivory', 'light', 'ivory'),
+            ('rosewood', 'light', 'rosewood'),
+
         ]:
             if saved_theme is None:
                 client.js('localStorage.removeItem("pomodoro.theme.v1")')
@@ -534,7 +562,7 @@ def main():
         client.js('window.$ = id => document.getElementById(id)')
         assert client.js('$("taskFilter").value==="pending" && $("taskSort").value==="priority" && $("activeTask").textContent.includes("Alpha edited")')
         for locale in ['pt-BR','en','es']:
-            for theme in ['light','dark']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
                 client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}"); $("taskAdvanced").focus(); $("taskAdvanced").click()')
                 for width in [320,768,1440]:
                     client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=800,deviceScaleFactor=1,mobile=width==320))
@@ -593,7 +621,7 @@ def main():
         assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[9].estimatedMinutes')==90
         assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[10].text')=='Custom renamed'
         for locale in ['pt-BR','en','es']:
-            for theme in ['light','dark']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
                 client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}"); $("quickDurationSelect").value="custom"; $("quickDurationSelect").dispatchEvent(new Event("change")); document.querySelectorAll(".task-duration")[9].click()')
                 assert client.js('$("quickDurationSelect").getAttribute("aria-label") === PomodoroI18n.t("duration.label")')
                 assert client.js('$("quickDurationSelect").options[0].textContent === PomodoroI18n.t("duration.none")')
@@ -654,7 +682,7 @@ def main():
         assert client.js('document.querySelectorAll(".task-time-comparison").length')==3
         assert client.js('document.querySelectorAll(".task-time-progress").length')==0
         for locale in ['pt-BR','en','es']:
-            for theme in ['light','dark']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
                 client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}")')
                 half='0.5' if locale=='en' else '0,5'
                 assert client.js('document.querySelector(".time-under.task-time-comparison").textContent')==client.js(f'PomodoroI18n.t("tracking.under",{{minutes:"{half}",percent:50}})')
@@ -676,6 +704,11 @@ def main():
         client.js('document.querySelector("[data-mode=focus]").click(); $("startPauseBtn").click(); uiNow+=250; document.querySelectorAll(".task-item > input")[2].click(); for(let i=0;i<5;i++)uiTick(); $("resetBtn").click()')
         assert actual(2)==150250
         assert client.js('uiErrors')==[]
+        from themes_check import run as run_themes
+        print('Core timer, language and advanced task checks passed.', flush=True)
+        run_themes(client, capture)
+        from timer_colors_check import run as run_timer_colors
+        run_timer_colors(client, capture)
         from analytics_check import run as run_analytics
         run_analytics(client, capture)
         from methods_check import run as run_methods
