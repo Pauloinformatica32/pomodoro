@@ -12,10 +12,11 @@
     ['ocean','#111e28','#192c39','#304754','#87b8cd'],
     ['ivory','#f2efe8','#fcfaf5','#ddd5c8','#93775c'],
     ['rosewood','#251c23','#34272f','#503b47','#c99cae'],
+    ['lofi-midnight','#101126','#191b34','#494365','#c8b6f1'],
   ];
-  // kind reserves room for future families; only minimalist themes ship.
+  // One experimental immersive scene shares the same registry and timer tokens.
   const themes = Object.freeze(palettes.map(([id,background,panel,border,accent]) =>
-    Object.freeze({id,kind:'minimalist',nameKey:`appearance.${id}`,descriptionKey:`appearance.${id}Description`,
+    Object.freeze({id,kind:id==='lofi-midnight'?'immersive':'minimalist',nameKey:`appearance.${id}`,descriptionKey:`appearance.${id}Description`,
       palette:Object.freeze({background,panel,border,accent})})));
   const valid = id => themes.some(theme => theme.id === id);
   const system = window.matchMedia?.('(prefers-color-scheme: light)');
@@ -26,6 +27,45 @@
     if (valid(saved)) {currentTheme = saved; followsSystem = false;}
   } catch { /* Storage is optional. */ }
   const TIMER_KEY = 'pomodoro.timerAppearance.v1';
+  const ENVIRONMENT_KEY = 'pomodoro.environment.v1';
+  const environmentDefaults = Object.freeze({panelOpacity:55,dim:18,blur:16,intensity:'low'});
+  let environmentStorageFailed = false;
+  function sanitizeEnvironment(value) {
+    const result = {...environmentDefaults};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+    for (const [key,min,max] of [['panelOpacity',40,100],['dim',0,80],['blur',0,30]]) {
+      if (typeof value[key] === 'number' && Number.isFinite(value[key])) result[key]=Math.round(Math.min(max,Math.max(min,value[key])));
+    }
+    if (['off','low','full'].includes(value.intensity)) result.intensity=value.intensity;
+    return result;
+  }
+  let environmentSettings = {...environmentDefaults};
+  try {environmentSettings=sanitizeEnvironment(JSON.parse(localStorage.getItem(ENVIRONMENT_KEY)));} catch { /* Safe defaults. */ }
+  function applyEnvironment() {
+    const root=document.documentElement;
+    root.style.setProperty('--environment-panel-opacity',environmentSettings.panelOpacity+'%');
+    root.style.setProperty('--environment-panel-alpha',environmentSettings.panelOpacity/100);
+    root.style.setProperty('--environment-blur',environmentSettings.blur+'px');
+    root.style.setProperty('--environment-dim',environmentSettings.dim/100);
+    root.dataset.environmentIntensity=environmentSettings.intensity;
+    root.dataset.environmentPaused=String(document.hidden || currentTheme!=='lofi-midnight');
+    if (!controlsReady) return;
+    document.getElementById('environmentControls').hidden=currentTheme!=='lofi-midnight';
+    for (const [key,id] of [['panelOpacity','environmentOpacity'],['dim','environmentDim'],['blur','environmentBlur']]) {
+      document.getElementById(id).value=environmentSettings[key];
+      document.getElementById(id+'Value').textContent=environmentSettings[key]+(key==='blur'?'px':'%');
+    }
+    document.querySelectorAll('[name="environment-intensity"]').forEach(input=>{input.checked=input.value===environmentSettings.intensity;});
+    document.getElementById('environmentError').hidden=!environmentStorageFailed;
+  }
+  function setEnvironment(patch) {
+    if (!patch || typeof patch!=='object' || Array.isArray(patch)) return false;
+    environmentSettings=sanitizeEnvironment({...environmentSettings,...patch});
+    try {localStorage.setItem(ENVIRONMENT_KEY,JSON.stringify(environmentSettings));environmentStorageFailed=false;}
+    catch {environmentStorageFailed=true;}
+    applyEnvironment();return true;
+  }
+  document.addEventListener('visibilitychange',applyEnvironment);
   const timerDefaults = Object.freeze({mode:'theme',single:'#b9a0d9',focus:'#87cbd6',short:'#a3c9b1',long:'#b9a0d9',glow:24});
   const timerModes = ['theme','single','individual'];
   const colorKeys = ['single','focus','short','long'];
@@ -53,7 +93,9 @@
   const luminance = values => values.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
   const contrast = (a,b) => {const x=luminance(rgb(a)),y=luminance(rgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
   function readable(color) {
-    const background = themes.find(theme=>theme.id===currentTheme).palette.panel;
+    // Readable labels use a lighter contrast bound for the luminous glass;
+    // ring/button fills always retain the user's independent original colors.
+    const background = currentTheme==='lofi-midnight' ? '#6a557e' : themes.find(theme=>theme.id===currentTheme).palette.panel;
     const target = ['light','ivory'].includes(currentTheme) ? '#302a24' : '#eeeaf0';
     let result = color;
     for (let step=0;step<=20 && contrast(result,background)<4.5;step++) {
@@ -71,6 +113,8 @@
         root.style.setProperty('--timer-'+mode,color);
         root.style.setProperty('--timer-readable-'+mode,readable(color));
         root.style.setProperty('--timer-ink-'+mode,contrast(color,'#000000') >= contrast(color,'#ffffff') ? '#000000' : '#ffffff');
+      } else if (currentTheme==='lofi-midnight') {
+        root.style.setProperty('--timer-readable-'+mode,readable({focus:'#c8b6f1',short:'#afcfca',long:'#c5bce7'}[mode]));
       }
     }
     root.style.setProperty('--timer-glow',timerSettings.glow+'%');
@@ -118,7 +162,7 @@
       radio.checked = radio.value === currentTheme;
       radio.closest('label').classList.toggle('is-selected',radio.checked);
     });
-    document.querySelectorAll('.appearance-error:not(#timerColorError)').forEach(node => {node.hidden = !storageFailed;});
+    document.querySelectorAll('.appearance-error:not(#timerColorError):not(#environmentError)').forEach(node => {node.hidden = !storageFailed;});
     document.getElementById('appearanceCurrent').textContent = t(`appearance.${currentTheme}`);
     const button = document.getElementById('themeBtn');
     button.title = t('appearance.open'); button.setAttribute('aria-label',t('appearance.open'));
@@ -133,7 +177,7 @@
       try {localStorage.setItem(STORAGE_KEY,id); storageFailed = false;}
       catch {storageFailed = true;}
     }
-    applyTimer(); updateControls(); return true;
+    applyTimer(); updateControls(); applyEnvironment(); return true;
   }
   function reset() {
     followsSystem = true;
@@ -144,6 +188,11 @@
   applyTheme(currentTheme,false);
   system?.addEventListener('change',() => {if (followsSystem) applyTheme(systemTheme(),false);});
   window.addEventListener('storage',event => {
+    if(event.key===ENVIRONMENT_KEY || event.key===null) {
+      try {environmentSettings=sanitizeEnvironment(JSON.parse(event.key===null?null:event.newValue));} catch {environmentSettings={...environmentDefaults};}
+      applyEnvironment();
+      if(event.key!==null)return;
+    }
     if(event.key===TIMER_KEY || event.key===null) {
       try {timerSettings=sanitizeTimer(JSON.parse(event.key===null?null:event.newValue));} catch {timerSettings={...timerDefaults};}
       applyTimer();
@@ -154,6 +203,8 @@
     applyTheme(followsSystem ? systemTheme() : event.newValue,false);
   });
   window.PomodoroThemes = Object.freeze({themes,getTheme:() => currentTheme,setTheme:id => applyTheme(id),reset,
+    getEnvironmentSettings:()=>({...environmentSettings}),setEnvironmentSettings:setEnvironment,
+    resetEnvironment:()=>setEnvironment(environmentDefaults),
     getTimerSettings:()=>({...timerSettings}),setTimerSettings:setTimer,resetTimer:()=>setTimer({mode:"theme",glow:24}),
     toggle:() => applyTheme(themes[(themes.findIndex(theme => theme.id === currentTheme)+1)%themes.length].id)});
   document.addEventListener('DOMContentLoaded',() => {
@@ -166,6 +217,7 @@
       const container = document.getElementById(containerId);
       themes.forEach(theme => {
         const label = document.createElement('label'); label.className = previews ? 'appearance-card' : 'theme-option';
+        label.dataset.themeKind=theme.kind;
         const radio = document.createElement('input'); radio.type = 'radio'; radio.name = containerId; radio.value = theme.id;
         const name = translated('span',theme.nameKey,'theme-name'); name.id = `${containerId}-${theme.id}`;
         radio.setAttribute('aria-labelledby',name.id);
@@ -212,6 +264,11 @@
     }
     document.querySelectorAll('[name="timer-color-mode"]').forEach(input=>input.addEventListener('change',()=>{if(input.checked)setTimer({mode:input.value});}));
     document.getElementById('timerGlow').addEventListener('input',event=>setTimer({glow:Number(event.target.value)}));
+    document.getElementById('environmentOpacity').addEventListener('input',event=>setEnvironment({panelOpacity:Number(event.target.value)}));
+    document.getElementById('environmentDim').addEventListener('input',event=>setEnvironment({dim:Number(event.target.value)}));
+    document.getElementById('environmentBlur').addEventListener('input',event=>setEnvironment({blur:Number(event.target.value)}));
+    document.getElementById('environmentReset').addEventListener('click',()=>setEnvironment(environmentDefaults));
+    document.querySelectorAll('[name="environment-intensity"]').forEach(input=>input.addEventListener('change',()=>{if(input.checked)setEnvironment({intensity:input.value});}));
     document.getElementById('timerColorsReset').addEventListener('click',()=>setTimer({mode:'theme',glow:24}));
     document.querySelectorAll('[data-preview-mode]').forEach(button=>button.addEventListener('click',()=>{previewMode=button.dataset.previewMode;updateTimerControls();}));
     let opener;
@@ -240,7 +297,7 @@
       event.preventDefault(); const radios = [...dialog.querySelectorAll('#appearanceOptions input')];
       const radio = event.key === 'Home' ? radios[0] : radios.at(-1); radio.focus(); radio.click();
     });
-    controlsReady = true; updateControls(); updateTimerControls();
+    controlsReady = true; updateControls(); updateTimerControls(); applyEnvironment();
   });
   document.addEventListener('pomodoro:languagechange',()=>{updateControls();updateTimerControls();});
 })();

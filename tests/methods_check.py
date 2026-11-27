@@ -5,7 +5,7 @@ import time
 def run(client, capture):
     js=client.js
     def reload():
-        client.call('Page.reload');time.sleep(.5)
+        client.reload();time.sleep(.5)
         js('window.$=id=>document.getElementById(id);window.P=PomodoroMethods;window.A=PomodoroAnalyticsStore')
     reload()
     js('if($("analyticsDialog").open)PomodoroAnalytics.close();$("resetBtn").click();localStorage.removeItem("pomodoro.methods.v1");localStorage.removeItem("pomodoro.settings.v1");localStorage.removeItem("pomodoro.tasks.preferences.v1");localStorage.setItem("pomodoro.tasks.v1","[]");A.clear()')
@@ -107,7 +107,7 @@ def run(client, capture):
     for locale in ['pt-BR','en','es']:
         js(f'PomodoroI18n.setLanguage("{locale}")')
         assert js('$("methodFocus").value')=='31'
-        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
+        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight']:
             js(f'PomodoroThemes.setTheme("{theme}")')
             for width in [320,375,768,1440]:
                 client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=950,deviceScaleFactor=1,mobile=width<400))

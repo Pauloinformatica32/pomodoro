@@ -1,10 +1,10 @@
-﻿"""Expanded appearance coverage, invoked by the regression suite."""
+"""Expanded appearance coverage, invoked by the regression suite."""
 import json
 import time
 
 
 def run(client, capture):
-    print('Checking appearance matrix: ten themes, three locales, three modes and three viewports.', flush=True)
+    print('Checking appearance matrix: eleven themes, three locales, three modes and three viewports.', flush=True)
     js = client.js
     ids = js('PomodoroThemes.themes.map(t=>t.id)')
     js('PomodoroThemes.resetTimer()')
@@ -16,7 +16,7 @@ def run(client, capture):
         assert js('PomodoroThemes.getTheme()')==theme, (theme,js('PomodoroThemes.getTheme()'))
         assert js('localStorage.getItem("pomodoro.theme.v1")')==theme
         js('window.themeReloadToken=true')
-        client.call('Page.reload')
+        client.reload()
         for attempt in range(100):
             time.sleep(.05)
             if js('!window.themeReloadToken && document.readyState==="complete"'): break
@@ -24,7 +24,7 @@ def run(client, capture):
         assert js('uiThemeBeforeStyles')==theme, (theme,js('uiThemeBeforeStyles'),js('PomodoroThemes.getTheme()'),js('localStorage.getItem("pomodoro.theme.v1")'))
         assert js('PomodoroThemes.getTheme()')==theme
     js('window.$=id=>document.getElementById(id)')
-    js('window.themeContrast = (fg,bg) => { const luminance = color => { const values=color.match(/[\\d.]+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}); return values[0]*.2126+values[1]*.7152+values[2]*.0722; }; const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05); }; window.themeStyle = selector => { const s=getComputedStyle(document.querySelector(selector)); return {fg:s.color,bg:s.backgroundColor}; }')
+    js('window.themeContrast = (fg,bg) => { const luminance = color => { const node=document.createElement("canvas");node.width=node.height=1;const canvas=node.getContext("2d");canvas.fillStyle="#ffffff";canvas.fillRect(0,0,1,1);canvas.fillStyle=color;canvas.fillRect(0,0,1,1);const values=[...canvas.getImageData(0,0,1,1).data].slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}); return values[0]*.2126+values[1]*.7152+values[2]*.0722; }; const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05); }; window.themeStyle = selector => { const s=getComputedStyle(document.querySelector(selector)); return {fg:s.color,bg:s.backgroundColor}; }')
     for locale in ['pt-BR', 'en', 'es']:
         print(f'Appearance locale: {locale}', flush=True)
         js(f'PomodoroI18n.setLanguage("{locale}")')
@@ -35,11 +35,21 @@ def run(client, capture):
                 for mode in ['focus','short','long']:
                     js(f'document.querySelector("[data-mode={mode}]").click()')
                     time.sleep(.4)
+                    # Under browser load a transition may start after the fixed
+                    # delay. Measure the final palette, never an intermediate frame.
+                    for _ in range(100):
+                        if not js('document.getAnimations().some(a=>a instanceof CSSTransition && a.playState==="running")'): break
+                        time.sleep(.05)
+                    else: raise AssertionError('Theme transitions did not settle')
                     assert js('document.documentElement.scrollWidth<=innerWidth'), (theme,locale,width,mode)
                     # Test actual rendered text, including the active mode and primary button.
+                    if theme=='lofi-midnight':
+                        from rendered_contrast import check
+                        check(client,['.time','.section-description','.session-label','.mode-btn.active','#startPauseBtn'])
                     for selector, background in [('.time','.panel'),('.section-description','.panel'),('.session-label','.panel'),('.mode-btn.active','.mode-btn.active'),('#startPauseBtn','#startPauseBtn')]:
+                        if theme=='lofi-midnight': continue  # Gradient/glass uses rendered pixels above.
                         ratio=js(f'themeContrast(getComputedStyle(document.querySelector({json.dumps(selector)})).color,getComputedStyle(document.querySelector({json.dumps(background)})).backgroundColor)')
-                        assert ratio>=4.5, (theme,mode,selector,ratio,js(f"themeStyle({json.dumps(selector)})"))
+                        assert ratio>=4.5, (theme,mode,selector,ratio,js(f"themeStyle({json.dumps(selector)})"),js(f"themeStyle({json.dumps(background)})"))
                 js('$("themeBtn").focus(); $("themeBtn").click()')
                 assert js('$("appearanceDialog").open && document.activeElement.value===PomodoroThemes.getTheme()')
                 assert js('getComputedStyle($("appearanceOptions")).gridTemplateColumns.split(" ").length')==columns
@@ -65,7 +75,7 @@ def run(client, capture):
             js('uiTick(); $("startPauseBtn").click()')
             assert js('$("timeDisplay").textContent!==appearanceClock')
     js('window.$=id=>document.getElementById(id); $("themeBtn").focus(); $("themeBtn").click()')
-    for key,expected in [('End','rosewood'),('Home','dark'),('ArrowRight','light')]:
+    for key,expected in [('End','lofi-midnight'),('Home','dark'),('ArrowRight','light')]:
         client.call('Input.dispatchKeyEvent',{'type':'keyDown','key':key,'code':key,'windowsVirtualKeyCode':{'End':35,'Home':36,'ArrowRight':39}[key]})
         assert js('PomodoroThemes.getTheme()')==expected
     client.call('Emulation.setEmulatedMedia',{'features':[{'name':'prefers-color-scheme','value':'light'},{'name':'prefers-reduced-motion','value':'reduce'}]})
@@ -80,4 +90,4 @@ def run(client, capture):
     assert js('document.activeElement.id==="appearanceOpen" && $("focusInput").value==="31" && document.querySelector("#themeOptions input:checked").value==="light"')
     js('$("closeSettingsBtn").click()')
     assert js('uiErrors')==[]
-    print('PASS: ten themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')
+    print('PASS: eleven themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')

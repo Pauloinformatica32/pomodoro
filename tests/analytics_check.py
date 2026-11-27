@@ -10,7 +10,7 @@ def run(client, capture):
         return client.js(code)
 
     def reload():
-        client.call('Page.reload')
+        client.reload()
         time.sleep(.5)
         js('window.$=id=>document.getElementById(id); window.A=PomodoroAnalyticsStore; window.M=PomodoroAnalyticsModel')
 
@@ -92,7 +92,7 @@ def run(client, capture):
     # Every tab, theme and language is checked at desktop and mobile widths.
     for locale in ['pt-BR', 'en', 'es']:
         js(f'PomodoroI18n.setLanguage("{locale}")')
-        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
+        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight']:
             js(f'PomodoroThemes.setTheme("{theme}")')
             for tab in ['overview', 'time', 'tasks', 'planning', 'history']:
                 js(f'$("analyticsTab-{tab}").click()')

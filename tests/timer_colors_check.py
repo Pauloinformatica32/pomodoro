@@ -7,7 +7,7 @@ def run(client, capture):
     js=client.js
     print('Checking independent timer colors, validation, persistence and live sessions.',flush=True)
     def reload():
-        client.call('Page.reload')
+        client.reload()
         time.sleep(.6)
         js('window.$=id=>document.getElementById(id)')
     def choose(mode):

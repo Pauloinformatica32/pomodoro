@@ -20,7 +20,7 @@ def run(client, capture):
         return {version:1,recordingSince:new Date(base).toISOString(),sessions,events};
       };window.historyData=makeData();'''
     def reload():
-        client.call('Page.reload');time.sleep(.5)
+        client.reload();time.sleep(.5)
         js('window.$=id=>document.getElementById(id);window.P=PomodoroMethods;window.A=PomodoroAnalyticsStore;window.E=PomodoroRecommendationEngine;window.S=PomodoroRecommendationState')
         js(fixture_code)
     reload()
@@ -87,7 +87,7 @@ def run(client, capture):
         js(f'PomodoroI18n.setLanguage("{locale}")')
         assert js('$("methodRecAvailableMinutes").value')=='35'
         assert js('[...document.querySelectorAll("#methodRecommendation [data-rec-key]")].every(n=>n.textContent===PomodoroI18n.t("rec."+n.dataset.recKey))')
-        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood']:
+        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight']:
             js(f'PomodoroThemes.setTheme("{theme}")')
             for width in [320,375,768,1440]:
                 client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=950,deviceScaleFactor=1,mobile=width<400))

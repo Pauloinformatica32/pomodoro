@@ -12,8 +12,33 @@
   <link rel="stylesheet" href="./css/analytics.css" />
   <link rel="stylesheet" href="./css/methods.css" />
   <link rel="stylesheet" href="./css/themes.css" />
+  <link rel="stylesheet" href="./css/immersive.css" />
 </head>
 <body>
+  <!-- Wallpaper and effects share one proportional coordinate system (1672 x 941).
+       The original artwork stays untouched; this SVG contains only ambient effects. -->
+  <div id="immersiveEnvironment" aria-hidden="true" inert>
+    <div class="midnight-scene">
+      <div class="midnight-wallpaper"></div>
+      <svg class="midnight-effects" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="midnightWindow">
+            <path d="M805 0H1118V645L900 647 875 550 740 510 760 300Z M1160 0H1630V380L1530 420 1490 545 1200 545 1160 580Z"/>
+          </clipPath>
+          <pattern id="midnightRain" width="145" height="180" patternUnits="userSpaceOnUse">
+            <path d="m25 5-3 24m71 37-4 34m37 48-2 21m-73-43-3 22" fill="none" stroke="#c5c7ed" stroke-width="1.2" stroke-linecap="round"/>
+          </pattern>
+          <radialGradient id="midnightLampGlow"><stop stop-color="#ffc482" stop-opacity=".6"/><stop offset="1" stop-color="#ffc482" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g clip-path="url(#midnightWindow)"><rect class="ambient-rain" x="700" y="-180" width="972" height="1121" fill="url(#midnightRain)"/></g>
+        <ellipse class="ambient-lamp" cx="265" cy="570" rx="175" ry="220" fill="url(#midnightLampGlow)"/>
+        <g class="ambient-steam" fill="none" stroke="#e8d3e8" stroke-width="2.5" stroke-linecap="round">
+          <path d="M351 688c-20-21 16-31 0-53s-17-30 0-48M370 688c21-24-23-31-8-53s19-34 3-48"/>
+        </g>
+      </svg>
+    </div>
+    <div class="environment-dim"></div>
+  </div>
   <div class="app">
     <header class="header">
       <div class="brand"><span class="brand-mark" aria-hidden="true">◷</span><div><h1 data-i18n="app.name">Pomodoro Timer</h1><p data-i18n="brand.subtitle">A little structure. A lot more focus.</p></div></div>
@@ -158,6 +183,20 @@
     <div id="appearanceOptions" class="appearance-grid" role="radiogroup" aria-labelledby="appearanceTitle"></div>
     <p class="appearance-error" data-i18n="appearance.error" role="status" hidden></p>
     <button id="appearanceReset" type="button" class="task-action" data-i18n="appearance.reset"></button>
+    <section id="environmentControls" class="environment-controls" aria-labelledby="environmentTitle" hidden>
+      <h3 id="environmentTitle" data-i18n="environment.heading"></h3>
+      <label class="timer-glow-control" for="environmentOpacity"><span data-i18n="environment.opacity"></span><output id="environmentOpacityValue" for="environmentOpacity">55%</output><input id="environmentOpacity" type="range" min="40" max="100" step="1" value="55"></label>
+      <label class="timer-glow-control" for="environmentDim"><span data-i18n="environment.dim"></span><output id="environmentDimValue" for="environmentDim">18%</output><input id="environmentDim" type="range" min="0" max="80" step="1" value="18"></label>
+      <label class="timer-glow-control" for="environmentBlur"><span data-i18n="environment.blur"></span><output id="environmentBlurValue" for="environmentBlur">16px</output><input id="environmentBlur" type="range" min="0" max="30" step="1" value="16"></label>
+      <fieldset class="timer-color-modes"><legend data-i18n="environment.animation"></legend>
+        <label><input type="radio" name="environment-intensity" value="off"><span data-i18n="environment.off"></span></label>
+        <label><input type="radio" name="environment-intensity" value="low" checked><span data-i18n="environment.low"></span></label>
+        <label><input type="radio" name="environment-intensity" value="full"><span data-i18n="environment.full"></span></label>
+      </fieldset>
+      <p class="section-description" data-i18n="environment.motionNote"></p>
+      <button id="environmentReset" type="button" class="task-action" data-i18n="environment.reset"></button>
+      <p id="environmentError" class="appearance-error" role="status" hidden data-i18n="environment.error"></p>
+    </section>
     <section class="timer-appearance" aria-labelledby="timerColorsTitle">
       <h3 id="timerColorsTitle" data-i18n="timerAppearance.heading"></h3>
       <p class="section-description" data-i18n="timerAppearance.description"></p>

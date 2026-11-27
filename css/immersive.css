@@ -1,0 +1,101 @@
+/* Experimental scene skin; shared workspace and timer geometry stay intact. */
+:root[data-theme="lofi-midnight"] {
+  color-scheme: dark;
+  --bg: #101126; --surface: #201b373d; --surface-soft: #16162b5c;
+  --border: #cdb6f561; --ring-bg: #cdb6f542; --hover: #705b9761;
+  --focus: #c8b6f1; --short: #afcfca; --long: #c5bce7;
+  --text: #ffffff; --text-dim: #f0ebfa; --accent-ink: #151326;
+  --danger: #f0acbd; --time-under: #afcfca; --time-over: #e1c092;
+  --backdrop: #080b1a80;
+  --shadow: 0 8px 32px #0000002e, inset 0 1px 1px #ffffff26, inset 0 0 20px #b98cf00f;
+  --duration: 160ms;
+}
+#immersiveEnvironment { display: none; position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+:root[data-theme="lofi-midnight"] body { background: var(--bg); isolation: isolate; }
+:root[data-theme="lofi-midnight"] #immersiveEnvironment { display: block; }
+/* Cover without stretching: the bitmap and effects always use the same scale.
+   Hidden minimalist scenes do not fetch either wallpaper variant. */
+.midnight-scene { --scene-width: max(100%,calc(100vh * 1672 / 941)); position: absolute; left: calc((100% - var(--scene-width)) * .5); top: 50%; width: var(--scene-width); aspect-ratio: 1672 / 941; transform: translateY(-50%); }
+.midnight-wallpaper,.midnight-effects { position: absolute; inset: 0; width: 100%; height: 100%; }
+:root[data-theme="lofi-midnight"] .midnight-wallpaper { background: url('../assets/themes/lofi-midnight/background.webp') center / cover no-repeat; }
+.midnight-effects { display: block; }
+.environment-dim { position: absolute; inset: 0; background: #080b1c; opacity: var(--environment-dim,.18); }
+/* Opaque fallback comes first; only supported browsers receive the glass fill.
+   One blur per outer surface, with translucent (unblurred) controls inside. */
+:root[data-theme="lofi-midnight"] :is(.panel,.analytics-workspace,.header,.intro,.footer) {
+  --glass-opacity: var(--environment-panel-alpha,.55);
+  /* At the clearest, undimmed settings, protect small text by toning the
+     backdrop itself. New defaults keep full light transmission (brightness 1). */
+  --glass-brightness: clamp(.58,calc(.58 + (var(--environment-panel-alpha,.55) - .4) * 2.5 + var(--environment-dim,.18) * .6),1);
+  background: #2d2948f5; border-color: var(--border); box-shadow: var(--shadow);
+}
+:root[data-theme="lofi-midnight"] :is(dialog,.settings-panel) { --glass-opacity: max(.76,var(--environment-panel-alpha,.55)); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme="lofi-midnight"] :is(.panel,.analytics-workspace,.header,.intro,.footer) {
+    background: linear-gradient(135deg,rgb(87 69 122 / calc(var(--glass-opacity) * .85)),rgb(35 35 65 / min(1,calc(var(--glass-opacity) * 1.05))));
+    -webkit-backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness));
+    backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness));
+  }
+}
+:root[data-theme="lofi-midnight"] :is(.header,.intro,.footer) { border: 1px solid var(--border); border-radius: 16px; }
+:root[data-theme="lofi-midnight"] .header { padding: 12px; }
+:root[data-theme="lofi-midnight"] .intro { margin: 16px 0; padding: 20px; }
+:root[data-theme="lofi-midnight"] .footer { padding: 10px; }
+:root[data-theme="lofi-midnight"] dialog::backdrop,
+:root[data-theme="lofi-midnight"] .overlay { background: var(--backdrop); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="lofi-midnight"] :is(.modes,.language-picker,.timer-color-editor,.recommendation-section) { background: #19172f26; }
+:root[data-theme="lofi-midnight"] :is(.task-form input,.setting-row input[type="number"],.task-dialog input:not([type="checkbox"]),select,textarea,.timer-color-fields input[type="text"]) {
+  background: #13142a85; border-color: #cdb6f54d; box-shadow: inset 0 1px 3px #090b202e;
+}
+:root[data-theme="lofi-midnight"] select option { background: #2d2948; color: #fff; }
+:root[data-theme="lofi-midnight"] :is(button,input,select,textarea,summary) { transition: background-color var(--duration),border-color var(--duration),box-shadow var(--duration),filter var(--duration),transform var(--duration); }
+:root[data-theme="lofi-midnight"] :is(.icon-btn,.task-action,.ctrl-btn.secondary,.mode-btn,.language-option,.theme-option):hover {
+  background-color: var(--hover); border-color: #d9c7f791; box-shadow: inset 0 1px 0 #ffffff12;
+}
+:root[data-theme="lofi-midnight"] :focus-visible { outline-color: #e0cff7; }
+:root[data-theme="lofi-midnight"] :is(input,select,textarea):focus-visible { border-color: #e0cff7; box-shadow: 0 0 0 3px #cdb6f526; }
+:root[data-theme="lofi-midnight"] .mode-btn.active {
+  background: linear-gradient(135deg,color-mix(in srgb,var(--timer-accent) 22%,#24233f99),#24233f80);
+  border-color: color-mix(in srgb,var(--timer-accent) 65%,transparent);
+  box-shadow: inset 0 1px 1px #ffffff26,0 2px 12px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .35),transparent);
+}
+:root[data-theme="lofi-midnight"] .ctrl-btn.primary { border-color: #ffffff40; box-shadow: 0 6px 16px #090b202e,inset 0 1px 1px #ffffff40; }
+:root[data-theme="lofi-midnight"] #startPauseBtn {
+  border-color: color-mix(in srgb,var(--timer-accent) 65%,white);
+  box-shadow: 0 6px 16px #090b202e,inset 0 1px 1px #ffffff40,0 3px 16px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .4),transparent);
+}
+:root[data-theme="lofi-midnight"] .timer-card {
+  border-radius: 50%; background: radial-gradient(circle,#1314284d 20%,#13142814 65%,transparent 73%);
+  box-shadow: inset 0 1px 0 #ffffff0d;
+}
+:root[data-theme="lofi-midnight"] .time { color: #fff; text-shadow: 0 2px 12px #090b2080; }
+:root[data-theme="lofi-midnight"] .progress-ring__fg {
+  filter: drop-shadow(0 0 3px color-mix(in srgb,var(--timer-accent) var(--timer-glow),transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .55),transparent));
+}
+.environment-controls { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 16px; }
+.environment-controls[hidden] { display: none; }
+.environment-controls h3 { margin: 0; font-size: 16px; }
+.environment-controls .timer-glow-control { margin: 10px 0; }
+.environment-controls .timer-color-modes { margin: 8px 0; }
+.environment-controls input { accent-color: var(--accent); }
+.appearance-card[data-theme-kind="immersive"] .theme-preview { background: radial-gradient(ellipse at 5% 90%,#c88d6260,transparent 65%),linear-gradient(125deg,#242541,#544267); }
+.ambient-rain { opacity: .19; animation: midnight-rain 18s linear infinite; }
+.ambient-steam { opacity: .1; animation: midnight-steam 10s ease-in-out infinite; }
+.ambient-lamp { opacity: .13; animation: midnight-lamp 14s ease-in-out infinite; }
+:root[data-environment-intensity="low"] #immersiveEnvironment { --motion-scale: .4; }
+:root[data-environment-intensity="full"] #immersiveEnvironment { --motion-scale: 1; }
+:root[data-environment-intensity="low"] .ambient-rain { opacity: .09; animation-duration: 28s; }
+:root[data-environment-intensity="low"] :is(.ambient-steam,.ambient-lamp) { animation-duration: 20s; }
+:root[data-environment-intensity="off"] #immersiveEnvironment * { animation: none; }
+:root[data-environment-paused="true"] #immersiveEnvironment * { animation-play-state: paused; }
+@keyframes midnight-rain { to { transform: translateY(180px); } }
+@keyframes midnight-steam { 0%,100% { transform: translateY(0); opacity: .06; } 50% { transform: translateY(calc(-12px * var(--motion-scale,1))); opacity: calc(.06 + .1 * var(--motion-scale,1)); } }
+@keyframes midnight-lamp { 0%,100% { opacity: .08; } 50% { opacity: calc(.08 + .08 * var(--motion-scale,1)); } }
+@media(max-width:600px) {
+  /* Favor the desk/mug in portrait crops; no separate effect positioning. */
+  .midnight-scene { left: calc((100% - var(--scene-width)) * .24); }
+  :root[data-theme="lofi-midnight"] .midnight-wallpaper { background-image: url('../assets/themes/lofi-midnight/background-mobile.webp'); }
+  /* Shorter shadows reduce mobile paint area without overriding the blur slider. */
+  :root[data-theme="lofi-midnight"] { --shadow: 0 5px 18px #0000002e,inset 0 1px 1px #ffffff26; }
+}
+@media(prefers-reduced-motion:reduce) { #immersiveEnvironment * { animation: none !important; } }

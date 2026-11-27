@@ -260,3 +260,79 @@ sends user information elsewhere or makes medical or learning-outcome prediction
 Run `python tests/methods_check.py` for dedicated method coverage. The complete
 `python tests/browser_check.py` suite also includes method and analytics checks,
 using isolated browser profiles and synthetic fixtures only in tests.
+
+## Experimental immersive theme
+
+Appearance includes **Lo-fi Midnight** (`lofi-midnight`), the first and only
+experimental immersive theme. The existing theme registry, palette tokens, timer
+colors, dialogs and layout remain shared with the ten minimalist themes. Theme
+changes do not touch timer/session state, tasks, methods or analytics.
+
+`css/immersive.css` provides the indigo palette, translucent blurred panels,
+soft lavender borders and inset/shadow highlights. The fixed environment uses
+the supplied room wallpaper, retaining the artwork and proportions. The original
+`assets/themes/lofi-midnight/Estudo Acolhedor sob a Chuva Noturna.webp` is preserved
+unchanged (the supplied directory contained that WebP rather than `background.png`).
+The generated `background.webp` (1672 × 941, about 302 KB) and
+`background-mobile.webp` (960 × 540, about 114 KB) are display copies. Rebuild with
+`python tools/prepare_midnight_wallpaper.py`, which uses local Chrome's image
+encoder and the existing standard-library test CDP client. It prefers
+`background.png` if supplied later and verifies that the source hash is unchanged.
+
+The bitmap and effect-only SVG inside `.midnight-scene` share the original
+1672 × 941 coordinate system and one proportional cover/crop transform. Rain is
+clipped to the window panes, extra wisps rise above the painted mug, and a gentle
+glow overlays the desk lamp's existing light. Objects are all part of the wallpaper;
+the old illustrated lamp, cat, desk, mug and skyline have been removed. The painted
+cat remains still; its pixels are never warped or duplicated. Future artwork
+replacements must update the scene aspect ratio and effect coordinates together.
+No remote assets, video, audio or runtime dependencies are required; all asset
+paths are relative for GitHub Pages. Minimalist themes do not load the wallpaper.
+
+The compact Environment section appears only for this theme. Its independent
+`pomodoro.environment.v1` preference stores `{panelOpacity, dim, blur, intensity}`:
+panel opacity 40–100% (default 55%), background dim 0–80% (default 18%), glass
+blur 0–30 pixels (default 16), and
+`off` / `low` / `full` animation intensity (default `low`). Finite numeric values
+are clamped; malformed data and unknown enum values use safe defaults. Storage
+failures retain the in-memory appearance and display a translated warning;
+cross-tab storage events synchronize these preferences. Existing theme and timer
+appearance storage keys retain their formats. Reset to system default changes
+the selected theme, retaining independent environment and timer color choices.
+Reset Environment Defaults changes only these four environment fields. Existing
+explicitly saved opacity, dimming and animation values remain unchanged; older
+records receive the new blur default in memory without rewriting their storage.
+
+The purple-blue gradient uses the opacity control on every outer glass surface,
+including the header and introductory panel. Dialogs keep at least 76% reference
+opacity for forms and dense reports. Controls and recommendation sections use
+translucent fills without nested blur. At extreme transparency with little dimming,
+a backdrop brightness bound protects small text; the new defaults transmit full
+background brightness. Each outer surface uses one configurable blur and 115%
+saturation. Mobile uses shorter shadow bounds while honoring the full blur slider.
+The timer's two soft ring shadows and selected-mode illumination use the active
+timer color and its existing glow setting; zero glow removes colored shadows.
+
+Only three lightweight CSS loops animate the effects. Low intensity reduces
+movement frequency and rain opacity; Off and `prefers-reduced-motion` disable
+them. Hidden documents pause decorative animation via a separate visibility
+handler without pausing the timer. Decoration is inert and hidden from assistive
+technology. Unsupported backdrop blur falls back to a 96% opaque purple surface
+for reading. On narrow screens the smaller WebP and shorter panel shadows limit rendering
+cost; the proportional crop favors the desk and mug. The full original composition
+cannot fit every viewport without cropping, so all objects may not be visible at
+once. The background itself is static; only small overlay transforms/opacity animate.
+
+`python tests/browser_check.py` includes the immersive regression tests and the
+expanded eleven-theme matrices for existing UI features. Set
+`POMODORO_IMMERSIVE_ONLY=1` to run the focused environment checks with that same
+browser harness. Screenshots and synthetic data use an isolated Chrome profile.
+The glass checks measure 4.5:1 text contrast against screenshot pixels from the
+actual composited gradient/wallpaper, rather than assuming opaque solid panels.
+They also cover blur persistence, old explicit preferences, environment-only reset,
+the non-blur fallback and glow strength with independent timer colors. Use
+`POMODORO_GLASS_CAPTURE=before` before a visual change, then `after`, with that
+same browser harness for fixed-size desktop/mobile/dialog captures and a local
+`.test-artifacts/midnight-glass/comparison.html` side-by-side comparison. The capture
+check compares layout coordinates and wallpaper hashes and verifies all ten
+minimalist styles against the core stylesheet with immersive CSS disabled.
