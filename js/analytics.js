@@ -11,7 +11,7 @@
   const tabs=['overview','time','tasks','planning','history','studyMethods'];
   let tab='overview',period='week',search='',taskSort='time',sessionType='all',status='all',order='newest',trend='daily',message='';
   let calendar=new Date(),calendarMode='month',selectedDay=store.day(Date.now());
-  const dialog=el('dialog','analytics-workspace');dialog.id='analyticsDialog';dialog.setAttribute('aria-labelledby','analyticsTitle');
+  const dialog=el('dialog','analytics-workspace theme-surface');dialog.id='analyticsDialog';dialog.setAttribute('aria-labelledby','analyticsTitle');
   const head=el('header','analytics-header'),heading=el('div'),title=el('h2');title.id='analyticsTitle';heading.append(title);
   const close=el('button','task-action');close.id='analyticsClose';close.type='button';
   const language=el('select');language.id='analyticsLanguage';

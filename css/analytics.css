@@ -23,7 +23,7 @@
 .analytics-chart h4 { font-size: 14px; margin: 10px 0; }
 .analytics-chart svg { width: 100%; height: auto; max-height: 1200px; display: block; }
 .analytics-chart svg rect { fill: var(--accent); opacity: .68; }
-.analytics-chart svg text { fill: var(--text-dim); font: 13px "Segoe UI",sans-serif; }
+.analytics-chart svg text { fill: var(--text-dim); font: 13px var(--font-ui); }
 .analytics-empty { padding: 24px 8px; color: var(--text-dim); font-size: 14px; text-align: center; }
 .analytics-table-wrap { width: 100%; overflow-x: auto; }
 .analytics-workspace table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: left; }

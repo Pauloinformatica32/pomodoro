@@ -81,7 +81,11 @@ The header palette button opens a responsive Appearance dialog with miniature ti
 
 Selections apply immediately using the original `pomodoro.theme.v1` string key. Existing preferences need no conversion. Invalid values fall back safely to the system setting. Reset to system default clears the explicit choice and follows system changes. Theme selection never changes timer, task or productivity state.
 
-`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` supplies palette tokens and the appearance dialog styles. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. To add a theme, register its unique ID, palette and kind, add matching name/description keys to all three locales in `js/i18n.js`, and override the color tokens in CSS. The reserved `kind` field allows future theme families; no immersive themes are included.
+`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` centralizes all twelve palettes, typography tokens and shared surface styles. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. The registry's `kind`, `environment`, `contrastTarget`, optional `timerContrastBackground` and `timerColors` describe appearance capabilities; the shared controller never branches on individual theme IDs.
+
+There is one functional HTML tree and one implementation each for the timer, tasks, analytics, study methods and recommendations. New functional components use the existing palette tokens (`--surface`, `--surface-soft`, `--text`, `--text-dim`, `--border`, `--accent`) and `--font-ui`. Use `.panel` for an outer panel or dialog; `.theme-surface` opts an existing frame into immersive surface styling without changing its minimalist appearance. New panels automatically receive the active theme, including environment opacity/blur and the higher dialog opacity bound. Inner controls keep using surface tokens without another backdrop blur.
+
+To add a theme later, register its ID, preview palette and capabilities, add name/description keys to all three locales in `js/i18n.js`, and define its visual tokens in `css/themes.css`. Immersive glass uses `--panel-background` as its opaque fallback and `--glass-start`, `--glass-end`, and optional `--glass-brightness` for the supported gradient. Wallpapers, panel finishes, timer decorations and animations belong in visual CSS or inert SVG layers. Keep decorative layers `data-theme-decoration`, `aria-hidden="true"` and `inert`; their descendants cannot receive pointer events. Pseudo-elements must also be non-interactive. Never clone functional markup, bind theme-specific functional listeners, or add theme branches to productivity modules. Timer appearance and environment preferences retain their independent storage keys and formats.
 
 Run `python tests/browser_check.py` for the complete suite, including `tests/themes_check.py`. Set `POMODORO_THEMES_ONLY=1` to run the dedicated appearance matrix. Tests use isolated Chrome profiles and print the screenshot directory. Every theme is captured at desktop and mobile sizes, including its appearance dialog.
 
@@ -263,12 +267,12 @@ using isolated browser profiles and synthetic fixtures only in tests.
 
 ## Experimental immersive theme
 
-Appearance includes **Lo-fi Midnight** (`lofi-midnight`), the first and only
-experimental immersive theme. The existing theme registry, palette tokens, timer
+Appearance includes **Lo-fi Midnight** (`lofi-midnight`), the first
+experimental immersive scene. Forest Retreat is also available (see below). The existing theme registry, palette tokens, timer
 colors, dialogs and layout remain shared with the ten minimalist themes. Theme
 changes do not touch timer/session state, tasks, methods or analytics.
 
-`css/immersive.css` provides the indigo palette, translucent blurred panels,
+`css/themes.css` defines the indigo palette; `css/immersive.css` provides translucent blurred panels,
 soft lavender borders and inset/shadow highlights. The fixed environment uses
 the supplied room wallpaper, retaining the artwork and proportions. The original
 `assets/themes/lofi-midnight/Estudo Acolhedor sob a Chuva Noturna.webp` is preserved
@@ -324,7 +328,7 @@ cannot fit every viewport without cropping, so all objects may not be visible at
 once. The background itself is static; only small overlay transforms/opacity animate.
 
 `python tests/browser_check.py` includes the immersive regression tests and the
-expanded eleven-theme matrices for existing UI features. Set
+expanded twelve-theme matrices for existing UI features. Set
 `POMODORO_IMMERSIVE_ONLY=1` to run the focused environment checks with that same
 browser harness. Screenshots and synthetic data use an isolated Chrome profile.
 The glass checks measure 4.5:1 text contrast against screenshot pixels from the
@@ -336,3 +340,63 @@ same browser harness for fixed-size desktop/mobile/dialog captures and a local
 `.test-artifacts/midnight-glass/comparison.html` side-by-side comparison. The capture
 check compares layout coordinates and wallpaper hashes and verifies all ten
 minimalist styles against the core stylesheet with immersive CSS disabled.
+
+## Forest Retreat
+
+**Forest Retreat** (`forest-retreat`) reuses the same functional HUD, environment
+controller, timer colors, task manager, analytics, study methods and recommendation
+interfaces. Its visual CSS lives in `css/forest-retreat.css`; palette/glass tokens
+remain in `css/themes.css`. No functional controls or event handlers are cloned.
+
+The supplied `assets/themes/forest-retreat/Refúgio Florestal ao Sol da Manhã.webp`
+is preserved unchanged (1672 × 941; SHA-256
+`eb6f1f42c32a9dbfd7ea517505a449488480e51902261b3d532dcee08240ac1c`).
+`background.webp`, `background-mobile.webp` and `thumbnail.webp` are proportional
+display copies, approximately 603 KB, 222 KB and 45 KB. Rebuild them with
+`python tools/prepare_midnight_wallpaper.py --theme forest-retreat`. That optional
+argument leaves the original Midnight tool behavior unchanged. No image generation,
+remote fonts, image downloads or additional dependencies are used.
+
+Forest uses moss/olive glass, warm ivory text, pale-green borders, inset highlights,
+and local Georgia serif headings/digits with sans-serif controls. Defaults are 55%
+opacity, 16px blur and 18% dimming; complex dialogs use at least 88% reference
+opacity. Nested analytics cards use tinted fills rather than additional backdrop
+blur. A backdrop brightness bound protects text at the clearest settings.
+Without blur support, the shared surface engine uses an opaque green fallback.
+If the wallpaper fails, a static forest-colored gradient remains behind the HUD.
+
+The independent SVG files `timer-landscape.svg`, `task-landscape.svg` and
+`sprout.svg` provide the clipped timer mountains/pines, a task-panel woodland
+clearing with a deer, and botanical details. CSS pseudo-elements are non-interactive;
+the task landscape occupies normal flow after the controls/list. The **Decorative
+HUD** switch removes these decorations without changing wallpaper, glass, timer
+colors, tasks or other functionality.
+
+`pomodoro.environment.forest-retreat.v1` stores the existing environment fields plus
+the boolean `decorativeHUD` (default true). Forest preferences are independent of
+Midnight's unchanged `pomodoro.environment.v1` record. The shared controller handles
+validation, reset, storage failure, cross-tab sync and immediate application for
+both. Resetting Forest's environment restores its HUD decoration and four environment
+defaults; resetting the selected theme does not delete either theme's preferences.
+
+The wallpaper and outdoor SVG effects share one proportional 1672 × 941 cover
+transform. Portrait crops favor the stream and coffee mug (65% horizontal crop);
+some artwork necessarily lies outside narrow viewports. Small pollen motes, soft
+sunlight variation, water highlights and occasional falling leaves are clipped to
+the painted window/stream. The camera and wallpaper never move. Low reduces motion
+frequency and mote density; Off/reduced-motion disable animations, and hidden tabs
+pause them. Painted steam and foliage remain still: no separated artwork exists
+to animate them without duplicating or distorting the supplied composition.
+
+The gallery requests the thumbnail only while open. Full wallpaper assets load
+only when Forest is active; the mobile variant is used below 600px. All paths are
+relative for GitHub Pages. The environment remains inert and hidden from assistive
+technology, with no pointer or keyboard targets in decorative layers.
+
+Run `python tests/browser_check.py` for the complete twelve-theme regression suite,
+or set `POMODORO_FOREST_ONLY=1` for `tests/forest_check.py`. The focused check covers
+selection, lazy loading, unchanged source hash, independent preferences, active
+sessions, HUD toggle, timer colors, large/empty lists, composited contrast,
+desktop/mobile/locales, reduced motion, visibility and a blocked-wallpaper fallback.
+It captures `forest-desktop-hud-on/off.png`, `forest-mobile-hud-on/off.png`, large-list,
+Appearance, Methods and missing-wallpaper screenshots in the printed artifact folder.

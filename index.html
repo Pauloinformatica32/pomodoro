@@ -13,11 +13,12 @@
   <link rel="stylesheet" href="./css/methods.css" />
   <link rel="stylesheet" href="./css/themes.css" />
   <link rel="stylesheet" href="./css/immersive.css" />
+  <link rel="stylesheet" href="./css/forest-retreat.css" />
 </head>
 <body>
   <!-- Wallpaper and effects share one proportional coordinate system (1672 x 941).
        The original artwork stays untouched; this SVG contains only ambient effects. -->
-  <div id="immersiveEnvironment" aria-hidden="true" inert>
+  <div id="immersiveEnvironment" data-theme-decoration aria-hidden="true" inert>
     <div class="midnight-scene">
       <div class="midnight-wallpaper"></div>
       <svg class="midnight-effects" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
@@ -37,10 +38,29 @@
         </g>
       </svg>
     </div>
+    <!-- Static camera: artwork and window-clipped light effects use one cover transform. -->
+    <div class="forest-scene">
+      <div class="forest-wallpaper"></div>
+      <svg class="forest-effects" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <clipPath id="forestUpperWindow"><path d="M773 133L1616 84V449L773 463Z"/></clipPath>
+          <clipPath id="forestWater"><path d="M1108 700L1213 635 1235 598 1262 570 1260 555 1350 531 1322 515 1412 493 1529 495 1507 524 1438 549 1455 571 1376 602 1347 640 1270 683 1236 733 1105 735Z"/></clipPath>
+          <radialGradient id="forestSun"><stop stop-color="#fff2bb" stop-opacity=".5"/><stop offset="1" stop-color="#fff2bb" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g clip-path="url(#forestUpperWindow)">
+          <ellipse class="forest-sunlight" cx="1370" cy="182" rx="290" ry="320" fill="url(#forestSun)"/>
+          <g class="forest-pollen forest-pollen-a" fill="#fff4c6"><circle cx="1260" cy="192" r="1.7"/><circle cx="1380" cy="295" r="1.3"/><circle cx="1190" cy="339" r="1.5"/><circle cx="1475" cy="222" r="1.2"/><circle cx="1330" cy="402" r="1.7"/><circle cx="1115" cy="274" r="1.2"/></g>
+          <g class="forest-pollen forest-pollen-b" fill="#fff4c6"><circle cx="1230" cy="260" r="1.3"/><circle cx="1425" cy="365" r="1.7"/><circle cx="1160" cy="410" r="1.2"/><circle cx="1510" cy="170" r="1.5"/><circle cx="1315" cy="154" r="1.3"/></g>
+          <path class="forest-leaf forest-leaf-a" d="M1015 190q-12-10-15 3 8 9 15-3Z" fill="#c5d77a"/>
+          <path class="forest-leaf forest-leaf-b" d="M1465 185q-12-10-15 3 8 9 15-3Z" fill="#d4c783"/>
+        </g>
+        <g clip-path="url(#forestWater)"><g class="forest-reflections" fill="none" stroke="#f9edb8" stroke-width="1.5" stroke-linecap="round"><path d="M1288 571q38-7 70-3m-112 62q31-6 56-3m-92 51q30-5 66-2m-8-76 34-2"/></g></g>
+      </svg>
+    </div>
     <div class="environment-dim"></div>
   </div>
   <div class="app">
-    <header class="header">
+    <header class="header theme-surface">
       <div class="brand"><span class="brand-mark" aria-hidden="true">◷</span><div><h1 data-i18n="app.name">Pomodoro Timer</h1><p data-i18n="brand.subtitle">A little structure. A lot more focus.</p></div></div>
       <div class="header-actions">
         <button id="analyticsBtn" class="icon-btn" data-i18n-title="analytics.open" data-i18n-aria-label="analytics.open" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg></button>
@@ -48,7 +68,7 @@
         <button data-i18n-title="settings.open" data-i18n-aria-label="settings.open" id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
       </div>
     </header>
-    <div class="intro"><p class="eyebrow" data-i18n="intro.eyebrow">LESS DISTRACTION, MORE INTENTION</p><h2><span data-i18n="intro.title">Make room for</span> <span class="intro-highlight" data-i18n="intro.highlight">deep work.</span></h2><p data-i18n="intro.description">Choose a task. Find your rhythm. Take a breath.</p></div>
+    <div class="intro theme-surface"><p class="eyebrow" data-i18n="intro.eyebrow">LESS DISTRACTION, MORE INTENTION</p><h2><span data-i18n="intro.title">Make room for</span> <span class="intro-highlight" data-i18n="intro.highlight">deep work.</span></h2><p data-i18n="intro.description">Choose a task. Find your rhythm. Take a breath.</p></div>
     <main class="workspace">
       <section data-i18n-aria-label="timer.region" class="focus-panel panel" aria-label="Session timer">
         <div class="panel-heading"><h2 data-i18n="timer.heading">Your focus space</h2><span class="session-status" id="sessionStatus" role="status">Ready when you are</span></div>
@@ -115,7 +135,7 @@
         <p data-i18n="progress.note" class="side-note">Focus is a practice, not a finish line.</p>
       </aside>
     </main>
-    <footer data-i18n="footer" class="footer">A calmer way to get things done.</footer>
+    <footer data-i18n="footer" class="footer theme-surface">A calmer way to get things done.</footer>
   </div>
   <div id="settingsOverlay" class="overlay hidden">
     <div class="settings-panel panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -194,6 +214,7 @@
         <label><input type="radio" name="environment-intensity" value="full"><span data-i18n="environment.full"></span></label>
       </fieldset>
       <p class="section-description" data-i18n="environment.motionNote"></p>
+      <label id="environmentDecorativeRow" class="setting-row switch-row" hidden><span data-i18n="environment.decorativeHUD"></span><input id="environmentDecorativeHUD" type="checkbox" checked></label>
       <button id="environmentReset" type="button" class="task-action" data-i18n="environment.reset"></button>
       <p id="environmentError" class="appearance-error" role="status" hidden data-i18n="environment.error"></p>
     </section>

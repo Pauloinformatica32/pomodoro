@@ -30,7 +30,7 @@ def run(client, capture):
     assert js('!performance.getEntriesByType("resource").some(r=>/background(?:-mobile)?\\.webp/.test(r.name))'), 'Minimalist theme fetched immersive artwork'
     client.call('Emulation.setEmulatedMedia', {'features': [{'name':'prefers-reduced-motion','value':'no-preference'}]})
     js('$("startPauseBtn").click();uiTick();window.environmentClock=$("timeDisplay").textContent;window.environmentData=Object.fromEntries(Object.keys(localStorage).filter(k=>!k.includes("theme")&&!k.includes("Appearance")&&!k.includes("environment")).map(k=>[k,localStorage[k]]));$("themeBtn").click();document.querySelector("#appearanceOptions input[value=lofi-midnight]").click()')
-    assert js('PomodoroThemes.themes.filter(t=>t.kind==="immersive").map(t=>t.id)') == ['lofi-midnight']
+    assert js('PomodoroThemes.themes.filter(t=>t.kind==="immersive").map(t=>t.id)') == ['lofi-midnight', 'forest-retreat']
     assert js('!$("environmentControls").hidden && getComputedStyle($("immersiveEnvironment")).display==="block"')
     assert js('$("immersiveEnvironment").querySelectorAll(".midnight-effects").length===1 && !$("immersiveEnvironment").querySelector(".midnight-room,.ambient-cat,#room,#desk,#citylights")'), 'Old decorative objects remain'
     assert js('$("immersiveEnvironment").hasAttribute("inert") && $("immersiveEnvironment").getAttribute("aria-hidden")==="true"')

@@ -1,4 +1,54 @@
+/* Central visual tokens. Theme definitions must not contain application behavior. */
+:root {
+  color-scheme: dark;
+  --bg: #0b101b; --surface: #111927; --surface-soft: #0e1522;
+  --hover: #1c293b; --text: #edf3ff; --text-dim: #a0aec3;
+  --border: #263247; --focus: #67e8f9; --short: #6ee7bd; --long: #c4a7ff;
+  --accent: var(--focus); --accent-ink: #0b1923; --ring-bg: #263247;
+  --danger: #fda4af; --radius: 24px; --shadow: 0 12px 40px #0000001a;
+  --ambient: #67e8f907; --ambient-purple: #a78bfa08; --duration: 180ms;
+  --font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-ui);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f0f4f9; --surface: #ffffff; --surface-soft: #f5f8fc;
+  --hover: #e9eff7; --text: #17253a; --text-dim: #53647b; --border: #d5deea;
+  --focus: #08778b; --short: #08785e; --long: #7151b8; --accent-ink: #ffffff;
+  --ring-bg: #e0e7f0; --danger: #b92345; --shadow: 0 12px 40px #24395808;
+  --ambient: #0891b208; --ambient-purple: #8b5cf608;
+}
+
+:root[data-theme="lofi-midnight"] {
+  color-scheme: dark;
+  --bg: #101126; --surface: #201b373d; --surface-soft: #16162b5c;
+  --border: #cdb6f561; --ring-bg: #cdb6f542; --hover: #705b9761;
+  --focus: #c8b6f1; --short: #afcfca; --long: #c5bce7;
+  --text: #ffffff; --text-dim: #f0ebfa; --accent-ink: #151326;
+  --danger: #f0acbd; --time-under: #afcfca; --time-over: #e1c092;
+  --backdrop: #080b1a80;
+  --shadow: 0 8px 32px #0000002e, inset 0 1px 1px #ffffff26, inset 0 0 20px #b98cf00f;
+  --duration: 160ms;
+  --panel-background: #2d2948f5;
+  --glass-start: 87 69 122; --glass-end: 35 35 65;
+  /* Bound brightness at the clearest, undimmed settings. */
+  --glass-brightness: clamp(.58,calc(.58 + (var(--environment-panel-alpha,.55) - .4) * 2.5 + var(--environment-dim,.18) * .6),1);
+}
+
 /* Color coverage and the dedicated appearance dialog. */
+:root[data-theme="forest-retreat"] {
+  color-scheme: dark;
+  --bg: #203323; --surface: #40583a99; --surface-soft: #1b321ca6;
+  --border: #d8e8b466; --ring-bg: #b8df953d; --hover: #8da7644a;
+  --focus: #b8df95; --short: #b7dac2; --long: #dfd29b;
+  --text: #edf1d9; --text-dim: #e4ecd3; --accent-ink: #203323;
+  --danger: #ffc3ae; --time-under: #b7dac2; --time-over: #f0d49a;
+  --backdrop: #122315a8; --duration: 180ms;
+  --shadow: 0 10px 32px #12200c33,inset 0 1px 1px #f4ffda38,inset 0 0 22px #c9df9512;
+  --panel-background: #30472bf5; --glass-start: 67 87 49; --glass-end: 29 49 34;
+  --glass-brightness: clamp(.38,calc(.38 + (var(--environment-panel-alpha,.55) - .4) * 1.4 + var(--environment-dim,.18) * .4),.64);
+  --font-heading: Georgia,"Times New Roman",serif;
+}
 :root { --success: var(--time-under); --warning: var(--time-over); --backdrop: #030812b8; --control-shadow: 0 2px 6px #00000012; --ring-glow: color-mix(in srgb, var(--accent) 24%, transparent); }
 :root[data-session-mode="short"] { --timer-accent: var(--timer-short); --timer-readable: var(--timer-readable-short); --timer-ink: var(--timer-ink-short); }
 :root[data-session-mode="long"] { --timer-accent: var(--timer-long); --timer-readable: var(--timer-readable-long); --timer-ink: var(--timer-ink-long); }
@@ -175,3 +225,20 @@
 #timerPreviewDigits { color: var(--text); font-size: 34px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .timer-live-preview > p { text-align: center; font-size: 12px; }
 .timer-appearance [hidden] { display: none !important; }
+
+/* All outer surfaces, including future panels/dialogs, share the same skin.
+   Inner controls keep using --surface/--surface-soft to avoid nested blur. */
+:root[data-theme-kind="immersive"] :is(.panel,.theme-surface) {
+  --glass-opacity: var(--environment-panel-alpha,.55);
+  background: var(--panel-background,var(--surface));
+  border-color: var(--border); box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--panel-filter,none);
+  backdrop-filter: var(--panel-filter,none);
+}
+:root[data-theme-kind="immersive"] :is(dialog,.settings-panel) {
+  --glass-opacity: max(.76,var(--environment-panel-alpha,.55));
+}
+/* Every descendant remains non-interactive even if an SVG overrides hit testing. */
+#immersiveEnvironment, #immersiveEnvironment *, [data-theme-decoration], [data-theme-decoration] * {
+  pointer-events: none !important;
+}

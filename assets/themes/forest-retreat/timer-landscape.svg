@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+ <defs><linearGradient id="mist" x2="0" y2="1"><stop stop-color="#a8c28a" stop-opacity="0"/><stop offset="1" stop-color="#a8c28a" stop-opacity=".18"/></linearGradient><symbol id="pine" viewBox="0 0 20 50"><path d="M9 50V42H0l6-10H2l6-11H5l5-16 5 16h-3l6 11h-4l6 10h-9v8Z"/></symbol></defs>
+ <path d="m0 254 57-21 27-21 40 35 27-13 24 12 34-29 43 28 48-12v67H0Z" fill="#a8c28a" opacity=".17"/>
+ <path d="m0 269 42-20 43 16 44-11 31 12 41-28 45 23 54-13v52H0Z" fill="#8cae74" opacity=".22"/>
+ <path d="M0 278q42-14 78 1t78 0 72-5 72 1v25H0Z" fill="url(#mist)"/>
+ <g fill="#1a3526" opacity=".85"><use href="#pine" x="23" y="223" width="27" height="68"/><use href="#pine" x="48" y="235" width="19" height="54"/><use href="#pine" x="228" y="223" width="29" height="71"/><use href="#pine" x="251" y="243" width="20" height="51"/><use href="#pine" x="199" y="246" width="17" height="47"/></g>
+ <path d="M0 291q45-12 87-2t81-1 69 0 63-3v15H0Z" fill="#183324" opacity=".8"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 240">
+ <defs><linearGradient id="haze" x2="0" y2="1"><stop stop-color="#a9c483" stop-opacity="0"/><stop offset="1" stop-color="#a9c483" stop-opacity=".19"/></linearGradient><symbol id="pine" viewBox="0 0 20 50"><path d="M9 50V42H0l6-10H2l6-11H5l5-16 5 16h-3l6 11h-4l6 10h-9v8Z"/></symbol></defs>
+ <path fill="url(#haze)" d="M0 0h1000v240H0Z"/>
+ <path d="m0 166 120-73 72 48 98-106 126 117 74-46 93 58 127-95 109 76 81-39v134H0Z" fill="#a8c28a" opacity=".22"/>
+ <path d="m0 194 97-51 112 47 109-78 118 78 135-42 114 37 126-63 92 62 97-27v83H0Z" fill="#7d9e69" opacity=".3"/>
+ <g fill="#294b32" opacity=".8"><use href="#pine" x="90" y="86" width="50" height="130"/><use href="#pine" x="160" y="115" width="40" height="105"/><use href="#pine" x="706" y="108" width="44" height="120"/><use href="#pine" x="828" y="90" width="50" height="140"/><use href="#pine" x="910" y="119" width="39" height="110"/></g>
+ <g fill="#183a29"><use href="#pine" x="5" y="70" width="64" height="168"/><use href="#pine" x="63" y="135" width="38" height="102"/><use href="#pine" x="185" y="145" width="35" height="91"/><use href="#pine" x="770" y="97" width="58" height="145"/><use href="#pine" x="879" y="140" width="41" height="110"/><use href="#pine" x="950" y="89" width="59" height="151"/>
+  <!-- A small standing deer in the clearing, separate from the wallpaper. -->
+  <path d="m570 221-2-32q-16-3-24 0l-10 29-5 1 6-35q-9-10-6-17l-9-8 2-3 13 7q19-7 39-1l9-24 11-7-2-10 4-1 4 9 11-5 2 4-13 9-7 7-3 25 7 9-1 41-5 1-2-34-8-2-1 36Z"/>
+ </g>
+ <path d="M0 224q123-19 235 0t246-2 234 2 285-4v20H0Z" fill="#183a29"/>
+</svg>

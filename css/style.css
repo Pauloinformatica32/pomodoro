@@ -1,23 +1,4 @@
-/* 1. Theme tokens: dark navy, subtle neon and an equally legible light theme. */
-:root {
-  color-scheme: dark;
-  --bg: #0b101b; --surface: #111927; --surface-soft: #0e1522;
-  --hover: #1c293b; --text: #edf3ff; --text-dim: #a0aec3;
-  --border: #263247; --focus: #67e8f9; --short: #6ee7bd; --long: #c4a7ff;
-  --accent: var(--focus); --accent-ink: #0b1923; --ring-bg: #263247;
-  --danger: #fda4af; --radius: 24px; --shadow: 0 12px 40px #0000001a;
-  --ambient: #67e8f907; --ambient-purple: #a78bfa08; --duration: 180ms;
-  font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-}
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f0f4f9; --surface: #ffffff; --surface-soft: #f5f8fc;
-  --hover: #e9eff7; --text: #17253a; --text-dim: #53647b; --border: #d5deea;
-  --focus: #08778b; --short: #08785e; --long: #7151b8; --accent-ink: #ffffff;
-  --ring-bg: #e0e7f0; --danger: #b92345; --shadow: 0 12px 40px #24395808;
-  --ambient: #0891b208; --ambient-purple: #8b5cf608;
-}
-
+/* Shared layout and functional components consume css/themes.css tokens. */
 /* 2. Shared controls and keyboard accessibility. */
 * { box-sizing: border-box; }
 body {
@@ -27,7 +8,7 @@ body {
   color: var(--text); font-size: 16px; line-height: 1.5;
   transition: background-color var(--duration), color var(--duration);
 }
-button, input { font: inherit; transition: background-color var(--duration), border-color var(--duration), box-shadow var(--duration), transform var(--duration); }
+button, input, select, textarea { font: inherit; transition: background-color var(--duration), border-color var(--duration), box-shadow var(--duration), transform var(--duration); }
 button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 button:active { transform: translateY(1px); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
@@ -69,7 +50,7 @@ h1, h2, p { margin: 0; }
 .mode-btn:hover { background: var(--hover); color: var(--text); }
 .mode-btn.active { color: var(--accent); background: var(--surface); border-color: var(--border); box-shadow: var(--control-shadow); }
 .timer-card { position: relative; display: grid; place-items: center; width: min(100%, 354px); aspect-ratio: 1; margin: 20px auto 25px; }
-.timer-card::before { content: ""; position: absolute; inset: 11%; border-radius: 50%; background: radial-gradient(circle, var(--ambient), transparent 75%); }
+.timer-card::before { pointer-events: none; content: ""; position: absolute; inset: 11%; border-radius: 50%; background: radial-gradient(circle, var(--ambient), transparent 75%); }
 .progress-ring { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
 .progress-ring circle { fill: none; }
 .progress-ring__ticks { stroke: var(--border); stroke-width: 2; stroke-dasharray: 1 11.78; }

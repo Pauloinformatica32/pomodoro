@@ -1,15 +1,5 @@
 /* Experimental scene skin; shared workspace and timer geometry stay intact. */
-:root[data-theme="lofi-midnight"] {
-  color-scheme: dark;
-  --bg: #101126; --surface: #201b373d; --surface-soft: #16162b5c;
-  --border: #cdb6f561; --ring-bg: #cdb6f542; --hover: #705b9761;
-  --focus: #c8b6f1; --short: #afcfca; --long: #c5bce7;
-  --text: #ffffff; --text-dim: #f0ebfa; --accent-ink: #151326;
-  --danger: #f0acbd; --time-under: #afcfca; --time-over: #e1c092;
-  --backdrop: #080b1a80;
-  --shadow: 0 8px 32px #0000002e, inset 0 1px 1px #ffffff26, inset 0 0 20px #b98cf00f;
-  --duration: 160ms;
-}
+
 #immersiveEnvironment { display: none; position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
 :root[data-theme="lofi-midnight"] body { background: var(--bg); isolation: isolate; }
 :root[data-theme="lofi-midnight"] #immersiveEnvironment { display: block; }
@@ -22,19 +12,11 @@
 .environment-dim { position: absolute; inset: 0; background: #080b1c; opacity: var(--environment-dim,.18); }
 /* Opaque fallback comes first; only supported browsers receive the glass fill.
    One blur per outer surface, with translucent (unblurred) controls inside. */
-:root[data-theme="lofi-midnight"] :is(.panel,.analytics-workspace,.header,.intro,.footer) {
-  --glass-opacity: var(--environment-panel-alpha,.55);
-  /* At the clearest, undimmed settings, protect small text by toning the
-     backdrop itself. New defaults keep full light transmission (brightness 1). */
-  --glass-brightness: clamp(.58,calc(.58 + (var(--environment-panel-alpha,.55) - .4) * 2.5 + var(--environment-dim,.18) * .6),1);
-  background: #2d2948f5; border-color: var(--border); box-shadow: var(--shadow);
-}
-:root[data-theme="lofi-midnight"] :is(dialog,.settings-panel) { --glass-opacity: max(.76,var(--environment-panel-alpha,.55)); }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root[data-theme="lofi-midnight"] :is(.panel,.analytics-workspace,.header,.intro,.footer) {
-    background: linear-gradient(135deg,rgb(87 69 122 / calc(var(--glass-opacity) * .85)),rgb(35 35 65 / min(1,calc(var(--glass-opacity) * 1.05))));
-    -webkit-backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness));
-    backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness));
+  :root[data-theme-kind="immersive"] :is(.panel,.theme-surface) {
+    background: linear-gradient(135deg,rgb(var(--glass-start) / calc(var(--glass-opacity) * .85)),rgb(var(--glass-end) / min(1,calc(var(--glass-opacity) * 1.05))));
+    -webkit-backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness,1));
+    backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness,1));
   }
 }
 :root[data-theme="lofi-midnight"] :is(.header,.intro,.footer) { border: 1px solid var(--border); border-radius: 16px; }

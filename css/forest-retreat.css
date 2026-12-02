@@ -1,0 +1,76 @@
+/* Forest Retreat: visual skin only. All controls and application state are shared. */
+.forest-scene { display: none; }
+#environmentDecorativeRow[hidden] { display: none; }
+:root[data-theme="forest-retreat"] body { background: var(--bg); isolation: isolate; }
+:root[data-theme="forest-retreat"] #immersiveEnvironment { display: block; }
+:root[data-theme="forest-retreat"] .midnight-scene { display: none; }
+/* Wallpaper and clipped effects share the untouched artwork's 1672:941 coordinates. */
+:root[data-theme="forest-retreat"] .forest-scene { display: block; --scene-width: max(100%,calc(100vh * 1672 / 941)); position: absolute; left: calc((100% - var(--scene-width)) * .5); top: 50%; width: var(--scene-width); aspect-ratio: 1672 / 941; transform: translateY(-50%); background: radial-gradient(ellipse at 80% 15%,#8b9461,#324e31 55%,#203323); }
+.forest-wallpaper,.forest-effects { position: absolute; inset: 0; width: 100%; height: 100%; }
+:root[data-theme="forest-retreat"] .forest-wallpaper { background: url('../assets/themes/forest-retreat/background.webp') center / cover no-repeat; }
+.forest-effects { display: block; }
+:root[data-theme="forest-retreat"] .environment-dim { background: #15230b; }
+
+/* Outer glass uses the existing shared skin; dense dialogs get a higher bound. */
+:root[data-theme="forest-retreat"] :is(dialog,.settings-panel) { --glass-opacity: max(.88,var(--environment-panel-alpha,.55)); }
+/* Dense reports keep one outer blur; nested cards use inexpensive tinted fills. */
+:root[data-theme="forest-retreat"] :is(.panel,.theme-surface) .panel { background: var(--surface-soft); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 1px #f4ffda18; }
+:root[data-theme="forest-retreat"] :is(.header,.intro,.footer) { border: 1px solid var(--border); border-radius: 18px; }
+:root[data-theme="forest-retreat"] .header { padding: 12px; }
+:root[data-theme="forest-retreat"] .intro { margin: 16px 0; padding: 20px; }
+:root[data-theme="forest-retreat"] .footer { padding: 10px; }
+:root[data-theme="forest-retreat"] :is(h1,h2,.time) { font-family: var(--font-heading); }
+:root[data-theme="forest-retreat"] .brand h1 { font-weight: 500; letter-spacing: -.4px; }
+:root[data-theme="forest-retreat"] .intro h2 { font-weight: 400; letter-spacing: -.8px; }
+:root[data-theme="forest-retreat"] .time { color: var(--text); font-weight: 400; letter-spacing: -2px; text-shadow: 0 2px 12px #15220d66; }
+:root[data-theme="forest-retreat"] :is(.modes,.language-picker,.timer-color-editor,.recommendation-section) { background: #1e351b33; }
+:root[data-theme="forest-retreat"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color: #1e351cc9; border-color: var(--border); color: var(--text); }
+:root[data-theme="forest-retreat"] select option { background: #30472b; color: var(--text); }
+:root[data-theme="forest-retreat"] dialog::backdrop,
+:root[data-theme="forest-retreat"] .overlay { background: var(--backdrop); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="forest-retreat"] .mode-btn.active { background: color-mix(in srgb,var(--timer-accent) 12%,#203323ad); border-color: var(--timer-readable); box-shadow: inset 0 1px 1px #f4ffda26,0 2px 12px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .3),transparent); }
+:root[data-theme="forest-retreat"] #startPauseBtn { border-color: color-mix(in srgb,var(--timer-accent) 70%,#edf1d9); box-shadow: inset 0 1px 1px #f4ffda59,0 4px 16px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .4),transparent); }
+:root[data-theme="forest-retreat"] .progress-ring__fg { filter: drop-shadow(0 0 3px color-mix(in srgb,var(--timer-accent) var(--timer-glow),transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .55),transparent)); }
+:root[data-theme="forest-retreat"] .timer-card { border-radius: 50%; background: radial-gradient(circle,#20332340,transparent 72%); }
+/* SVGs are independent assets. The timer landscape is clipped inside the ring. */
+:root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .timer-card::after { content: ""; position: absolute; inset: 10%; border-radius: 50%; clip-path: circle(50%); background: url('../assets/themes/forest-retreat/timer-landscape.svg') center / contain no-repeat; pointer-events: none; }
+:root[data-theme="forest-retreat"] .progress-ring { position: relative; z-index: 1; }
+:root[data-theme="forest-retreat"] .timer-display { z-index: 2; }
+:root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .timer-display::before { content: ""; position: absolute; top: 18%; left: calc(50% - 12px); width: 24px; height: 24px; background: url('../assets/themes/forest-retreat/sprout.svg') center / contain no-repeat; opacity: .85; pointer-events: none; }
+/* This is a normal-flow footer, so a growing/scrolling task list cannot cover it. */
+:root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .tasks::after { content: ""; display: block; height: 96px; margin: 18px -24px -24px; border-radius: 0 0 var(--radius) var(--radius); background: url('../assets/themes/forest-retreat/task-landscape.svg') center bottom / cover no-repeat; pointer-events: none; }
+:root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .brand-mark { font-size: 0; }
+:root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .brand-mark::after { content: ""; width: 27px; height: 27px; background: url('../assets/themes/forest-retreat/sprout.svg') center / contain no-repeat; pointer-events: none; }
+:root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .task-empty::before { content: ""; background: url('../assets/themes/forest-retreat/sprout.svg') center / 24px no-repeat; pointer-events: none; }
+
+/* Only an open gallery requests the small artwork-derived thumbnail. */
+.appearance-dialog[open] .appearance-card[data-theme-id="forest-retreat"] .theme-preview { background: linear-gradient(#20332325,#20332345),url('../assets/themes/forest-retreat/thumbnail.webp') center 60% / cover; }
+.appearance-card[data-theme-id="forest-retreat"] :is(.preview-timer,.preview-tasks) { background: #20332399; border-color: #b8df9570; }
+
+/* A few outdoor motes and tiny leaves; no motion or warping of the camera/art. */
+.forest-sunlight { opacity: .08; animation: forest-sunlight 18s ease-in-out infinite; }
+.forest-pollen { opacity: .3; animation: forest-pollen 18s ease-in-out infinite alternate; }
+.forest-pollen-b { animation-delay: -9s; animation-duration: 23s; }
+.forest-reflections { opacity: .14; animation: forest-reflections 9s ease-in-out infinite; }
+.forest-leaf { opacity: 0; transform-box: fill-box; transform-origin: center; animation: forest-leaf 35s ease-in-out infinite; }
+.forest-leaf-b { animation-delay: -17s; animation-duration: 43s; }
+:root[data-environment-intensity="low"] :is(.forest-pollen,.forest-reflections) { opacity: .12; animation-duration: 28s; }
+:root[data-environment-intensity="low"] .forest-leaf-b { display: none; }
+:root[data-environment-intensity="low"] .forest-leaf-a { animation-duration: 55s; }
+@keyframes forest-sunlight { 0%,100% { opacity: .03; } 50% { opacity: .12; } }
+@keyframes forest-pollen { from { transform: translate(0,0); } to { transform: translate(-10px,-18px); } }
+@keyframes forest-reflections { 0%,100% { transform: translateX(-2px); opacity: .06; } 50% { transform: translateX(3px); opacity: .22; } }
+@keyframes forest-leaf { 0%,74%,100% { opacity: 0; transform: translate(0,0) rotate(0); } 77% { opacity: .35; } 95% { opacity: 0; transform: translate(-35px,180px) rotate(95deg); } }
+@media(max-width:600px) {
+  /* Favor the stream and mug in portrait, using the same crop for every effect. */
+  :root[data-theme="forest-retreat"] .forest-scene { left: calc((100% - var(--scene-width)) * .65); }
+  :root[data-theme="forest-retreat"] .forest-wallpaper { background-image: url('../assets/themes/forest-retreat/background-mobile.webp'); }
+  :root[data-theme="forest-retreat"] { --shadow: 0 5px 18px #12200c33,inset 0 1px 1px #f4ffda38; }
+}
+@media(max-width:420px) { :root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .tasks::after { margin-inline: -16px; margin-bottom: -20px; } }
+@media(max-width:340px) { :root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .tasks::after { margin-inline: -12px; } }
+@media(forced-colors:active) {
+  :root[data-theme="forest-retreat"] :is(.timer-card,.timer-display,.tasks,.brand-mark,.task-empty)::after,
+  :root[data-theme="forest-retreat"] :is(.timer-display,.task-empty)::before { display: none; }
+  :root[data-theme="forest-retreat"] .progress-ring__fg { stroke: Highlight; filter: none; }
+}

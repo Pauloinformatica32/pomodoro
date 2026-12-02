@@ -4,9 +4,12 @@ import time
 
 
 def run(client, capture):
-    print('Checking appearance matrix: eleven themes, three locales, three modes and three viewports.', flush=True)
+    from theme_architecture_check import run as run_architecture
+    run_architecture(client)
+    print('Checking appearance matrix: twelve themes, three locales, three modes and three viewports.', flush=True)
     js = client.js
     ids = js('PomodoroThemes.themes.map(t=>t.id)')
+    immersive = set(js('PomodoroThemes.themes.filter(t=>t.kind==="immersive").map(t=>t.id)'))
     js('PomodoroThemes.resetTimer()')
     js('document.querySelectorAll("dialog[open]").forEach(d=>d.close()); if(!$("settingsOverlay").classList.contains("hidden"))$("closeSettingsBtn").click(); $("resetBtn").click(); PomodoroI18n.setLanguage("en")')
     # Real dialog selection persists across reload; pre-CSS bootstrap uses the same registry.
@@ -43,11 +46,11 @@ def run(client, capture):
                     else: raise AssertionError('Theme transitions did not settle')
                     assert js('document.documentElement.scrollWidth<=innerWidth'), (theme,locale,width,mode)
                     # Test actual rendered text, including the active mode and primary button.
-                    if theme=='lofi-midnight':
+                    if theme in immersive:
                         from rendered_contrast import check
                         check(client,['.time','.section-description','.session-label','.mode-btn.active','#startPauseBtn'])
                     for selector, background in [('.time','.panel'),('.section-description','.panel'),('.session-label','.panel'),('.mode-btn.active','.mode-btn.active'),('#startPauseBtn','#startPauseBtn')]:
-                        if theme=='lofi-midnight': continue  # Gradient/glass uses rendered pixels above.
+                        if theme in immersive: continue  # Gradient/glass uses rendered pixels above.
                         ratio=js(f'themeContrast(getComputedStyle(document.querySelector({json.dumps(selector)})).color,getComputedStyle(document.querySelector({json.dumps(background)})).backgroundColor)')
                         assert ratio>=4.5, (theme,mode,selector,ratio,js(f"themeStyle({json.dumps(selector)})"),js(f"themeStyle({json.dumps(background)})"))
                 js('$("themeBtn").focus(); $("themeBtn").click()')
@@ -75,7 +78,7 @@ def run(client, capture):
             js('uiTick(); $("startPauseBtn").click()')
             assert js('$("timeDisplay").textContent!==appearanceClock')
     js('window.$=id=>document.getElementById(id); $("themeBtn").focus(); $("themeBtn").click()')
-    for key,expected in [('End','lofi-midnight'),('Home','dark'),('ArrowRight','light')]:
+    for key,expected in [('End','forest-retreat'),('Home','dark'),('ArrowRight','light')]:
         client.call('Input.dispatchKeyEvent',{'type':'keyDown','key':key,'code':key,'windowsVirtualKeyCode':{'End':35,'Home':36,'ArrowRight':39}[key]})
         assert js('PomodoroThemes.getTheme()')==expected
     client.call('Emulation.setEmulatedMedia',{'features':[{'name':'prefers-color-scheme','value':'light'},{'name':'prefers-reduced-motion','value':'reduce'}]})
@@ -90,4 +93,4 @@ def run(client, capture):
     assert js('document.activeElement.id==="appearanceOpen" && $("focusInput").value==="31" && document.querySelector("#themeOptions input:checked").value==="light"')
     js('$("closeSettingsBtn").click()')
     assert js('uiErrors')==[]
-    print('PASS: eleven themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')
+    print('PASS: twelve themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')

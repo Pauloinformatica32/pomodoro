@@ -4,6 +4,7 @@ Uses the browser's image encoder and the existing standard-library CDP client.
 Run: python tools/prepare_midnight_wallpaper.py (requires local Chrome).
 """
 import base64
+import argparse
 import contextlib
 import functools
 import hashlib
@@ -25,10 +26,13 @@ from browser_check import CDP, QuietHandler
 
 
 def main():
-    folder = ROOT / 'assets/themes/lofi-midnight'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--theme', choices=['lofi-midnight','forest-retreat'], default='lofi-midnight')
+    theme = parser.parse_args().theme
+    folder = ROOT / 'assets/themes' / theme
     source = folder / 'background.png'
     if not source.exists():
-        source = folder / 'Estudo Acolhedor sob a Chuva Noturna.webp'
+        source = folder / ('Refúgio Florestal ao Sol da Manhã.webp' if theme=='forest-retreat' else 'Estudo Acolhedor sob a Chuva Noturna.webp')
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -64,7 +68,9 @@ def main():
                 time.sleep(.05)
             else: raise RuntimeError('Wallpaper did not load: '+url)
             print('Original dimensions:', client.js('[wallpaperSource.naturalWidth,wallpaperSource.naturalHeight]'), flush=True)
-            for name, width, quality in [('background.webp',1672,.94),('background-mobile.webp',960,.91)]:
+            copies = [('background.webp',1672,.94),('background-mobile.webp',960,.91)]
+            if theme=='forest-retreat': copies.append(('thumbnail.webp',420,.85))
+            for name, width, quality in copies:
                 result = client.js(f'''(()=>{{const image=wallpaperSource,canvas=document.createElement('canvas');
                     canvas.width=Math.min({width},image.naturalWidth);canvas.height=Math.round(canvas.width*image.naturalHeight/image.naturalWidth);
                     const context=canvas.getContext('2d');context.imageSmoothingQuality='high';context.drawImage(image,0,0,canvas.width,canvas.height);
