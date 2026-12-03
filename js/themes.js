@@ -14,6 +14,8 @@
     ['rosewood','#251c23','#34272f','#503b47','#c99cae'],
     ['lofi-midnight','#101126','#191b34','#494365','#c8b6f1'],
     ['forest-retreat','#203323','#40583a','#78945e','#b8df95'],
+    ['kawaii-cafe','#fff1e6','#f4d2cf','#d9a3b3','#d9a3b3'],
+    ['warriors-refuge','#080d12','#172326','#a17b4b','#e99545'],
   ];
   // Appearance capabilities belong to definitions, never to functional modules.
   const appearances = {
@@ -26,6 +28,16 @@
       environmentDefaults:Object.freeze({decorativeHUD:true}),
       contrastTarget:'#edf1d9',timerContrastBackground:'#536345',
       timerColors:Object.freeze({focus:'#b8df95',short:'#b7dac2',long:'#dfd29b'})},
+    'kawaii-cafe': {kind:'immersive',environment:true,decorativeHUD:true,
+      environmentKey:'pomodoro.environment.kawaii-cafe.v1',
+      environmentDefaults:Object.freeze({panelOpacity:60,dim:8,blur:16,intensity:'low',decorativeHUD:true}),
+      contrastTarget:'#38232b',timerContrastBackground:'#c6aaa5',
+      timerColors:Object.freeze({focus:'#d9a3b3',short:'#b5c6b4',long:'#c7b2db'})},
+    'warriors-refuge': {kind:'immersive',environment:true,decorativeHUD:true,
+      environmentKey:'pomodoro.environment.warriors-refuge.v1',
+      environmentDefaults:Object.freeze({panelOpacity:50,dim:3,blur:14,intensity:'low',decorativeHUD:true}),
+      contrastTarget:'#f9e6c6',timerContrastBackground:'#665342',
+      timerColors:Object.freeze({focus:'#e99545',short:'#a9b68c',long:'#c3ac83'})},
   };
   const themes = Object.freeze(palettes.map(([id,background,panel,border,accent]) =>
     Object.freeze({id,kind:'minimalist',environment:false,contrastTarget:'#eeeaf0',...appearances[id],nameKey:`appearance.${id}`,descriptionKey:`appearance.${id}Description`,

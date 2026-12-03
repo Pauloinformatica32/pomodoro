@@ -81,7 +81,7 @@ The header palette button opens a responsive Appearance dialog with miniature ti
 
 Selections apply immediately using the original `pomodoro.theme.v1` string key. Existing preferences need no conversion. Invalid values fall back safely to the system setting. Reset to system default clears the explicit choice and follows system changes. Theme selection never changes timer, task or productivity state.
 
-`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` centralizes all twelve palettes, typography tokens and shared surface styles. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. The registry's `kind`, `environment`, `contrastTarget`, optional `timerContrastBackground` and `timerColors` describe appearance capabilities; the shared controller never branches on individual theme IDs.
+`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` centralizes all fourteen palettes, typography tokens and shared surface styles. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. The registry's `kind`, `environment`, `contrastTarget`, optional `timerContrastBackground` and `timerColors` describe appearance capabilities; the shared controller never branches on individual theme IDs.
 
 There is one functional HTML tree and one implementation each for the timer, tasks, analytics, study methods and recommendations. New functional components use the existing palette tokens (`--surface`, `--surface-soft`, `--text`, `--text-dim`, `--border`, `--accent`) and `--font-ui`. Use `.panel` for an outer panel or dialog; `.theme-surface` opts an existing frame into immersive surface styling without changing its minimalist appearance. New panels automatically receive the active theme, including environment opacity/blur and the higher dialog opacity bound. Inner controls keep using surface tokens without another backdrop blur.
 
@@ -268,7 +268,7 @@ using isolated browser profiles and synthetic fixtures only in tests.
 ## Experimental immersive theme
 
 Appearance includes **Lo-fi Midnight** (`lofi-midnight`), the first
-experimental immersive scene. Forest Retreat is also available (see below). The existing theme registry, palette tokens, timer
+experimental immersive scene. Forest Retreat, Kawaii Café and Warrior's Refuge are also available (see below). The existing theme registry, palette tokens, timer
 colors, dialogs and layout remain shared with the ten minimalist themes. Theme
 changes do not touch timer/session state, tasks, methods or analytics.
 
@@ -328,7 +328,7 @@ cannot fit every viewport without cropping, so all objects may not be visible at
 once. The background itself is static; only small overlay transforms/opacity animate.
 
 `python tests/browser_check.py` includes the immersive regression tests and the
-expanded twelve-theme matrices for existing UI features. Set
+expanded fourteen-theme matrices for existing UI features. Set
 `POMODORO_IMMERSIVE_ONLY=1` to run the focused environment checks with that same
 browser harness. Screenshots and synthetic data use an isolated Chrome profile.
 The glass checks measure 4.5:1 text contrast against screenshot pixels from the
@@ -393,10 +393,103 @@ only when Forest is active; the mobile variant is used below 600px. All paths ar
 relative for GitHub Pages. The environment remains inert and hidden from assistive
 technology, with no pointer or keyboard targets in decorative layers.
 
-Run `python tests/browser_check.py` for the complete twelve-theme regression suite,
+Run `python tests/browser_check.py` for the complete fourteen-theme regression suite,
 or set `POMODORO_FOREST_ONLY=1` for `tests/forest_check.py`. The focused check covers
 selection, lazy loading, unchanged source hash, independent preferences, active
 sessions, HUD toggle, timer colors, large/empty lists, composited contrast,
 desktop/mobile/locales, reduced motion, visibility and a blocked-wallpaper fallback.
 It captures `forest-desktop-hud-on/off.png`, `forest-mobile-hud-on/off.png`, large-list,
 Appearance, Methods and missing-wallpaper screenshots in the printed artifact folder.
+
+## Kawaii Café
+
+**Kawaii Café** (`kawaii-cafe`) adds a light immersive skin to the same functional
+interface and shared environment controller. The supplied directory is spelled
+`assets/themes/kawai-cafe` (one “i”); the original file is
+`Café Kawaii de Estudo à Chuva.webp`, 1672 × 941, SHA-256
+`85120b1505c1f2cebc28086e468fdd2ec5afd0c9d59c5e879ba448db7738b502`.
+The original remains unchanged. Desktop/mobile WebP display copies are about
+481/172 KiB; the 35 KiB thumbnail loads only in the open gallery. Rebuild only
+these derivatives with `python tools/prepare_midnight_wallpaper.py --theme kawaii-cafe`.
+
+`css/kawaii-cafe.css` owns the cream/pink glass, rose borders, rounded local system
+typography, cocoa text and decorative SVGs. Defaults are 60% panel opacity, 16px
+blur, 8% dimming, Low motion and Decorative HUD enabled. Dense dialogs use at
+least 96% reference opacity; nested panels avoid extra backdrop blur. Light-glass
+brightness protection increases at minimum opacity. Missing artwork leaves a
+pastel gradient; browsers without backdrop blur receive a near-opaque cream fill.
+
+Timer petals and the flower/cup mask follow the current timer color, including
+custom colors and glow. The cat, petals and tiny hearts occupy normal flow below
+the task controls/list. Decorative HUD removes these ornaments without changing
+the shared interface. Preferences use `pomodoro.environment.kawaii-cafe.v1`,
+independently of Forest and Midnight. Wallpaper URLs live only on their active
+theme's own layer; declarative CSS loading cannot apply a late image to another
+theme. Inactive scenes have no image and their effects pause.
+
+Rain and occasional petals are clipped to the painted left window panes. Faint
+steam sits above the foreground mug; pendant-light opacity varies gently. The
+artwork already includes static steam, blossoms and lights, which remain intact.
+All effects share the wallpaper's cover transform; the portrait crop favors the
+foreground mug and necessarily hides much of the left window. There is no camera
+movement, full-screen rain, external font or new runtime dependency. Off/reduced
+motion disables animations; hidden tabs pause decorations without stopping work.
+Native desktop notifications retain the operating system's styling.
+
+Run the full suite with `python tests/browser_check.py`, or set
+`POMODORO_KAWAII_ONLY=1` for focused Kawaii integration tests and
+`POMODORO_WALLPAPER_ONLY=1` for decoded/composited wallpaper switching tests across
+all four immersive themes. The full suite includes all supported languages,
+mobile/desktop contrast, independent settings, timer continuity and custom colors,
+HUD/large lists, reduced motion, failed artwork loading and screenshots.
+
+## Warrior's Refuge
+
+**Warrior's Refuge** (`warriors-refuge`) uses the approved
+`assets/themes/warriors-refuge/Cavaleiro Solitário no Pântano Sombrio.webp`.
+The 1671 × 941 original remains unchanged; SHA-256:
+`e3f3fda98c5df241566a3dbdef41199050c30a7f1f6d6179314688548c5bf420`.
+Proportional desktop/mobile WebP copies and the gallery thumbnail are about
+174/60/10 KiB. The optional rebuild command is
+`python tools/prepare_midnight_wallpaper.py --theme warriors-refuge`. Encoding
+resizes only the mobile/thumbnail copies; no lighting, contrast or color edits
+are applied. Runtime wallpaper layers have no brightness filter or animation.
+
+`css/warriors-refuge.css` supplies dark green/charcoal/brown glass, thin bronze
+borders, parchment text and local Georgia/Palatino headings and digits. Defaults
+are 50% panel opacity, 14px blur, 3% dimming, Low animation and Decorative HUD on.
+Complex dialogs use at least 92% reference opacity, with no extra blur on nested
+cards. Only panel backdrops are toned down to protect text over the bright fire;
+the dark wallpaper is not brightened. Missing art leaves a dark swamp gradient.
+
+Decorative SVGs occupy inert, non-interactive HTML wrappers. The timer contains
+a thin ornamental circle, sparse runic marks, lower woodland and a miniature
+animated campfire; its colors follow the current timer color and glow settings.
+The task footer remains in normal flow below all functional content, adding a
+sword/shield, woods and tiny fireflies without changing task terminology or logic.
+The HUD switch removes these layers, compass and empty-state ornaments while
+keeping the shared functional timer, task list, palette and wallpaper.
+
+Environmental SVGs share the artwork's exact 1671:941 crop: tiny rising embers,
+localized firelight, sparse fireflies, low mist/reflections over right-side water
+and faint cup steam. The painted campfire is never covered with a duplicate flame;
+the warrior and camera remain still. Portrait crops favor the warrior, campfire and cup,
+so some distant water effects necessarily leave the viewport. Painted flames and
+steam remain static underneath the subtle overlays. There is no rain or whole-screen
+lighting variation. Off, reduced motion and hidden-tab pausing use the same engine
+for both environmental layers and HUD decorations via `data-environment-animation`.
+Native desktop notifications retain system styling.
+
+Preferences use `pomodoro.environment.warriors-refuge.v1`, independent from the
+other immersive themes. Wallpapers are lazy, use relative GitHub Pages paths and
+remain scoped to their active scene, preserving the disappearing-wallpaper fix.
+The shared renderer accepts scene-local native dimensions; earlier scenes keep
+their original 1672:941 geometry. No functional HTML or application logic is cloned.
+
+Run `python tests/browser_check.py` for the complete fourteen-theme suite.
+`POMODORO_WARRIORS_ONLY=1` runs the focused source/darkness, controls, preferences,
+HUD, custom colors, active timer, long lists, responsive/language/contrast/motion
+and failed-wallpaper checks. The printed artifact folder includes desktop/mobile
+`warriors-1440-hud-on/off.png` and `warriors-390-hud-on/off.png`, populated task,
+dialog and fallback screenshots. `POMODORO_WALLPAPER_ONLY=1` exercises decoded and
+visibly composited artwork through switches/reloads across all four immersive themes.

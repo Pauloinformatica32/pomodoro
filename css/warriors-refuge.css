@@ -1,0 +1,83 @@
+/* Warrior's Refuge: independent visual skin over the existing functional HUD. */
+:root[data-theme="warriors-refuge"] body { background: var(--bg); isolation: isolate; }
+:root[data-theme="warriors-refuge"] #immersiveEnvironment { display: block; }
+.warriors-scene { --scene-native-width: 1671; }
+:root[data-theme="warriors-refuge"] .warriors-scene { display: block; background: radial-gradient(ellipse at 48% 70%,#392820,#172326 50%,#080d12); }
+:root[data-theme="warriors-refuge"] .warriors-wallpaper {
+  --wallpaper-desktop: url('../assets/themes/warriors-refuge/background.webp');
+  --wallpaper-mobile: url('../assets/themes/warriors-refuge/background-mobile.webp');
+}
+/* No filter, brightness or animation is ever applied to the bitmap. */
+:root[data-theme="warriors-refuge"] .environment-dim { background: #080d12; }
+:root[data-theme="warriors-refuge"] :is(.header,.intro,.footer) { border: 1px solid var(--border); border-radius: var(--radius); }
+:root[data-theme="warriors-refuge"] .header { padding: 12px; }
+:root[data-theme="warriors-refuge"] .intro { margin: 16px 0; padding: 20px; }
+:root[data-theme="warriors-refuge"] .footer { padding: 10px; }
+:root[data-theme="warriors-refuge"] :is(h1,h2,.time) { font-family: var(--font-heading); font-weight: 500; }
+:root[data-theme="warriors-refuge"] .intro h2 { letter-spacing: -.65px; }
+:root[data-theme="warriors-refuge"] .time { color: var(--text); letter-spacing: -2px; text-shadow: 0 2px 8px #080d1280; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-theme="warriors-refuge"] :is(dialog,.settings-panel) { --glass-opacity: max(.92,var(--environment-panel-alpha,.5)); }
+:root[data-theme="warriors-refuge"] :is(.panel,.theme-surface) .panel { background: var(--surface-soft); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 1px 1px #f0d5ab0c; }
+:root[data-theme="warriors-refuge"] :is(.modes,.language-picker,.timer-color-editor,.recommendation-section) { background: #080d1280; }
+:root[data-theme="warriors-refuge"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color: #101a1deb; border-color: var(--border); color: var(--text); }
+:root[data-theme="warriors-refuge"] select option { background: #172326; color: var(--text); }
+:root[data-theme="warriors-refuge"] :is(button,select,input,textarea) { border-radius: 9px; }
+:root[data-theme="warriors-refuge"] dialog::backdrop,
+:root[data-theme="warriors-refuge"] .overlay { background: var(--backdrop); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="warriors-refuge"] :focus-visible { outline-color: var(--accent); }
+:root[data-theme="warriors-refuge"] .mode-btn.active { background: color-mix(in srgb,var(--timer-accent) 12%,#080d12d9); border-color: var(--timer-readable); box-shadow: inset 0 1px 1px #f0d5ab17; }
+:root[data-theme="warriors-refuge"] #startPauseBtn { border-color: color-mix(in srgb,var(--timer-accent) 70%,#f0d5ab); box-shadow: inset 0 1px 1px #f0d5ab40,0 4px 16px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .35),transparent); }
+:root[data-theme="warriors-refuge"] .timer-card { border-radius: 50%; background: radial-gradient(circle,#080d1252,transparent 73%); }
+:root[data-theme="warriors-refuge"] .progress-ring__fg { filter: drop-shadow(0 0 3px color-mix(in srgb,var(--timer-accent) var(--timer-glow),transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .45),transparent)); }
+.warriors-timer-decoration,.warriors-task-decoration { display: none; pointer-events: none; }
+.warriors-timer-decoration > svg,.warriors-task-decoration > svg { display: block; width: 100%; height: 100%; }
+:root[data-theme="warriors-refuge"]:not([data-decorative-hud="false"]) .warriors-timer-decoration { display: block; position: absolute; inset: 0; width: 100%; height: 100%; color: var(--timer-accent); }
+:root[data-theme="warriors-refuge"] .progress-ring { position: relative; z-index: 1; }
+:root[data-theme="warriors-refuge"] .timer-display { z-index: 2; }
+/* Normal-flow decoration stays below all functional journal content. */
+:root[data-theme="warriors-refuge"]:not([data-decorative-hud="false"]) .warriors-task-decoration { display: block; width: calc(100% + 48px); height: 112px; margin: 18px -24px -24px; border-radius: 0 0 var(--radius) var(--radius); overflow: hidden; }
+:root[data-theme="warriors-refuge"]:not([data-decorative-hud="false"]) .brand-mark { font-size: 0; }
+:root[data-theme="warriors-refuge"]:not([data-decorative-hud="false"]) .brand-mark::after { content: ""; width: 27px; height: 27px; background: currentColor; -webkit-mask: url('../assets/themes/warriors-refuge/compass.svg') center / contain no-repeat; mask: url('../assets/themes/warriors-refuge/compass.svg') center / contain no-repeat; pointer-events: none; }
+:root[data-theme="warriors-refuge"]:not([data-decorative-hud="false"]) .task-empty::before { content: ""; background: var(--accent); -webkit-mask: url('../assets/themes/warriors-refuge/sword-shield.svg') center / 28px no-repeat; mask: url('../assets/themes/warriors-refuge/sword-shield.svg') center / 28px no-repeat; pointer-events: none; }
+.appearance-dialog[open] .appearance-card[data-theme-id="warriors-refuge"] .theme-preview { background: linear-gradient(#080d1210,#080d1220),url('../assets/themes/warriors-refuge/thumbnail.webp') center 65% / cover; }
+.appearance-card[data-theme-id="warriors-refuge"] :is(.preview-timer,.preview-tasks) { background: #172326bf; color: #f0d5ab; border-color: #a17b4b80; }
+/* Small, artwork-aligned effects. No cartoon flame is added to the scene. */
+.warriors-firelight { opacity: .065; animation: refuge-firelight 13s ease-in-out infinite; }
+.warriors-ember { opacity: 0; animation: refuge-ember 12s ease-out infinite; }
+.warriors-ember-b { animation-delay: -4s; animation-duration: 15s; }
+.warriors-ember-c { animation-delay: -8s; animation-duration: 18s; }
+.warriors-firefly,.warriors-hud-firefly { opacity: .25; animation: refuge-firefly 19s ease-in-out infinite alternate; }
+.warriors-firefly-b,.warriors-hud-firefly-b { animation-delay: -8s; animation-duration: 27s; }
+.warriors-firefly-c { animation-delay: -13s; }
+.warriors-mist { opacity: .14; animation: refuge-mist 38s ease-in-out infinite alternate; }
+.warriors-reflections { opacity: .08; animation: refuge-reflections 17s ease-in-out infinite; }
+.warriors-groundlight { opacity: .06; animation: refuge-reflections 21s ease-in-out infinite; }
+.warriors-steam { opacity: .07; animation: refuge-steam 15s ease-in-out infinite; }
+.warriors-hud-flame { transform-origin: 150px 262px; animation: refuge-hud-flame 4.3s ease-in-out infinite; }
+.warriors-hud-ember { opacity: 0; animation: refuge-hud-ember 7s ease-out infinite; }
+.warriors-hud-ember-b { animation-delay: -3.5s; }
+:root[data-environment-intensity="low"] :is(.warriors-ember-c,.warriors-firefly-b) { display: none; }
+:root[data-environment-intensity="low"] .warriors-ember { animation-duration: 21s; }
+:root[data-environment-intensity="low"] .warriors-steam { opacity: .035; animation-duration: 24s; }
+:root[data-environment-intensity="low"] .warriors-mist { opacity: .08; animation-duration: 52s; }
+@keyframes refuge-firelight { 0%,100% { opacity: .035; } 27% { opacity: .065; } 56% { opacity: .045; } 79% { opacity: .075; } }
+@keyframes refuge-ember { 0%,100% { opacity: 0; transform: translate(0,0); } 15% { opacity: .4; } 80% { opacity: .1; transform: translate(calc(14px * var(--motion-scale,1)),calc(-110px * var(--motion-scale,1))); } }
+@keyframes refuge-firefly { 0% { opacity: .12; transform: translate(0,0); } 48% { opacity: .4; } 100% { opacity: .18; transform: translate(calc(10px * var(--motion-scale,1)),calc(-7px * var(--motion-scale,1))); } }
+@keyframes refuge-mist { from { transform: translateX(0); } to { transform: translateX(calc(16px * var(--motion-scale,1))); } }
+@keyframes refuge-reflections { 0%,100% { opacity: .035; } 50% { opacity: .09; } }
+@keyframes refuge-steam { 0%,100% { transform: translateY(0); } 50% { transform: translateY(calc(-8px * var(--motion-scale,1))); } }
+@keyframes refuge-hud-flame { 0%,100% { transform: scaleY(.96); opacity: .65; } 33% { transform: scaleY(1.025); opacity: .8; } 71% { transform: scaleY(.985); opacity: .7; } }
+@keyframes refuge-hud-ember { 0%,100% { opacity: 0; transform: translateY(0); } 25% { opacity: .5; } 85% { opacity: 0; transform: translateY(-9px); } }
+@media(max-width:600px) {
+  /* Keep the warrior's head, campfire and cup in portrait. Effects share the crop. */
+  :root[data-theme="warriors-refuge"] .warriors-scene { left: calc((100% - var(--scene-width)) * .4); }
+  :root[data-theme="warriors-refuge"] { --shadow: 0 5px 18px #00000038,inset 0 1px 1px #f0d5ab17; }
+}
+@media(max-width:420px) { :root[data-theme="warriors-refuge"]:not([data-decorative-hud="false"]) .warriors-task-decoration { width: calc(100% + 32px); margin-inline: -16px; margin-bottom: -20px; } }
+@media(max-width:340px) { :root[data-theme="warriors-refuge"]:not([data-decorative-hud="false"]) .warriors-task-decoration { width: calc(100% + 24px); margin-inline: -12px; } }
+@media(forced-colors:active) {
+  :root[data-theme="warriors-refuge"] :is(.warriors-timer-decoration,.warriors-task-decoration),
+  :root[data-theme="warriors-refuge"] .brand-mark::after,
+  :root[data-theme="warriors-refuge"] .task-empty::before { display: none !important; }
+  :root[data-theme="warriors-refuge"] .progress-ring__fg { stroke: Highlight; filter: none; }
+}

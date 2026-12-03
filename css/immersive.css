@@ -5,9 +5,21 @@
 :root[data-theme="lofi-midnight"] #immersiveEnvironment { display: block; }
 /* Cover without stretching: the bitmap and effects always use the same scale.
    Hidden minimalist scenes do not fetch either wallpaper variant. */
-.midnight-scene { --scene-width: max(100%,calc(100vh * 1672 / 941)); position: absolute; left: calc((100% - var(--scene-width)) * .5); top: 50%; width: var(--scene-width); aspect-ratio: 1672 / 941; transform: translateY(-50%); }
-.midnight-wallpaper,.midnight-effects { position: absolute; inset: 0; width: 100%; height: 100%; }
-:root[data-theme="lofi-midnight"] .midnight-wallpaper { background: url('../assets/themes/lofi-midnight/background.webp') center / cover no-repeat; }
+[data-environment-scene] { display: none; --scene-width: max(100%,calc(100vh * var(--scene-native-width,1672) / var(--scene-native-height,941))); position: absolute; left: calc((100% - var(--scene-width)) * .5); top: 50%; width: var(--scene-width); aspect-ratio: var(--scene-native-width,1672) / var(--scene-native-height,941); transform: translateY(-50%); }
+:root[data-theme="lofi-midnight"] .midnight-scene { display: block; }
+[data-environment-wallpaper],[data-environment-effects],.midnight-wallpaper,.forest-wallpaper,.midnight-effects,.forest-effects { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* URLs belong to each scene, resolved relative to this stylesheet (also on
+   GitHub Pages). The browser owns image loading: no late callback can paint
+   an image into another theme's layer. Inactive layers have no image at all. */
+:root[data-theme="lofi-midnight"] .midnight-wallpaper {
+  --wallpaper-desktop: url('../assets/themes/lofi-midnight/background.webp');
+  --wallpaper-mobile: url('../assets/themes/lofi-midnight/background-mobile.webp');
+}
+[data-environment-wallpaper],.midnight-wallpaper,.forest-wallpaper { background: var(--wallpaper-desktop,none) center / cover no-repeat; }
+:root:not([data-theme="lofi-midnight"]) .midnight-scene *,
+:root:not([data-theme="forest-retreat"]) .forest-scene *,
+:root:not([data-theme="kawaii-cafe"]) .kawaii-scene *,
+:root:not([data-theme="warriors-refuge"]) :is(.warriors-scene,.warriors-timer-decoration,.warriors-task-decoration) * { animation-play-state: paused; }
 .midnight-effects { display: block; }
 .environment-dim { position: absolute; inset: 0; background: #080b1c; opacity: var(--environment-dim,.18); }
 /* Opaque fallback comes first; only supported browsers receive the glass fill.
@@ -15,8 +27,8 @@
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root[data-theme-kind="immersive"] :is(.panel,.theme-surface) {
     background: linear-gradient(135deg,rgb(var(--glass-start) / calc(var(--glass-opacity) * .85)),rgb(var(--glass-end) / min(1,calc(var(--glass-opacity) * 1.05))));
-    -webkit-backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness,1));
-    backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) brightness(var(--glass-brightness,1));
+    -webkit-backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) var(--glass-tone-filter,) brightness(var(--glass-brightness,1));
+    backdrop-filter: blur(var(--environment-blur,16px)) saturate(115%) var(--glass-tone-filter,) brightness(var(--glass-brightness,1));
   }
 }
 :root[data-theme="lofi-midnight"] :is(.header,.intro,.footer) { border: 1px solid var(--border); border-radius: 16px; }
@@ -64,20 +76,20 @@
 .ambient-rain { opacity: .19; animation: midnight-rain 18s linear infinite; }
 .ambient-steam { opacity: .1; animation: midnight-steam 10s ease-in-out infinite; }
 .ambient-lamp { opacity: .13; animation: midnight-lamp 14s ease-in-out infinite; }
-:root[data-environment-intensity="low"] #immersiveEnvironment { --motion-scale: .4; }
-:root[data-environment-intensity="full"] #immersiveEnvironment { --motion-scale: 1; }
+:root[data-environment-intensity="low"] :is(#immersiveEnvironment,[data-environment-animation]) { --motion-scale: .4; }
+:root[data-environment-intensity="full"] :is(#immersiveEnvironment,[data-environment-animation]) { --motion-scale: 1; }
 :root[data-environment-intensity="low"] .ambient-rain { opacity: .09; animation-duration: 28s; }
 :root[data-environment-intensity="low"] :is(.ambient-steam,.ambient-lamp) { animation-duration: 20s; }
-:root[data-environment-intensity="off"] #immersiveEnvironment * { animation: none; }
-:root[data-environment-paused="true"] #immersiveEnvironment * { animation-play-state: paused; }
+:root[data-environment-intensity="off"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation: none; animation-play-state: paused; }
+:root[data-environment-paused="true"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation-play-state: paused; }
 @keyframes midnight-rain { to { transform: translateY(180px); } }
 @keyframes midnight-steam { 0%,100% { transform: translateY(0); opacity: .06; } 50% { transform: translateY(calc(-12px * var(--motion-scale,1))); opacity: calc(.06 + .1 * var(--motion-scale,1)); } }
 @keyframes midnight-lamp { 0%,100% { opacity: .08; } 50% { opacity: calc(.08 + .08 * var(--motion-scale,1)); } }
 @media(max-width:600px) {
   /* Favor the desk/mug in portrait crops; no separate effect positioning. */
   .midnight-scene { left: calc((100% - var(--scene-width)) * .24); }
-  :root[data-theme="lofi-midnight"] .midnight-wallpaper { background-image: url('../assets/themes/lofi-midnight/background-mobile.webp'); }
+  [data-environment-wallpaper],.midnight-wallpaper,.forest-wallpaper { background-image: var(--wallpaper-mobile,none); }
   /* Shorter shadows reduce mobile paint area without overriding the blur slider. */
   :root[data-theme="lofi-midnight"] { --shadow: 0 5px 18px #0000002e,inset 0 1px 1px #ffffff26; }
 }
-@media(prefers-reduced-motion:reduce) { #immersiveEnvironment * { animation: none !important; } }
+@media(prefers-reduced-motion:reduce) { :is(#immersiveEnvironment,[data-environment-animation]) * { animation: none !important; animation-play-state: paused !important; } }

@@ -14,12 +14,14 @@
   <link rel="stylesheet" href="./css/themes.css" />
   <link rel="stylesheet" href="./css/immersive.css" />
   <link rel="stylesheet" href="./css/forest-retreat.css" />
+  <link rel="stylesheet" href="./css/kawaii-cafe.css" />
+  <link rel="stylesheet" href="./css/warriors-refuge.css" />
 </head>
 <body>
-  <!-- Wallpaper and effects share one proportional coordinate system (1672 x 941).
-       The original artwork stays untouched; this SVG contains only ambient effects. -->
+  <!-- Each scene's wallpaper and effects share its native coordinate system.
+       Original artwork stays untouched; environment SVGs contain only ambient effects. -->
   <div id="immersiveEnvironment" data-theme-decoration aria-hidden="true" inert>
-    <div class="midnight-scene">
+    <div class="midnight-scene" data-environment-scene="lofi-midnight">
       <div class="midnight-wallpaper"></div>
       <svg class="midnight-effects" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -39,7 +41,7 @@
       </svg>
     </div>
     <!-- Static camera: artwork and window-clipped light effects use one cover transform. -->
-    <div class="forest-scene">
+    <div class="forest-scene" data-environment-scene="forest-retreat">
       <div class="forest-wallpaper"></div>
       <svg class="forest-effects" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
         <defs>
@@ -55,6 +57,51 @@
           <path class="forest-leaf forest-leaf-b" d="M1465 185q-12-10-15 3 8 9 15-3Z" fill="#d4c783"/>
         </g>
         <g clip-path="url(#forestWater)"><g class="forest-reflections" fill="none" stroke="#f9edb8" stroke-width="1.5" stroke-linecap="round"><path d="M1288 571q38-7 70-3m-112 62q31-6 56-3m-92 51q30-5 66-2m-8-76 34-2"/></g></g>
+      </svg>
+    </div>
+    <!-- This artwork uses the same 1672:941 coordinate system. Window panes
+         exclude the café furniture; every effect follows the wallpaper crop. -->
+    <div class="kawaii-scene" data-environment-scene="kawaii-cafe">
+      <div class="kawaii-wallpaper" data-environment-wallpaper></div>
+      <svg class="kawaii-effects" data-environment-effects viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <clipPath id="kawaiiWindows"><path d="M72 120L211 152V353L73 369Z M232 159L344 182V347L232 357Z M382 69L492 128V339L382 345Z M512 139L573 168V331L512 337Z M591 178L629 195V327L591 331Z M73 392L211 377V541L73 579Z M233 376L344 365V500L233 535Z M382 361L431 357V401L408 472 382 482Z"/></clipPath>
+          <pattern id="kawaiiRain" width="110" height="160" patternUnits="userSpaceOnUse"><path d="m18 5-2 15m41 49-2 22m34 44-1 13m-64-37-1 12" fill="none" stroke="#f5e8ff" stroke-width="1.1" stroke-linecap="round"/></pattern>
+          <radialGradient id="kawaiiLampLight"><stop stop-color="#fff1be" stop-opacity=".5"/><stop offset="1" stop-color="#ffe7c8" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g clip-path="url(#kawaiiWindows)">
+          <rect class="kawaii-rain" x="65" y="-160" width="575" height="900" fill="url(#kawaiiRain)"/>
+          <path class="kawaii-petal kawaii-petal-a" d="M180 230q-12-16-17-3 2 13 17 3Z" fill="#f5c2cf"/>
+          <path class="kawaii-petal kawaii-petal-b" d="M464 168q-10-15-16-2 4 12 16 2Z" fill="#f4d2cf"/>
+        </g>
+        <g class="kawaii-lamplight" fill="url(#kawaiiLampLight)"><ellipse cx="509" cy="88" rx="95" ry="100"/><ellipse cx="679" cy="160" rx="61" ry="65"/><ellipse cx="1215" cy="63" rx="88" ry="80"/><ellipse cx="1570" cy="101" rx="54" ry="60"/></g>
+        <g class="kawaii-steam" fill="none" stroke="#fff1e6" stroke-width="2.2" stroke-linecap="round"><path d="M1201 583c-13-15 16-23 8-39s-5-20 4-30M1224 578c12-14-8-23-1-36s15-17 8-29"/></g>
+      </svg>
+    </div>
+    <!-- Original campsite coordinates: 1671 x 941. Only local light/particles
+         animate; the detailed painted fire, warrior and camera remain still. -->
+    <div class="warriors-scene" data-environment-scene="warriors-refuge">
+      <div class="warriors-wallpaper" data-environment-wallpaper></div>
+      <svg class="warriors-effects" data-environment-effects viewBox="0 0 1671 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <radialGradient id="refugeFirelight"><stop stop-color="#e99545" stop-opacity=".5"/><stop offset="1" stop-color="#e99545" stop-opacity="0"/></radialGradient>
+          <linearGradient id="refugeMist" x2="0" y2="1"><stop stop-color="#8baba5" stop-opacity="0"/><stop offset=".5" stop-color="#8baba5" stop-opacity=".12"/><stop offset="1" stop-color="#8baba5" stop-opacity="0"/></linearGradient>
+          <clipPath id="refugeWater"><path d="M1114 311 1254 284 1368 205 1500 182 1638 230 1627 560 1498 636 1375 698 1177 686 1083 605 1110 498 1067 415Z"/></clipPath>
+          <clipPath id="refugeFireGround"><path d="M741 680 760 660 910 640 984 673 1044 778 976 837 875 817 837 767Z"/></clipPath>
+        </defs>
+        <ellipse class="warriors-firelight" cx="833" cy="608" rx="152" ry="110" fill="url(#refugeFirelight)"/>
+        <g fill="#efa15c" class="warriors-embers">
+          <circle class="warriors-ember warriors-ember-a" cx="815" cy="556" r="1.3"/>
+          <circle class="warriors-ember warriors-ember-b" cx="849" cy="543" r="1"/>
+          <circle class="warriors-ember warriors-ember-c" cx="831" cy="522" r="1.1"/>
+        </g>
+        <g clip-path="url(#refugeWater)">
+          <path class="warriors-mist" d="M1080 465q96-29 190-8t182-8 216 10v79q-100-25-207-5t-182-9-199 8Z" fill="url(#refugeMist)"/>
+          <g class="warriors-reflections" fill="none" stroke="#739899" stroke-width="1" stroke-linecap="round"><path d="m1419 250 31-4m-18 17 26-2m-69 33 32-3m-79 180 25-1m97 70 24-3"/></g>
+        </g>
+        <g clip-path="url(#refugeFireGround)"><path class="warriors-groundlight" d="m865 710 22 9m-17 14 25 10m-2 23 16 6m16 20 18 5" fill="none" stroke="#e99545" stroke-width="1.5" stroke-linecap="round"/></g>
+        <g fill="#cbd77b"><circle class="warriors-firefly warriors-firefly-a" cx="1207" cy="241" r="1.4"/><circle class="warriors-firefly warriors-firefly-b" cx="1393" cy="376" r="1.2"/><circle class="warriors-firefly warriors-firefly-c" cx="1266" cy="695" r="1.5"/></g>
+        <g class="warriors-steam" fill="none" stroke="#f0d5ab" stroke-width="1.6" stroke-linecap="round"><path d="M717 711c-7-10 10-17 6-26s-5-15 1-22M730 708c6-9-6-15-3-24"/></g>
       </svg>
     </div>
     <div class="environment-dim"></div>
@@ -84,6 +131,25 @@
             <circle class="progress-ring__bg" cx="150" cy="150" r="135" />
             <circle class="progress-ring__fg" id="ringFg" cx="150" cy="150" r="135" />
           </svg>
+          <div class="warriors-timer-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+          <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <defs><clipPath id="refugeTimerInterior"><circle cx="150" cy="150" r="130"/></clipPath></defs>
+            <circle cx="150" cy="150" r="145" fill="none" stroke="currentColor" stroke-width=".65" opacity=".35"/>
+            <g class="warriors-runes" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".6">
+              <path d="M147 22V10m0 3 7 4-7 3M213 35l5-10m-3 4 5 2-4 5M263 84l11-5m-8 1 1 6 6-2M278 148h12m-9-3v6m5-8v10M261 215l11 6m-9-5 0 6 6 1M215 264l6 10m-6-9 7 0-3 5M150 278v12m-3-8 6 3m-6-7 6 3M86 264l-6 10m3-10 4 6-6 0M37 215l-11 6m8-8-1 8-5-4M22 150H10m8-3-3 6m6-6-3 6M37 85l-11-6m9 2-6 5 1-7M85 35l-6-10m3 9 6-4-7-3"/>
+            </g>
+            <g class="warriors-hud-woodland" clip-path="url(#refugeTimerInterior)" fill="#080d12" opacity=".8">
+              <path d="M45 236q34-18 64-4t63-4 84 4l-18 40H65Z"/>
+              <path d="m72 260 0-45-9 13 6-1-12 17 12-2-12 15Zm154 0v-50l-9 15 6-2-12 19 12-3-15 19ZM91 254v-25l-6 8 4-1-8 12 8-2-9 10Z"/>
+            </g>
+            <g class="warriors-hud-campfire" fill="currentColor">
+              <path class="warriors-hud-flame" d="M150 263c-17-5-13-18-5-23-1 7 4 8 2 0l5-9c-1 11 17 23-2 32Z" opacity=".8"/>
+              <path d="m136 267 27-3m-26-1 26 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+              <circle class="warriors-hud-ember" cx="147" cy="232" r="1"/>
+              <circle class="warriors-hud-ember warriors-hud-ember-b" cx="157" cy="239" r=".7"/>
+            </g>
+          </svg>
+          </div>
           <div class="timer-display">
             <div data-i18n-aria-label="timer.remaining" class="time" id="timeDisplay" role="timer" aria-label="Time remaining">25:00</div>
             <div class="session-label" id="sessionLabel">Focus time</div>
@@ -126,6 +192,14 @@
           <p id="taskStorageError" role="status" data-i18n="tasks.storageError" hidden></p>
           <ul id="taskList" class="task-list"></ul>
           <p id="pendingDuration" class="pending-duration" role="status" aria-live="polite"></p>
+          <div class="warriors-task-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+          <svg viewBox="0 0 420 112" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <path d="M0 81q60-21 115-2t105-6 100 7 100-11v43H0Z" fill="#080d12" opacity=".7"/>
+            <g fill="#172326"><path d="M29 112V37L17 55l9-2L9 76l17-3-20 26 20-4v17Zm52 0V54L70 72l9-3-16 25 16-4-16 22Zm252 0V27l-12 18 9-2-17 24 17-3-20 29 20-4v23Zm43 0V61l-9 15 6-1-13 18 13-2-11 21Z"/></g>
+            <g fill="none" stroke="#a17b4b" stroke-width="1.1" opacity=".65"><path d="M135 84h40m70 0h40m-143 4h24m88 0h24"/><path d="m188 60 9-23 3 25-9 21-3-1Zm-9 18 20 8m-13-2-4 12m-4-2 8 3"/><path d="m219 61 18 7-4 16q-3 9-16 13-10-8-10-17l3-17Z"/><path d="m220 68-3 19 12-8"/></g>
+            <g fill="#cbd77b"><circle class="warriors-hud-firefly" cx="110" cy="64" r="1.3"/><circle class="warriors-hud-firefly warriors-hud-firefly-b" cx="294" cy="58" r="1.2"/><circle class="warriors-hud-firefly" cx="354" cy="81" r=".8"/></g>
+          </svg>
+          </div>
         </section>
         <section class="pomodoro panel" aria-labelledby="progressHeading">
           <div class="panel-heading"><h2 data-i18n="progress.heading" id="progressHeading">A little better, every day</h2><span class="progress-icon" aria-hidden="true">◷</span></div>

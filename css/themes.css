@@ -35,6 +35,40 @@
   --glass-brightness: clamp(.58,calc(.58 + (var(--environment-panel-alpha,.55) - .4) * 2.5 + var(--environment-dim,.18) * .6),1);
 }
 
+:root[data-theme="kawaii-cafe"] {
+  color-scheme: light;
+  --bg: #fff1e6; --surface: #fff1e6d9; --surface-soft: #fff1e6c9;
+  --hover: #f4d2cfe6; --text: #50343d; --text-dim: #57383f;
+  --border: #c88fa17a; --focus: #d9a3b3; --short: #b5c6b4; --long: #c7b2db;
+  --accent: #754257; --accent-ink: #fff1e6; --ring-bg: #b5809738;
+  --danger: #a63d56; --time-under: #4e6c55; --time-over: #83552f;
+  --backdrop: #63414c52; --radius: 26px;
+  --shadow: 0 10px 32px #79545c1c,inset 0 1px 1px #fffaf3d9,inset 0 0 22px #f4d2cf18;
+  --panel-background: #fff1e6fa; --glass-start: 255 241 230; --glass-end: 244 210 207;
+  /* Protect cocoa labels even over the darkest areas at minimum opacity. */
+  --glass-brightness: clamp(1.15,calc(2.4 - (var(--environment-panel-alpha,.6) - .4) * 4.25),2.4);
+  --glass-tone-filter: contrast(clamp(.5,calc(.5 + (var(--environment-panel-alpha,.6) - .4) * 2.5),1));
+  --font-ui: ui-rounded,"Trebuchet MS","Segoe UI",sans-serif;
+  --duration: 180ms;
+  --timer-ink-focus: #50343d; --timer-ink-short: #50343d; --timer-ink-long: #50343d;
+}
+
+:root[data-theme="warriors-refuge"] {
+  color-scheme: dark;
+  --bg: #080d12; --surface: #172326c9; --surface-soft: #101a1dd9;
+  --hover: #a17b4b30; --text: #f0d5ab; --text-dim: #e0cdb4;
+  --border: #a17b4b70; --focus: #e99545; --short: #a9b68c; --long: #c3ac83;
+  --accent: #efba7b; --accent-ink: #080d12; --ring-bg: #a17b4b38;
+  --danger: #efa594; --time-under: #b6c9a2; --time-over: #e9b675;
+  --backdrop: #080d12b3; --radius: 18px;
+  --shadow: 0 10px 28px #00000038,inset 0 1px 1px #f0d5ab17,inset 0 0 20px #e9954505;
+  --panel-background: #142024f5; --glass-start: 23 35 38; --glass-end: 42 30 23;
+  /* This only tones panel backdrops down. The wallpaper itself is unfiltered. */
+  --glass-brightness: clamp(.35,calc(.35 + (var(--environment-panel-alpha,.5) - .4) * 2),.75);
+  --font-heading: Georgia,"Palatino Linotype",serif;
+  --duration: 180ms;
+}
+
 /* Color coverage and the dedicated appearance dialog. */
 :root[data-theme="forest-retreat"] {
   color-scheme: dark;

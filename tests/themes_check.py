@@ -6,7 +6,7 @@ import time
 def run(client, capture):
     from theme_architecture_check import run as run_architecture
     run_architecture(client)
-    print('Checking appearance matrix: twelve themes, three locales, three modes and three viewports.', flush=True)
+    print('Checking appearance matrix: fourteen themes, three locales, three modes and three viewports.', flush=True)
     js = client.js
     ids = js('PomodoroThemes.themes.map(t=>t.id)')
     immersive = set(js('PomodoroThemes.themes.filter(t=>t.kind==="immersive").map(t=>t.id)'))
@@ -78,7 +78,7 @@ def run(client, capture):
             js('uiTick(); $("startPauseBtn").click()')
             assert js('$("timeDisplay").textContent!==appearanceClock')
     js('window.$=id=>document.getElementById(id); $("themeBtn").focus(); $("themeBtn").click()')
-    for key,expected in [('End','forest-retreat'),('Home','dark'),('ArrowRight','light')]:
+    for key,expected in [('End','warriors-refuge'),('Home','dark'),('ArrowRight','light')]:
         client.call('Input.dispatchKeyEvent',{'type':'keyDown','key':key,'code':key,'windowsVirtualKeyCode':{'End':35,'Home':36,'ArrowRight':39}[key]})
         assert js('PomodoroThemes.getTheme()')==expected
     client.call('Emulation.setEmulatedMedia',{'features':[{'name':'prefers-color-scheme','value':'light'},{'name':'prefers-reduced-motion','value':'reduce'}]})
@@ -93,4 +93,4 @@ def run(client, capture):
     assert js('document.activeElement.id==="appearanceOpen" && $("focusInput").value==="31" && document.querySelector("#themeOptions input:checked").value==="light"')
     js('$("closeSettingsBtn").click()')
     assert js('uiErrors')==[]
-    print('PASS: twelve themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')
+    print('PASS: fourteen themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')

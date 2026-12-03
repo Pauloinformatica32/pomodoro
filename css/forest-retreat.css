@@ -3,11 +3,12 @@
 #environmentDecorativeRow[hidden] { display: none; }
 :root[data-theme="forest-retreat"] body { background: var(--bg); isolation: isolate; }
 :root[data-theme="forest-retreat"] #immersiveEnvironment { display: block; }
-:root[data-theme="forest-retreat"] .midnight-scene { display: none; }
 /* Wallpaper and clipped effects share the untouched artwork's 1672:941 coordinates. */
-:root[data-theme="forest-retreat"] .forest-scene { display: block; --scene-width: max(100%,calc(100vh * 1672 / 941)); position: absolute; left: calc((100% - var(--scene-width)) * .5); top: 50%; width: var(--scene-width); aspect-ratio: 1672 / 941; transform: translateY(-50%); background: radial-gradient(ellipse at 80% 15%,#8b9461,#324e31 55%,#203323); }
-.forest-wallpaper,.forest-effects { position: absolute; inset: 0; width: 100%; height: 100%; }
-:root[data-theme="forest-retreat"] .forest-wallpaper { background: url('../assets/themes/forest-retreat/background.webp') center / cover no-repeat; }
+:root[data-theme="forest-retreat"] .forest-scene { display: block; background: radial-gradient(ellipse at 80% 15%,#8b9461,#324e31 55%,#203323); }
+:root[data-theme="forest-retreat"] .forest-wallpaper {
+  --wallpaper-desktop: url('../assets/themes/forest-retreat/background.webp');
+  --wallpaper-mobile: url('../assets/themes/forest-retreat/background-mobile.webp');
+}
 .forest-effects { display: block; }
 :root[data-theme="forest-retreat"] .environment-dim { background: #15230b; }
 
@@ -64,7 +65,6 @@
 @media(max-width:600px) {
   /* Favor the stream and mug in portrait, using the same crop for every effect. */
   :root[data-theme="forest-retreat"] .forest-scene { left: calc((100% - var(--scene-width)) * .65); }
-  :root[data-theme="forest-retreat"] .forest-wallpaper { background-image: url('../assets/themes/forest-retreat/background-mobile.webp'); }
   :root[data-theme="forest-retreat"] { --shadow: 0 5px 18px #12200c33,inset 0 1px 1px #f4ffda38; }
 }
 @media(max-width:420px) { :root[data-theme="forest-retreat"]:not([data-decorative-hud="false"]) .tasks::after { margin-inline: -16px; margin-bottom: -20px; } }
