@@ -1,0 +1,77 @@
+/* Cosmic Serenity: natural astronomical glass; the original bitmap is untouched. */
+:root[data-theme="cosmic-serenity"] {
+  color-scheme:dark;
+  --bg:#080b14; --surface:#1b2138d9; --surface-soft:#171c2ed9;
+  --text:#e4dfeb; --text-dim:#d1cbd8; --border:#a99bb34d; --hover:#92849e26;
+  --focus:#7aa5b3; --short:#c4a18c; --long:#aa91b3; --accent:#c4a18c;
+  --accent-ink:#080b14; --ring-bg:#92849e30; --danger:#e6afbc;
+  --time-under:#a8c0b5; --time-over:#d4b59e; --backdrop:#080b14b3;
+  --radius:26px; --panel-background:#1b2138f5;
+  --glass-start:27 33 56; --glass-end:45 32 52;
+  --shadow:0 10px 30px #080b1440,inset 0 1px 0 #e4dfeb12,inset 0 -1px 0 #c4a18c0a;
+  --font-heading:Georgia,"Palatino Linotype",serif;
+}
+:root[data-theme="cosmic-serenity"] body { background:var(--bg); isolation:isolate; }
+:root[data-theme="cosmic-serenity"] #immersiveEnvironment { display:block; }
+.cosmic-scene { --scene-native-width:1671; --scene-native-height:941; }
+:root[data-theme="cosmic-serenity"] .cosmic-scene { display:block; background:radial-gradient(ellipse at 64% 40%,#252333,#1b2138 50%,#080b14); }
+:root[data-theme="cosmic-serenity"] .cosmic-wallpaper {
+  --wallpaper-desktop:url('../assets/themes/cosmic-serenity/Nebulosa Cósmica com Galáxia Espiral.webp');
+  --wallpaper-mobile:var(--wallpaper-desktop);
+}
+:root[data-theme="cosmic-serenity"] .environment-dim { background:#080b14; }
+:root[data-theme="cosmic-serenity"] :is(.header,.intro,.footer) { border:1px solid var(--border); border-radius:var(--radius); }
+:root[data-theme="cosmic-serenity"] .header { padding:12px; }
+:root[data-theme="cosmic-serenity"] .intro { margin:16px 0; padding:20px; }
+:root[data-theme="cosmic-serenity"] .footer { padding:10px; }
+/* Only panel backdrops are toned down; neither saturation nor bitmap brightness
+   is increased. This overrides the shared 115% panel saturation for this skin. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  :root[data-theme="cosmic-serenity"] :is(.panel,.theme-surface) {
+    backdrop-filter:blur(var(--environment-blur,14px)) brightness(.4);
+    -webkit-backdrop-filter:blur(var(--environment-blur,14px)) brightness(.4);
+  }
+}
+:root[data-theme="cosmic-serenity"] :is(dialog,.settings-panel) { --glass-opacity:max(.94,var(--environment-panel-alpha,.46)); }
+:root[data-theme="cosmic-serenity"] :is(.panel,.theme-surface) .panel { background:var(--surface-soft); backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:inset 0 1px #a99bb31a; }
+:root[data-theme="cosmic-serenity"] :is(h1,h2,.time) { font-family:var(--font-heading); font-weight:500; }
+:root[data-theme="cosmic-serenity"] .panel-heading h2 { font-size:1rem; }
+:root[data-theme="cosmic-serenity"] .time { color:var(--text); font-variant-numeric:lining-nums tabular-nums; letter-spacing:-2px; text-shadow:0 2px 9px #080b14; }
+:root[data-theme="cosmic-serenity"] :is(.modes,.language-picker,.timer-color-editor,.recommendation-section) { background:#080b1459; }
+:root[data-theme="cosmic-serenity"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color:#171c2ee8; border-color:var(--border); color:var(--text); }
+:root[data-theme="cosmic-serenity"] select option { background:#1b2138; color:var(--text); }
+:root[data-theme="cosmic-serenity"] :is(button,input,select,textarea) { border-radius:12px; }
+:root[data-theme="cosmic-serenity"] :is(.task-toolbar,.pending-duration) { border-top:1px solid #a99bb326; padding-top:12px; }
+:root[data-theme="cosmic-serenity"] :focus-visible { outline-color:#c4a18c; }
+:root[data-theme="cosmic-serenity"] .mode-btn.active { background:color-mix(in srgb,var(--timer-accent) 10%,#080b14); border-color:var(--timer-readable); }
+:root[data-theme="cosmic-serenity"] .timer-card { border-radius:50%; background:radial-gradient(circle,#080b1466,transparent 73%); }
+:root[data-theme="cosmic-serenity"] .progress-ring { position:relative; z-index:1; }
+:root[data-theme="cosmic-serenity"] .timer-display { z-index:2; }
+:root[data-theme="cosmic-serenity"] .progress-ring__fg { filter:drop-shadow(0 0 4px color-mix(in srgb,var(--timer-accent) var(--timer-glow),transparent)) drop-shadow(0 0 8px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .3),transparent)); }
+.cosmic-timer-decoration,.cosmic-task-decoration { display:none; }
+.cosmic-timer-decoration svg,.cosmic-task-decoration svg { display:block; width:100%; height:100%; }
+:root[data-theme="cosmic-serenity"]:not([data-decorative-hud="false"]) .cosmic-timer-decoration { display:block; position:absolute; inset:0; color:var(--timer-accent); }
+/* Separate normal-flow space protects all functional content, including long lists. */
+:root[data-theme="cosmic-serenity"]:not([data-decorative-hud="false"]) .cosmic-task-decoration { display:block; height:108px; margin-top:18px; border-top:1px solid #a99bb326; color:#a99bb3; }
+.appearance-dialog[open] .appearance-card[data-theme-id="cosmic-serenity"] .theme-preview { background:url('../assets/themes/cosmic-serenity/Nebulosa Cósmica com Galáxia Espiral.webp') center / cover; }
+.appearance-card[data-theme-id="cosmic-serenity"] :is(.preview-timer,.preview-tasks) { background:#1b2138b3; color:#e4dfeb; border-color:#a99bb366; }
+.cosmic-star { opacity:.16; animation:cosmic-twinkle 9s ease-in-out infinite alternate; }
+.cosmic-star:nth-child(2n) { animation-duration:13s; animation-delay:-7s; }
+.cosmic-star:nth-child(3n) { animation-duration:11s; animation-delay:-4s; }
+.cosmic-dust { opacity:.15; animation:cosmic-drift 73s ease-in-out infinite alternate; }
+.cosmic-dust-b { animation-duration:89s; animation-delay:-39s; }
+.cosmic-atmosphere { opacity:.016; animation:cosmic-atmosphere 61s ease-in-out infinite alternate; }
+.cosmic-atmosphere-b { animation-duration:79s; animation-delay:-31s; }
+.cosmic-orbiter { transform-origin:150px 150px; animation:cosmic-orbit 113s linear infinite; }
+.cosmic-orbiter-b { animation-duration:89s; animation-delay:-41s; animation-direction:reverse; }
+/* Negative, per-document phases are assigned by the shared decoration engine. */
+.cosmic-shooting { opacity:0; animation:cosmic-shoot var(--environment-cycle-duration,137s) linear infinite; animation-delay:var(--environment-cycle-delay,-47s); }
+:root[data-environment-intensity="low"] :is(.cosmic-dust-b,.cosmic-shooting) { display:none; }
+:root[data-environment-intensity="low"] .cosmic-dust { opacity:.07; animation-duration:89s; }
+:root:not([data-theme="cosmic-serenity"]) :is(.cosmic-scene,.cosmic-timer-decoration,.cosmic-task-decoration) * { animation-play-state:paused; }
+@keyframes cosmic-twinkle { to { opacity:calc(.16 + .2 * var(--motion-scale,1)); } }
+@keyframes cosmic-drift { to { transform:translate(calc(7px * var(--motion-scale,1)),calc(-4px * var(--motion-scale,1))); } }
+@keyframes cosmic-atmosphere { to { opacity:calc(.016 + .02 * var(--motion-scale,1)); } }
+@keyframes cosmic-orbit { to { transform:rotate(360deg); } }
+@keyframes cosmic-shoot { 0%,97%,99%,100% { opacity:0; transform:translate(0,0); } 97.2% { opacity:.23; } 98.8% { opacity:0; transform:translate(45px,18px); } }
+@media(forced-colors:active) { .cosmic-timer-decoration,.cosmic-task-decoration { display:none!important; } }

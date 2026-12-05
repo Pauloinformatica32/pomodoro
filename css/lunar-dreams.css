@@ -1,0 +1,62 @@
+/* Lunar Dreams: the approved bitmap remains unfiltered and stationary. */
+:root[data-theme="lunar-dreams"] {
+  color-scheme: dark;
+  --bg:#080c18; --surface:#18243ed9; --surface-soft:#101b30d9;
+  --text:#dfe7f7; --text-dim:#d0dced; --border:#54cdeb55; --hover:#54cdeb20;
+  --focus:#54cdeb; --short:#9edbdc; --long:#d65bad; --accent-ink:#080c18;
+  --ring-bg:#54cdeb26; --danger:#f5aacb; --time-under:#9edbdc; --time-over:#e8b3da;
+  --backdrop:#080c18a8; --radius:18px; --panel-background:#18243ef5;
+  --glass-start:24 36 62; --glass-end:10 19 38; --glass-brightness:.4;
+  --shadow:0 10px 30px #080c1840,inset 0 1px 0 #54cdeb26,inset 0 -1px 0 #d65bad18;
+  --font-ui:"Segoe UI",system-ui,sans-serif;
+}
+:root[data-theme="lunar-dreams"] body { background:var(--bg); isolation:isolate; }
+:root[data-theme="lunar-dreams"] #immersiveEnvironment { display:block; }
+.lunar-scene { --scene-native-width:1672; --scene-native-height:941; }
+:root[data-theme="lunar-dreams"] .lunar-scene { display:block; background:radial-gradient(ellipse at 80% 35%,#30243f,#18243e 45%,#080c18); }
+:root[data-theme="lunar-dreams"] .lunar-wallpaper {
+  --wallpaper-desktop:url('../assets/themes/lunar-dreams/Contemplação Cósmica Cyberpunk.webp');
+  --wallpaper-mobile:var(--wallpaper-desktop);
+}
+:root[data-theme="lunar-dreams"] .environment-dim { background:#080c18; }
+:root[data-theme="lunar-dreams"] :is(.header,.intro,.footer) { border:1px solid var(--border); border-radius:var(--radius); }
+:root[data-theme="lunar-dreams"] .header { padding:12px; }
+:root[data-theme="lunar-dreams"] .intro { margin:16px 0; padding:20px; }
+:root[data-theme="lunar-dreams"] .footer { padding:10px; }
+:root[data-theme="lunar-dreams"] :is(dialog,.settings-panel) { --glass-opacity:max(.94,var(--environment-panel-alpha,.5)); }
+:root[data-theme="lunar-dreams"] :is(.panel,.theme-surface) .panel { background:var(--surface-soft); backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:inset 0 1px #54cdeb18; }
+:root[data-theme="lunar-dreams"] :is(.modes,.language-picker,.timer-color-editor,.recommendation-section) { background:#080c1866; }
+:root[data-theme="lunar-dreams"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color:#101b30ed; color:var(--text); border-color:var(--border); }
+:root[data-theme="lunar-dreams"] select option { background:#18243e; color:var(--text); }
+:root[data-theme="lunar-dreams"] :is(button,input,select,textarea) { border-radius:8px; }
+:root[data-theme="lunar-dreams"] :is(.task-toolbar,.pending-duration) { border-top:1px solid #54cdeb26; padding-top:12px; }
+:root[data-theme="lunar-dreams"] :focus-visible { outline-color:#54cdeb; }
+:root[data-theme="lunar-dreams"] .mode-btn.active { background:color-mix(in srgb,var(--timer-accent) 10%,#080c18); border-color:var(--timer-readable); }
+:root[data-theme="lunar-dreams"] .timer-card { border-radius:50%; background:radial-gradient(circle,#080c18b3,transparent 73%); }
+:root[data-theme="lunar-dreams"] .time { color:var(--text); font-variant-numeric:tabular-nums; letter-spacing:-2px; font-weight:500; text-shadow:0 2px 8px #080c18; }
+:root[data-theme="lunar-dreams"] .progress-ring { position:relative; z-index:1; }
+:root[data-theme="lunar-dreams"] .timer-display { z-index:2; }
+:root[data-theme="lunar-dreams"] .progress-ring__fg { filter:drop-shadow(0 0 4px color-mix(in srgb,var(--timer-accent) var(--timer-glow),transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .4),transparent)); }
+.lunar-timer-decoration,.lunar-task-decoration { display:none; }
+.lunar-timer-decoration svg,.lunar-task-decoration svg { display:block; width:100%; height:100%; }
+:root[data-theme="lunar-dreams"]:not([data-decorative-hud="false"]) .lunar-timer-decoration { display:block; position:absolute; inset:0; color:var(--timer-accent); }
+/* Normal flow reserves space below even the longest task list. */
+:root[data-theme="lunar-dreams"]:not([data-decorative-hud="false"]) .lunar-task-decoration { display:block; height:100px; margin-top:18px; color:#54cdeb; border-top:1px solid #54cdeb26; }
+.appearance-dialog[open] .appearance-card[data-theme-id="lunar-dreams"] .theme-preview { background:url('../assets/themes/lunar-dreams/Contemplação Cósmica Cyberpunk.webp') center / cover; }
+.appearance-card[data-theme-id="lunar-dreams"] :is(.preview-timer,.preview-tasks) { background:#18243eb3; color:#dfe7f7; border-color:#54cdeb66; }
+.lunar-orbiter { transform-origin:150px 150px; animation:lunar-orbit 90s linear infinite; }
+.lunar-star { opacity:.22; animation:lunar-twinkle 11s ease-in-out infinite alternate; }
+.lunar-star:nth-child(2n) { animation-delay:-7s; animation-duration:17s; }
+.lunar-star:nth-child(3n) { animation-delay:-12s; animation-duration:23s; }
+.lunar-nebula { opacity:.025; animation:lunar-breathe 37s ease-in-out infinite alternate; }
+.lunar-earthglow { opacity:.035; animation:lunar-breathe 29s ease-in-out infinite alternate; }
+.lunar-clothing { opacity:.08; animation:lunar-breathe 19s ease-in-out infinite alternate; }
+.lunar-shooting { opacity:0; animation:lunar-shoot 83s linear infinite; }
+:root[data-environment-intensity="low"] .lunar-shooting { display:none; }
+:root[data-environment-intensity="low"] :is(.lunar-nebula,.lunar-earthglow,.lunar-clothing) { animation-duration:49s; }
+:root:not([data-theme="lunar-dreams"]) :is(.lunar-scene,.lunar-timer-decoration,.lunar-task-decoration) * { animation-play-state:paused; }
+@keyframes lunar-orbit { to { transform:rotate(360deg); } }
+@keyframes lunar-twinkle { to { opacity:.6; } }
+@keyframes lunar-breathe { to { opacity:calc(.035 + .055 * var(--motion-scale,1)); } }
+@keyframes lunar-shoot { 0%,94%,96%,100% { opacity:0; transform:translate(0,0); } 94.2% { opacity:.35; } 95.8% { opacity:0; transform:translate(70px,36px); } }
+@media(forced-colors:active) { .lunar-timer-decoration,.lunar-task-decoration { display:none!important; } }

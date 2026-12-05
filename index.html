@@ -16,6 +16,9 @@
   <link rel="stylesheet" href="./css/forest-retreat.css" />
   <link rel="stylesheet" href="./css/kawaii-cafe.css" />
   <link rel="stylesheet" href="./css/warriors-refuge.css" />
+  <link rel="stylesheet" href="./css/lunar-dreams.css" />
+  <link rel="stylesheet" href="./css/cosmic-serenity.css" />
+  <link rel="stylesheet" href="./css/quiet-library.css" />
 </head>
 <body>
   <!-- Each scene's wallpaper and effects share its native coordinate system.
@@ -104,6 +107,74 @@
         <g class="warriors-steam" fill="none" stroke="#f0d5ab" stroke-width="1.6" stroke-linecap="round"><path d="M717 711c-7-10 10-17 6-26s-5-15 1-22M730 708c6-9-6-15-3-24"/></g>
       </svg>
     </div>
+    <!-- Native artwork coordinates shared by bitmap and masked lighting. -->
+    <div class="lunar-scene" data-environment-scene="lunar-dreams">
+      <div class="lunar-wallpaper" data-environment-wallpaper></div>
+      <svg class="lunar-effects" data-environment-effects viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <!-- Conservative sky regions exclude Earth, the seated figure and ground. -->
+          <clipPath id="lunarSky"><path d="M0 0H160Q185 360 565 505L660 540 640 715 0 665Z M1490 0H1672V665L1040 715 1000 555Q1445 440 1490 0Z"/></clipPath>
+          <radialGradient id="lunarNebula"><stop stop-color="#d65bad" stop-opacity=".5"/><stop offset="1" stop-color="#d65bad" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g clip-path="url(#lunarSky)">
+          <ellipse class="lunar-nebula" cx="1440" cy="463" rx="230" ry="135" fill="url(#lunarNebula)"/>
+          <g fill="#dfe7f7"><circle class="lunar-star" cx="102" cy="146" r="1.6"/><circle class="lunar-star" cx="150" cy="249" r="1.4"/><circle class="lunar-star" cx="165" cy="444" r="1.5"/><circle class="lunar-star" cx="395" cy="494" r="1.1"/><circle class="lunar-star" cx="526" cy="586" r="1.2"/><circle class="lunar-star" cx="429" cy="635" r="1.3"/><circle class="lunar-star" cx="1543" cy="83" r="1.5"/><circle class="lunar-star" cx="1583" cy="201" r="1.2"/><circle class="lunar-star" cx="1543" cy="351" r="1.3"/><circle class="lunar-star" cx="1254" cy="513" r="1.4"/><circle class="lunar-star" cx="1235" cy="663" r="1.1"/></g>
+          <path class="lunar-shooting" d="m45 340 35 18" stroke="#dfe7f7" stroke-width="1"/>
+        </g>
+        <!-- A fixed thin halo follows the existing limb, never the Earth bitmap. -->
+        <path class="lunar-earthglow" d="M179 0C209 310 441 491 697 519M929 526C1210 491 1427 293 1468 0" fill="none" stroke="#54cdeb" stroke-width="6"/>
+        <g class="lunar-clothing" fill="none" stroke-linecap="round" stroke-width="2.5"><path d="m810 582 44-3 7 7m-70 2 15 6m56-3 14-11" stroke="#d65bad"/><path d="m835 632 3 30" stroke="#54cdeb"/></g>
+      </svg>
+    </div>
+    <!-- All cosmic overlays share the original 1671 × 941 artwork crop. -->
+    <div class="cosmic-scene" data-environment-scene="cosmic-serenity">
+      <div class="cosmic-wallpaper" data-environment-wallpaper></div>
+      <svg class="cosmic-effects" data-environment-effects viewBox="0 0 1671 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <!-- Conservative open-space islands exclude galaxies, pillars and cloud ridges. -->
+          <mask id="cosmicOpenSpace" maskUnits="userSpaceOnUse" x="0" y="0" width="1671" height="941"><rect width="1671" height="941" fill="#000"/><path d="M0 0H510V70H140V120H0Z M570 0H800V230L670 320 580 350 560 310Z M400 420 530 340 650 350 690 490 800 485 850 590 760 700 600 650 510 550Z M1400 200 1671 170V450L1500 470 1460 350Z" fill="#fff"/><ellipse cx="595" cy="448" rx="75" ry="38" transform="rotate(22 595 448)" fill="#000"/></mask>
+          <clipPath id="cosmicCloudGlow"><path d="M170 650 290 690 390 725 490 770 550 820 480 845 370 795 270 770 180 735Z M865 85 975 50 1130 0H1240L1100 75 1000 110 910 160Z"/></clipPath>
+          <radialGradient id="cosmicViolet"><stop stop-color="#927c9c" stop-opacity=".6"/><stop offset="1" stop-color="#493653" stop-opacity="0"/></radialGradient>
+          <radialGradient id="cosmicBlue"><stop stop-color="#467d8d" stop-opacity=".5"/><stop offset="1" stop-color="#467d8d" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g mask="url(#cosmicOpenSpace)">
+          <g fill="#e4dfeb"><circle class="cosmic-star" cx="222" cy="31" r="1.1"/><circle class="cosmic-star" cx="68" cy="24" r=".7"/><circle class="cosmic-star" cx="592" cy="38" r=".8"/><circle class="cosmic-star" cx="678" cy="84" r=".7"/><circle class="cosmic-star" cx="629" cy="371" r="1.1"/><circle class="cosmic-star" cx="657" cy="557" r=".7"/><circle class="cosmic-star" cx="468" cy="509" r=".8"/><circle class="cosmic-star" cx="1504" cy="271" r=".8"/><circle class="cosmic-star" cx="1531" cy="356" r="1"/><circle class="cosmic-star" cx="1629" cy="304" r=".7"/></g>
+          <g class="cosmic-dust" fill="#c4a18c"><circle cx="714" cy="164" r=".6"/><circle cx="749" cy="197" r=".5"/><circle cx="605" cy="224" r=".6"/><circle cx="728" cy="580" r=".65"/><circle cx="652" cy="602" r=".45"/><circle cx="1532" cy="432" r=".6"/></g>
+          <g class="cosmic-dust cosmic-dust-b" fill="#a99bb3"><circle cx="454" cy="470" r=".7"/><circle cx="514" cy="498" r=".5"/><circle cx="617" cy="471" r=".5"/><circle cx="1556" cy="250" r=".65"/><circle cx="624" cy="146" r=".5"/><circle cx="769" cy="554" r=".5"/></g>
+          <path class="cosmic-shooting" data-environment-cycle="101 181" d="m624 162 23 9" fill="none" stroke="#e4dfeb" stroke-width=".8"/>
+          <path class="cosmic-shooting cosmic-shooting-b" data-environment-cycle="149 229" d="m1497 298 19 8" fill="none" stroke="#c4a18c" stroke-width=".7"/>
+        </g>
+        <g clip-path="url(#cosmicCloudGlow)"><ellipse class="cosmic-atmosphere" cx="370" cy="767" rx="190" ry="85" fill="url(#cosmicViolet)"/><ellipse class="cosmic-atmosphere cosmic-atmosphere-b" cx="1045" cy="65" rx="210" ry="90" fill="url(#cosmicBlue)"/></g>
+      </svg>
+    </div>
+    <div class="quiet-library-scene" data-environment-scene="quiet-library">
+      <div class="quiet-library-wallpaper" data-environment-wallpaper></div>
+      <svg class="quiet-library-effects" data-environment-effects viewBox="0 0 1671 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <clipPath id="libraryWindowRain">
+            <path d="M901 0H1084V411L1035 441 917 472 896 410Z M1115 0H1398V458L1115 490Z M1445 0H1671V446L1418 457Z"/>
+          </clipPath>
+          <pattern id="libraryRainPattern" width="132" height="176" patternUnits="userSpaceOnUse">
+            <path d="m22 8-3 23m71 20-4 31m35 51-2 20m-74-38-3 19m104-91-3 21" fill="none" stroke="#c6d7e1" stroke-width="1" stroke-linecap="round"/>
+          </pattern>
+          <radialGradient id="libraryCandleWash"><stop stop-color="#e9ad61" stop-opacity=".16"/><stop offset="1" stop-color="#e9ad61" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g clip-path="url(#libraryWindowRain)"><rect class="quiet-library-rain" x="870" y="-176" width="820" height="1120" fill="url(#libraryRainPattern)"/></g>
+        <g class="quiet-library-steam" fill="none" stroke="#ead9c1" stroke-width="1.8" stroke-linecap="round">
+          <path d="M1184 602c-12-13 11-20 1-34s-8-19 2-31 8-16 1-25"/>
+          <path d="M1198 600c12-13-9-21 1-34s7-18-1-29" opacity=".58"/>
+        </g>
+        <g fill="#f3d29c">
+          <circle class="quiet-library-dust" data-environment-cycle="60 100" cx="450" cy="532" r="1.3"/>
+          <circle class="quiet-library-dust" data-environment-cycle="65 105" cx="487" cy="584" r="1"/>
+          <circle class="quiet-library-dust" data-environment-cycle="60 102" cx="530" cy="508" r=".9"/>
+          <circle class="quiet-library-dust" data-environment-cycle="68 108" cx="566" cy="622" r="1.2"/>
+          <circle class="quiet-library-dust" data-environment-cycle="62 104" cx="418" cy="612" r=".8"/>
+          <circle class="quiet-library-dust" data-environment-cycle="66 110" cx="603" cy="556" r=".9"/>
+        </g>
+        <ellipse class="quiet-library-candlewash" cx="392" cy="662" rx="118" ry="88" fill="url(#libraryCandleWash)"/>
+      </svg>
+    </div>
     <div class="environment-dim"></div>
   </div>
   <div class="app">
@@ -150,6 +221,36 @@
             </g>
           </svg>
           </div>
+          <div class="lunar-timer-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+            <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <circle cx="150" cy="150" r="146" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="8 7 1 7" opacity=".45"/>
+              <circle cx="150" cy="150" r="141" fill="none" stroke="#d65bad" stroke-width=".5" stroke-dasharray="80 140" opacity=".45"/>
+              <g class="lunar-orbiter"><circle cx="150" cy="5" r="2.2" fill="currentColor"/><circle cx="150" cy="5" r="4.5" fill="none" stroke="currentColor" stroke-width=".6" opacity=".5"/></g>
+              <path d="M62 247q36-19 60-10t51-2 65 12M83 258q37-11 65-5t66 2" fill="none" stroke="currentColor" stroke-width=".8" opacity=".4"/>
+              <g fill="#dfe7f7" opacity=".5"><path d="m78 216 2-4 2 4-2 4Zm140 5 2-3 2 3-2 3Z"/><circle cx="105" cy="230" r=".8"/><circle cx="195" cy="231" r="1"/><circle cx="179" cy="217" r=".7"/></g>
+            </svg>
+          </div>
+          <div class="cosmic-timer-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+            <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <defs><radialGradient id="cosmicTimerCloud"><stop stop-color="#aa91b3" stop-opacity=".26"/><stop offset=".45" stop-color="#467d8d" stop-opacity=".13"/><stop offset="1" stop-color="#493653" stop-opacity="0"/></radialGradient><clipPath id="cosmicTimerInterior"><circle cx="150" cy="150" r="128"/></clipPath></defs>
+              <circle cx="150" cy="150" r="145" fill="none" stroke="currentColor" stroke-width=".65" opacity=".3"/>
+              <circle cx="150" cy="150" r="145" fill="none" stroke="#c4a18c" stroke-width="1.5" stroke-dasharray="1 75" opacity=".45"/>
+              <g fill="none" stroke="#a99bb3" stroke-width=".6" opacity=".5"><path d="M150 1v9m140 140h9M150 290v9M1 150h9M49 49l6 6m190 190 6 6m-6-190 6-6M49 251l6-6"/></g>
+              <g clip-path="url(#cosmicTimerInterior)"><ellipse cx="154" cy="245" rx="96" ry="46" fill="url(#cosmicTimerCloud)" transform="rotate(-12 154 245)"/><path d="M74 250q30-25 61-14t49-4 46-4" fill="none" stroke="#aa91b3" stroke-width="7" opacity=".045"/><g fill="#e4dfeb" opacity=".45"><circle cx="80" cy="220" r=".8"/><circle cx="97" cy="246" r=".6"/><circle cx="132" cy="259" r=".7"/><circle cx="181" cy="233" r=".8"/><circle cx="203" cy="217" r=".6"/><circle cx="224" cy="244" r=".7"/></g><g fill="#c4a18c" opacity=".3"><circle cx="107" cy="261" r=".5"/><circle cx="167" cy="250" r=".45"/><circle cx="195" cy="256" r=".5"/></g></g>
+              <g class="cosmic-orbiter"><circle cx="150" cy="5" r="1.8" fill="currentColor"/></g>
+              <g class="cosmic-orbiter cosmic-orbiter-b"><circle cx="150" cy="9" r="1.1" fill="#c4a18c" opacity=".65"/></g>
+            </svg>
+          </div>
+          <div class="quiet-library-timer-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+            <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <circle cx="150" cy="150" r="145" fill="none" stroke="currentColor" stroke-width=".7" opacity=".35"/>
+              <circle cx="150" cy="150" r="137" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1 10" opacity=".38"/>
+              <g fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"><path d="M150 11v13m126 126h13M150 276v13M11 150h13"/><path d="m51 51 8 8m182 182 8 8m-8-198 8-8M51 249l8-8" stroke-width=".75"/></g>
+              <g fill="currentColor" font-family="Georgia,serif" font-size="11" text-anchor="middle" opacity=".62"><text x="150" y="43">XII</text><text x="258" y="154">III</text><text x="150" y="270">VI</text><text x="42" y="154">IX</text></g>
+              <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" opacity=".64"><path d="M132 234q18-7 36 0v18q-18-6-36 0Zm18 1v17m-18-18-4-3m40 2 4-3" stroke-width="1.4"/><path d="M132 234q18-7 36 0" stroke-width=".8"/></g>
+              <path d="M170 235v12l4-3 4 3v-12" fill="currentColor" opacity=".55"/>
+            </svg>
+          </div>
           <div class="timer-display">
             <div data-i18n-aria-label="timer.remaining" class="time" id="timeDisplay" role="timer" aria-label="Time remaining">25:00</div>
             <div class="session-label" id="sessionLabel">Focus time</div>
@@ -192,6 +293,34 @@
           <p id="taskStorageError" role="status" data-i18n="tasks.storageError" hidden></p>
           <ul id="taskList" class="task-list"></ul>
           <p id="pendingDuration" class="pending-duration" role="status" aria-live="polite"></p>
+          <div class="cosmic-task-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+            <svg viewBox="0 0 420 108" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <defs><radialGradient id="cosmicGalaxyHalo"><stop stop-color="#c4a18c" stop-opacity=".2"/><stop offset=".3" stop-color="#aa91b3" stop-opacity=".11"/><stop offset="1" stop-color="#467d8d" stop-opacity="0"/></radialGradient></defs>
+              <ellipse cx="210" cy="54" rx="88" ry="42" fill="url(#cosmicGalaxyHalo)"/>
+              <g transform="translate(210 54) rotate(-22) scale(1 .58)" fill="none" stroke-linecap="round"><path d="M0 0C13-12 32 4 18 18S-27 29-38 9-20-34 12-36 65-1 43 34-39 54-65 16" stroke="#a99bb3" stroke-width="1.2" opacity=".48"/><path d="M0 0C-13 12-32-4-18-18S27-29 38-9 20 34-12 36-65 1-43-34 39-54 65-16" stroke="#467d8d" stroke-width="1" opacity=".55"/><ellipse rx="9" ry="5" fill="#c4a18c" opacity=".2"/></g>
+              <g fill="none" stroke="currentColor" stroke-width=".7" opacity=".3"><path d="m25 67 29-23 27 15 34-29m190 43 24-27 30 9 32-24M12 14h68m260 0h68"/></g><g fill="#e4dfeb" opacity=".45"><circle cx="25" cy="67" r="1"/><circle cx="54" cy="44" r="1.2"/><circle cx="81" cy="59" r=".8"/><circle cx="115" cy="30" r="1.1"/><circle cx="305" cy="73" r=".8"/><circle cx="329" cy="46" r="1.1"/><circle cx="359" cy="55" r=".8"/><circle cx="391" cy="31" r="1.1"/></g>
+            </svg>
+          </div>
+          <div class="quiet-library-task-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+            <svg viewBox="0 0 420 92" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <path d="M28 1h364" fill="none" stroke="#c7a16a" stroke-width=".8" opacity=".45"/>
+              <g fill="none" stroke="#c7a16a" stroke-linejoin="round" stroke-width="1.3" opacity=".7">
+                <path d="M161 59q15-7 30 0v20q-15-6-30 0Zm15 1v20m-15-21-4-3m34 3 4-3"/>
+                <path d="M211 56v20l6-4 6 4V56"/>
+              </g>
+              <g stroke="#c7a16a" stroke-width="1" opacity=".55">
+                <path fill="#38291f" d="M235 66h61v11h-61zM242 53h64v11h-64zM232 40h59v11h-59z"/>
+                <path fill="none" d="M241 68v7m9-20v7m-10-20v7m44 0v7m16 3v7"/>
+              </g>
+              <circle cx="210" cy="11" r="1.5" fill="#c7a16a" opacity=".55"/>
+            </svg>
+          </div>
+          <div class="lunar-task-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+            <svg viewBox="0 0 420 100" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <g fill="none" stroke="currentColor" stroke-width=".8" opacity=".5"><path d="M3 20V4h22m370 0h22v16M3 80v16h22m370 0h22V80"/><circle cx="210" cy="52" r="27"/><ellipse cx="210" cy="52" rx="12" ry="27"/><ellipse cx="210" cy="52" rx="27" ry="9"/><ellipse cx="210" cy="52" rx="48" ry="14" transform="rotate(-24 210 52)"/><path d="m45 64 24-25 28 15 28-22m180 34 22-30 28 8 23-20" opacity=".45"/></g>
+              <g fill="#dfe7f7" opacity=".6"><circle cx="45" cy="64" r="1.3"/><circle cx="69" cy="39" r="1.6"/><circle cx="97" cy="54" r="1.2"/><circle cx="125" cy="32" r="1.4"/><circle cx="305" cy="66" r="1.3"/><circle cx="327" cy="36" r="1.4"/><circle cx="355" cy="44" r="1.1"/><circle cx="378" cy="24" r="1.2"/></g><path d="m167 78 12-5m61-42 12-5" stroke="#d65bad" stroke-width="1.5"/>
+            </svg>
+          </div>
           <div class="warriors-task-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
           <svg viewBox="0 0 420 112" xmlns="http://www.w3.org/2000/svg" focusable="false">
             <path d="M0 81q60-21 115-2t105-6 100 7 100-11v43H0Z" fill="#080d12" opacity=".7"/>

@@ -16,9 +16,27 @@
     ['forest-retreat','#203323','#40583a','#78945e','#b8df95'],
     ['kawaii-cafe','#fff1e6','#f4d2cf','#d9a3b3','#d9a3b3'],
     ['warriors-refuge','#080d12','#172326','#a17b4b','#e99545'],
+    ['lunar-dreams','#080c18','#18243e','#54cdeb','#54cdeb'],
+    ['cosmic-serenity','#080b14','#1b2138','#92849e','#c4a18c'],
+    ['quiet-library','#151210','#38291f','#73533b','#c7a16a'],
   ];
   // Appearance capabilities belong to definitions, never to functional modules.
   const appearances = {
+    'cosmic-serenity': {kind:'immersive',environment:true,decorativeHUD:true,
+      environmentKey:'pomodoro.environment.cosmic-serenity.v1',
+      environmentDefaults:Object.freeze({panelOpacity:46,dim:0,blur:14,intensity:'low',decorativeHUD:true}),
+      contrastTarget:'#e4dfeb',timerContrastBackground:'#34404f',
+      timerColors:Object.freeze({focus:'#7aa5b3',short:'#c4a18c',long:'#aa91b3'})},
+    'quiet-library': {kind:'immersive',environment:true,decorativeHUD:true,
+      environmentKey:'pomodoro.environment.quiet-library.v1',
+      environmentDefaults:Object.freeze({panelOpacity:50,dim:0,blur:14,intensity:'low',decorativeHUD:true}),
+      contrastTarget:'#e8ddc8',timerContrastBackground:'#38291f',
+      timerColors:Object.freeze({focus:'#c7a16a',short:'#a8b69a',long:'#b99c83'})},
+    'lunar-dreams': {kind:'immersive',environment:true,decorativeHUD:true,
+      environmentKey:'pomodoro.environment.lunar-dreams.v1',
+      environmentDefaults:Object.freeze({panelOpacity:50,dim:2,blur:14,intensity:'low',decorativeHUD:true}),
+      contrastTarget:'#dfe7f7',timerContrastBackground:'#304459',
+      timerColors:Object.freeze({focus:'#54cdeb',short:'#9edbdc',long:'#d65bad'})},
     light: {contrastTarget:'#302a24'},
     ivory: {contrastTarget:'#302a24'},
     'lofi-midnight': {kind:'immersive',environment:true,timerContrastBackground:'#6a557e',
@@ -246,6 +264,15 @@
     getTimerSettings:()=>({...timerSettings}),setTimerSettings:setTimer,resetTimer:()=>setTimer({mode:"theme",glow:24}),
     toggle:() => applyTheme(themes[(themes.findIndex(theme => theme.id === currentTheme)+1)%themes.length].id)});
   document.addEventListener('DOMContentLoaded',() => {
+    // Optional procedural decorations share the existing CSS pause/motion lifecycle.
+    // Random periods and phases avoid synchronized, scene-wide pulses; no timer runs.
+    document.querySelectorAll('[data-environment-cycle]').forEach(node => {
+      const [min,max]=node.dataset.environmentCycle.split(' ').map(Number);
+      if (!Number.isFinite(min) || !Number.isFinite(max) || min<60 || max<min) return;
+      const period=min+Math.random()*(max-min);
+      node.style.setProperty('--environment-cycle-duration',period+'s');
+      node.style.setProperty('--environment-cycle-delay',(-Math.random()*period)+'s');
+    });
     const dialog = document.getElementById('appearanceDialog');
     const translated = (tag,key,className) => {
       const node = document.createElement(tag); node.dataset.i18n = key;

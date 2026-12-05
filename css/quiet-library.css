@@ -1,0 +1,104 @@
+/* Quiet Library: warm, restrained glass over the supplied stationary artwork. */
+:root[data-theme="quiet-library"] {
+  color-scheme: dark;
+  --bg:#151210; --surface:#38291f80; --surface-soft:#211912b3;
+  --text:#e8ddc8; --text-dim:#d4c4a6; --border:#c7a16a70; --hover:#c7a16a24;
+  --focus:#c7a16a; --short:#a8b69a; --long:#b99c83; --accent:#c7a16a;
+  --accent-ink:#151210; --ring-bg:#c7a16a38; --danger:#efaa9e;
+  --time-under:#b8c5a5; --time-over:#d8ac81; --backdrop:#151210b3;
+  --radius:20px; --panel-background:#30231be8;
+  --glass-start:56 41 31; --glass-end:21 18 16; --glass-brightness:.62;
+  --shadow:0 10px 30px #100c0940,inset 0 1px 0 #e8ddc81a,inset 0 -1px 0 #c7a16a0d;
+  --font-heading:Georgia,"Palatino Linotype","Book Antiqua",serif;
+}
+:root[data-theme="quiet-library"] body { background:var(--bg); isolation:isolate; }
+:root[data-theme="quiet-library"] #immersiveEnvironment { display:block; }
+.quiet-library-scene { --scene-native-width:1671; --scene-native-height:941; }
+:root[data-theme="quiet-library"] .quiet-library-scene { display:block; background:radial-gradient(ellipse at 69% 42%,#38291f,#201812 58%,#151210); }
+:root[data-theme="quiet-library"] .quiet-library-wallpaper {
+  --wallpaper-desktop:url('../assets/themes/quiet-library/Biblioteca Aconchegante com Livro Fechado.png');
+  --wallpaper-mobile:var(--wallpaper-desktop);
+}
+:root[data-theme="quiet-library"] .environment-dim { background:#151210; }
+:root[data-theme="quiet-library"] :is(.header,.intro,.footer) { border:1px solid var(--border); border-radius:var(--radius); }
+:root[data-theme="quiet-library"] .header { padding:12px; }
+:root[data-theme="quiet-library"] .intro { margin:16px 0; padding:20px; }
+:root[data-theme="quiet-library"] .footer { padding:10px; }
+:root[data-theme="quiet-library"] :is(dialog,.settings-panel) { --glass-opacity:max(.94,var(--environment-panel-alpha,.5)); }
+:root[data-theme="quiet-library"] :is(.panel,.theme-surface) .panel {
+  background:var(--surface-soft); backdrop-filter:none; -webkit-backdrop-filter:none;
+  box-shadow:inset 0 1px #e8ddc812;
+}
+:root[data-theme="quiet-library"] :is(h1,h2,.time) { font-family:var(--font-heading); font-weight:500; }
+:root[data-theme="quiet-library"] .panel-heading h2 { font-size:1rem; }
+:root[data-theme="quiet-library"] .intro h2 { letter-spacing:-.55px; }
+:root[data-theme="quiet-library"] .time {
+  color:var(--text); font-variant-numeric:lining-nums tabular-nums;
+  letter-spacing:-1.5px; text-shadow:0 2px 8px #151210a6;
+}
+:root[data-theme="quiet-library"] :is(.modes,.language-picker,.timer-color-editor,.recommendation-section) { background:#15121073; }
+:root[data-theme="quiet-library"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) {
+  background-color:#211912e8; border-color:var(--border); color:var(--text);
+}
+:root[data-theme="quiet-library"] select option { background:#211912; color:var(--text); }
+:root[data-theme="quiet-library"] :is(button,input,select,textarea) { border-radius:10px; }
+:root[data-theme="quiet-library"] dialog::backdrop,
+:root[data-theme="quiet-library"] .overlay { background:var(--backdrop); -webkit-backdrop-filter:none; backdrop-filter:none; }
+:root[data-theme="quiet-library"] :focus-visible { outline-color:#e0c28e; }
+:root[data-theme="quiet-library"] :is(.task-toolbar,.pending-duration) { border-top:1px solid #c7a16a38; padding-top:12px; }
+:root[data-theme="quiet-library"] .mode-btn.active { background:color-mix(in srgb,var(--timer-accent) 12%,#151210e6); border-color:var(--timer-readable); }
+:root[data-theme="quiet-library"] #startPauseBtn {
+  border-color:color-mix(in srgb,var(--timer-accent) 65%,#e8ddc8);
+  box-shadow:inset 0 1px 1px #e8ddc82b,0 3px 14px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .32),transparent);
+}
+:root[data-theme="quiet-library"] .timer-card { border-radius:50%; background:radial-gradient(circle,#15121065,transparent 74%); }
+:root[data-theme="quiet-library"] .progress-ring { position:relative; z-index:1; }
+:root[data-theme="quiet-library"] .timer-display { z-index:3; }
+:root[data-theme="quiet-library"] .progress-ring__fg {
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--timer-accent) var(--timer-glow),transparent))
+         drop-shadow(0 0 8px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .32),transparent));
+}
+.quiet-library-timer-decoration,.quiet-library-task-decoration { display:none; pointer-events:none; }
+.quiet-library-timer-decoration svg,.quiet-library-task-decoration svg { display:block; width:100%; height:100%; }
+:root[data-theme="quiet-library"]:not([data-decorative-hud="false"]) .quiet-library-timer-decoration {
+  display:block; position:absolute; inset:0; z-index:2; color:var(--timer-accent);
+}
+:root[data-theme="quiet-library"]:not([data-decorative-hud="false"]) .quiet-library-task-decoration {
+  display:block; width:calc(100% + 48px); height:92px; margin:18px -24px -24px; overflow:hidden;
+  border-radius:0 0 var(--radius) var(--radius); color:var(--text-dim);
+}
+:root[data-theme="quiet-library"]:not([data-decorative-hud="false"]) .brand-mark { font-size:0; }
+:root[data-theme="quiet-library"]:not([data-decorative-hud="false"]) .brand-mark::after {
+  content:""; width:23px; height:23px; background:currentColor;
+  -webkit-mask:url('../assets/themes/quiet-library/quill.svg') center / contain no-repeat;
+  mask:url('../assets/themes/quiet-library/quill.svg') center / contain no-repeat;
+}
+:root[data-theme="quiet-library"]:not([data-decorative-hud="false"]) .task-empty::before {
+  content:""; background:var(--accent); -webkit-mask:url('../assets/themes/quiet-library/quill.svg') center / 22px no-repeat;
+  mask:url('../assets/themes/quiet-library/quill.svg') center / 22px no-repeat;
+}
+.appearance-dialog[open] .appearance-card[data-theme-id="quiet-library"] .theme-preview {
+  background:linear-gradient(#15121018,#15121028),url('../assets/themes/quiet-library/Biblioteca Aconchegante com Livro Fechado.png') center / cover;
+}
+.appearance-card[data-theme-id="quiet-library"] :is(.preview-timer,.preview-tasks) { background:#38291fbf; color:#e8ddc8; border-color:#c7a16a80; }
+.quiet-library-rain { opacity:.1; animation:quiet-library-rain 20s linear infinite; }
+.quiet-library-steam { opacity:.075; transform-origin:1190px 602px; animation:quiet-library-steam 18s ease-in-out infinite; }
+.quiet-library-dust { opacity:.24; animation:quiet-library-dust var(--environment-cycle-duration,68s) ease-in-out infinite; animation-delay:var(--environment-cycle-delay,-28s); }
+.quiet-library-candlewash { opacity:.45; animation:quiet-library-candle 34s ease-in-out infinite alternate; }
+:root[data-environment-intensity="low"] .quiet-library-rain { opacity:.055; animation-duration:32s; }
+:root[data-environment-intensity="low"] .quiet-library-steam { opacity:.045; animation-duration:29s; }
+:root[data-environment-intensity="low"] .quiet-library-dust { opacity:.13; animation-duration:92s; }
+:root[data-environment-intensity="low"] .quiet-library-candlewash { opacity:.32; animation-duration:48s; }
+:root:not([data-theme="quiet-library"]) :is(.quiet-library-scene,.quiet-library-timer-decoration,.quiet-library-task-decoration) * { animation-play-state:paused; }
+@keyframes quiet-library-rain { to { transform:translateY(176px); } }
+@keyframes quiet-library-steam { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+@keyframes quiet-library-dust { 50% { transform:translate(2px,-3px); opacity:.42; } }
+@keyframes quiet-library-candle { to { opacity:.58; } }
+@media(max-width:600px) {
+  :root[data-theme="quiet-library"] .quiet-library-scene { left:calc((100% - var(--scene-width)) * .72); }
+  :root[data-theme="quiet-library"] { --shadow:0 5px 18px #100c0938,inset 0 1px 1px #e8ddc81a; }
+}
+@media(max-width:420px) { :root[data-theme="quiet-library"]:not([data-decorative-hud="false"]) .quiet-library-task-decoration { width:calc(100% + 32px); margin-inline:-16px; margin-bottom:-20px; } }
+@media(max-width:340px) { :root[data-theme="quiet-library"]:not([data-decorative-hud="false"]) .quiet-library-task-decoration { width:calc(100% + 24px); margin-inline:-12px; } }
+@media(prefers-reduced-motion:reduce) { .quiet-library-scene *, .quiet-library-timer-decoration *, .quiet-library-task-decoration * { animation:none!important; } }
+@media(forced-colors:active) { .quiet-library-timer-decoration,.quiet-library-task-decoration,.brand-mark::after { display:none!important; } }

@@ -81,7 +81,7 @@ The header palette button opens a responsive Appearance dialog with miniature ti
 
 Selections apply immediately using the original `pomodoro.theme.v1` string key. Existing preferences need no conversion. Invalid values fall back safely to the system setting. Reset to system default clears the explicit choice and follows system changes. Theme selection never changes timer, task or productivity state.
 
-`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` centralizes all fourteen palettes, typography tokens and shared surface styles. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. The registry's `kind`, `environment`, `contrastTarget`, optional `timerContrastBackground` and `timerColors` describe appearance capabilities; the shared controller never branches on individual theme IDs.
+`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` centralizes the base palettes, typography tokens and shared surface styles; immersive stylesheets isolate additional visual skins. There are seventeen themes, including seven immersive environments. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. The registry's `kind`, `environment`, `contrastTarget`, optional `timerContrastBackground` and `timerColors` describe appearance capabilities; the shared controller never branches on individual theme IDs.
 
 There is one functional HTML tree and one implementation each for the timer, tasks, analytics, study methods and recommendations. New functional components use the existing palette tokens (`--surface`, `--surface-soft`, `--text`, `--text-dim`, `--border`, `--accent`) and `--font-ui`. Use `.panel` for an outer panel or dialog; `.theme-surface` opts an existing frame into immersive surface styling without changing its minimalist appearance. New panels automatically receive the active theme, including environment opacity/blur and the higher dialog opacity bound. Inner controls keep using surface tokens without another backdrop blur.
 
@@ -328,7 +328,7 @@ cannot fit every viewport without cropping, so all objects may not be visible at
 once. The background itself is static; only small overlay transforms/opacity animate.
 
 `python tests/browser_check.py` includes the immersive regression tests and the
-expanded fourteen-theme matrices for existing UI features. Set
+expanded seventeen-theme matrices for existing UI features. Set
 `POMODORO_IMMERSIVE_ONLY=1` to run the focused environment checks with that same
 browser harness. Screenshots and synthetic data use an isolated Chrome profile.
 The glass checks measure 4.5:1 text contrast against screenshot pixels from the
@@ -393,7 +393,7 @@ only when Forest is active; the mobile variant is used below 600px. All paths ar
 relative for GitHub Pages. The environment remains inert and hidden from assistive
 technology, with no pointer or keyboard targets in decorative layers.
 
-Run `python tests/browser_check.py` for the complete fourteen-theme regression suite,
+Run `python tests/browser_check.py` for the complete seventeen-theme regression suite,
 or set `POMODORO_FOREST_ONLY=1` for `tests/forest_check.py`. The focused check covers
 selection, lazy loading, unchanged source hash, independent preferences, active
 sessions, HUD toggle, timer colors, large/empty lists, composited contrast,
@@ -439,7 +439,7 @@ Native desktop notifications retain the operating system's styling.
 Run the full suite with `python tests/browser_check.py`, or set
 `POMODORO_KAWAII_ONLY=1` for focused Kawaii integration tests and
 `POMODORO_WALLPAPER_ONLY=1` for decoded/composited wallpaper switching tests across
-all four immersive themes. The full suite includes all supported languages,
+all seven immersive themes. The full suite includes all supported languages,
 mobile/desktop contrast, independent settings, timer continuity and custom colors,
 HUD/large lists, reduced motion, failed artwork loading and screenshots.
 
@@ -486,10 +486,187 @@ remain scoped to their active scene, preserving the disappearing-wallpaper fix.
 The shared renderer accepts scene-local native dimensions; earlier scenes keep
 their original 1672:941 geometry. No functional HTML or application logic is cloned.
 
-Run `python tests/browser_check.py` for the complete fourteen-theme suite.
+Run `python tests/browser_check.py` for the complete seventeen-theme suite.
 `POMODORO_WARRIORS_ONLY=1` runs the focused source/darkness, controls, preferences,
 HUD, custom colors, active timer, long lists, responsive/language/contrast/motion
 and failed-wallpaper checks. The printed artifact folder includes desktop/mobile
 `warriors-1440-hud-on/off.png` and `warriors-390-hud-on/off.png`, populated task,
 dialog and fallback screenshots. `POMODORO_WALLPAPER_ONLY=1` exercises decoded and
-visibly composited artwork through switches/reloads across all four immersive themes.
+visibly composited artwork through switches/reloads across all seven immersive themes.
+
+### Lunar Dreams
+
+`lunar-dreams` adds a fifth immersive environment over the shared timer, tasks,
+analytics, study methods and recommendation interface. Its isolated skin is
+`css/lunar-dreams.css`; the existing environment controller owns all preferences
+and lifecycle behavior. The original `assets/themes/lunar-dreams/Contemplação Cósmica Cyberpunk.webp`
+is used directly for both responsive wallpaper and gallery preview, with no
+re-encoding, retouching or alternative composition. SHA-256:
+`65d35e8f5e8b32c21d53211c4bbcbea582680c27c2b3fd7c115e12b036a71c88`.
+
+The initial glass settings are 50% opacity, 2% dimming and 14px blur, stored in
+`pomodoro.environment.lunar-dreams.v1`. Dialogs use at least 94% glass opacity.
+Custom timer colors override default cyan/magenta ring colors and glow remains
+user-controlled. Decorative HUD hides the independent 90-second orbital point,
+segmented markings, lunar horizon, wireframe planet and constellations.
+
+Environmental SVG effects share the original 1672 × 941 coordinate system and
+responsive cover transform. Conservative sky clips exclude Earth, the character
+and terrain. Asynchronous stars twinkle slowly; a rare shooting star appears
+only at Full intensity. Nebula brightness, a thin fixed atmospheric limb and
+existing clothing accents receive subtle opacity changes. The camera, bitmap,
+Earth and character never move. Reduced motion and Off provide a static mode;
+hidden tabs and inactive themes pause animations. No separated artwork is
+available, so no character movement or animated Earth/cloud layer is attempted.
+Portrait view uses the same centered artwork crop rather than a modified image.
+Native desktop notifications retain the operating system's appearance.
+
+Run `python tests/browser_check.py` for the full seventeen-theme suite, including
+all seven immersive wallpapers and the ten minimalist themes. For focused checks,
+set `POMODORO_LUNAR_ONLY=1`. `tests/lunar_check.py` verifies the original hash,
+lazy loading, preferences, timer continuity, HUD controls, long task lists,
+custom colors/glow, rendered contrast, three languages, dialogs, responsive
+effect alignment, motion controls and missing-image fallback. The reported
+artifact directory includes `lunar-1440-hud-on.png`, `lunar-1440-hud-off.png`,
+`lunar-390-hud-on.png`, `lunar-390-hud-off.png`, populated tasks and dialogs.
+The wallpaper regression also exercises Lunar Dreams through reloads and
+rapid switching under delayed downloads, comparing actual composited pixels.
+
+Validation on 2026-12-03: the focused Lunar run and the complete
+`tests/browser_check.py` regression suite passed (exit code 0). No assertions
+were removed or relaxed. The suite covers fifteen themes, three languages,
+three timer modes, desktop/mobile layouts, decoded and composited wallpapers,
+rapid switching, persistence, independent preferences, HUD controls, custom
+colors/glow, active timers, task CRUD and long lists, analytics, methods,
+recommendations, keyboard accessibility, rendered contrast, reduced motion,
+hidden tabs and missing wallpapers. `git diff --check` also passes.
+
+Changed implementation files: `index.html`, `js/themes.js`, `js/i18n.js`,
+and the new `css/lunar-dreams.css`; documentation: `README.md`.
+Regression files: `tests/browser_check.py`, `tests/immersive_check.py`,
+`tests/wallpaper_switch_check.py`, `tests/themes_check.py`,
+`tests/analytics_check.py`, `tests/methods_check.py`,
+`tests/recommendations_check.py`, and the new `tests/lunar_check.py`.
+The supplied WebP is unchanged. No dependencies were added.
+
+Full-run screenshots are in `.test-artifacts/pomodoro-ui-e7li78h4/`, including
+the four desktop/mobile HUD-on/off captures, populated tasks, appearance,
+analytics, methods and missing-wallpaper states. Artifacts are ignored by Git.
+No commit, push or deployment was performed.
+
+### Cosmic Serenity
+
+`cosmic-serenity` is the sixth immersive environment. Its natural astronomical
+identity uses deep-blue/violet glass, desaturated lavender borders and restrained
+cyan/bronze accents. Georgia/system serif headings and tabular timer numerals
+need no external fonts. The shared functional interface and environment engine
+remain in place; only inert decorative markup and appearance definitions are added.
+
+The approved `assets/themes/cosmic-serenity/Nebulosa Cósmica com Galáxia Espiral.webp`
+is used directly, unchanged, for wallpaper and gallery preview. Its native
+dimensions are 1671 × 941 and SHA-256 is
+`4e910e23c7f8fd8fd3aa76a72451ef13d5d74c614e1cf96d7181a04200187089`.
+There is no re-encoding, color correction, saturation increase, bitmap filter,
+camera movement, zoom, rotation or simulated wallpaper parallax. Active-scene
+CSS URLs preserve lazy loading and the disappearing-wallpaper fix.
+
+Defaults are 46% panel opacity, 0% wallpaper dimming and 14px blur, stored in
+`pomodoro.environment.cosmic-serenity.v1`. Only panel backdrops receive a
+brightness reduction for contrast; this skin omits the shared panel saturation
+increase. Complex dialogs use at least 94% glass opacity. Existing timer color
+and glow controls keep overriding the theme's functional ring defaults.
+
+The environment has independent layers of ten slowly twinkling star points
+(9–13 seconds), six dust particles at Low quality and twelve at Full quality
+(73–89 seconds, at most seven artwork pixels of drift), and two masked local
+cloud glows (61/79 seconds). A mask excludes prominent galaxies and pillars,
+including an explicit exclusion around the small central galaxy. Every overlay
+shares the bitmap's native-coordinate responsive cover transform. Two rare
+shooting stars appear only at Full quality. The shared decoration initializer
+chooses separate random periods (101–181 and 149–229 seconds) and phases once
+per document, without scheduling any JavaScript timers. The combined cadence
+is asynchronous; individual periods remain fixed until reload.
+
+The optional timer HUD adds astronomical markings, a small static lower nebula,
+stardust and two independently orbiting points (113/89 seconds). The task HUD
+places a small spiral galaxy, tiny stars and constellations in reserved space
+below functional content. Turning Decorative HUD off removes both decorative
+layers. Off/reduced motion provides a static composition, hidden tabs and
+inactive themes pause animation, and Low quality removes half the dust and
+both shooting stars. The wallpaper, galaxies and pillars remain stationary.
+No separated artwork is available, so independently moving nebula textures
+are deliberately omitted. Portrait screens use a centered cover crop of the
+original image. Native desktop notifications retain system styling.
+
+Run `python tests/browser_check.py` for the complete seventeen-theme suite
+(seven immersive and ten minimalist). `POMODORO_COSMIC_ONLY=1` runs focused source
+hash, lazy loading, preferences, live timer, custom colors/glow, minimum-opacity
+rendered contrast, HUD, long-list, locale/dialog, crop/mask, motion and failed-image
+checks. It also verifies randomized shooting-star timing bounds, particle quality
+limits and independence of orbital animation from actual timer progress.
+The new test is `tests/cosmic_check.py`; existing assertions are retained.
+Screenshots include `cosmic-1440-hud-on.png`, `cosmic-1440-hud-off.png`,
+`cosmic-390-hud-on.png`, `cosmic-390-hud-off.png`, populated tasks, dialogs
+and a missing-wallpaper fallback.
+
+Implementation files for this addition: `index.html`, `js/themes.js`,
+`js/i18n.js`, and new `css/cosmic-serenity.css`; documentation: `README.md`.
+Regression files: `tests/browser_check.py`, `tests/immersive_check.py`,
+`tests/wallpaper_switch_check.py`, `tests/themes_check.py`,
+`tests/analytics_check.py`, `tests/methods_check.py`,
+`tests/recommendations_check.py`, and new `tests/cosmic_check.py`.
+The existing Lunar Dreams files and supplied wallpapers are preserved.
+
+For targeted reruns, set `POMODORO_CHECKS` to a comma-separated list of existing
+feature modules, for example `themes_check,timer_colors_check,cosmic_check`.
+The runner validates module names and executes each module's complete assertions;
+the default full-suite path remains available. The system-color reset test now
+waits for the asynchronous media-query outcome with a bounded poll, retaining
+the original exact `dark` theme assertion instead of relying on a fixed 100 ms
+sleep after screenshot-heavy checks.
+
+Validation on 2026-12-03: the focused Cosmic check passed (exit code 0).
+The initial full run passed all six decoded/composited wallpaper checks, rapid
+switches/reloads, core timer/task/language checks, shared DOM/listener checks
+and the sixteen-theme visual matrices, then stopped at the asynchronous
+system-color reset check's fixed 100 ms wait. After replacing that timing
+assumption with bounded polling, all eleven feature modules were rerun in full
+and passed (exit code 0), including the system reset, timer colors/glow,
+shared environment engine, all immersive themes, analytics, methods and
+recommendations. No assertions or contrast thresholds were removed or relaxed.
+Together these runs completed all checks in the regression suite for six
+immersive and ten minimalist themes across Portuguese, English and Spanish,
+desktop/mobile, three timer modes, active sessions, persistence, independent
+preferences, large task lists, motion controls and missing-image fallbacks.
+`git diff --check` passes and the supplied image's SHA-256 remains unchanged.
+
+The full-run wallpaper/core captures are in `.test-artifacts/pomodoro-ui-i3jscs84/`.
+The successful feature rerun's captures are in `.test-artifacts/pomodoro-ui-6a60yv9k/`,
+including all four Cosmic desktop/mobile HUD-on/off images and dialog/fallback
+states. Artifacts are ignored by Git. No dependencies, commit, push or deployment
+were added or performed.
+
+### Quiet Library
+
+`quiet-library` adds a calm Dark Academia environment using the supplied
+`assets/themes/quiet-library/Biblioteca Aconchegante com Livro Fechado.png`
+directly. The 1671 × 941 artwork remains unchanged and serves as both the
+lazy-loaded wallpaper and the gallery preview. Its isolated skin is
+`css/quiet-library.css`; palette, scene effects and decorations stay separate
+from the shared timer, task manager, analytics, methods and recommendations.
+
+Warm glass defaults to 50% panel opacity, no extra background dimming and 14px
+blur. Roman clock numerals, a thin dial, a small book and bookmark, task-panel
+book stack, and a quill mark form the optional decorative HUD. The normalized
+SVG scene clips slow rain to the arched window glass, adds restrained steam at
+the existing cup and a few dust motes near the desk lamp. A soft candle wash
+varies very gently; the lamp, wallpaper and camera remain still. Reduced motion,
+hidden tabs, the shared Off control and the decorative HUD toggle retain their
+shared behavior.
+
+Preferences use `pomodoro.environment.quiet-library.v1`. Run
+`POMODORO_QUIET_LIBRARY_ONLY=1` for the focused check, or
+`POMODORO_CHECKS=quiet_library_check` through `tests/browser_check.py`.
+The focused run checks artwork loading and fallback, timer color overrides,
+independent settings, gallery translations, crop alignment, motion controls
+and four desktop/mobile HUD-on/off screenshots.

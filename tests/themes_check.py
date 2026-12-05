@@ -6,7 +6,7 @@ import time
 def run(client, capture):
     from theme_architecture_check import run as run_architecture
     run_architecture(client)
-    print('Checking appearance matrix: fourteen themes, three locales, three modes and three viewports.', flush=True)
+    print('Checking appearance matrix: seventeen themes, three locales, three modes and three viewports.', flush=True)
     js = client.js
     ids = js('PomodoroThemes.themes.map(t=>t.id)')
     immersive = set(js('PomodoroThemes.themes.filter(t=>t.kind==="immersive").map(t=>t.id)'))
@@ -78,14 +78,20 @@ def run(client, capture):
             js('uiTick(); $("startPauseBtn").click()')
             assert js('$("timeDisplay").textContent!==appearanceClock')
     js('window.$=id=>document.getElementById(id); $("themeBtn").focus(); $("themeBtn").click()')
-    for key,expected in [('End','warriors-refuge'),('Home','dark'),('ArrowRight','light')]:
+    for key,expected in [('End','quiet-library'),('Home','dark'),('ArrowRight','light')]:
         client.call('Input.dispatchKeyEvent',{'type':'keyDown','key':key,'code':key,'windowsVirtualKeyCode':{'End':35,'Home':36,'ArrowRight':39}[key]})
         assert js('PomodoroThemes.getTheme()')==expected
     client.call('Emulation.setEmulatedMedia',{'features':[{'name':'prefers-color-scheme','value':'light'},{'name':'prefers-reduced-motion','value':'reduce'}]})
     js('$("appearanceReset").click()')
     assert js('PomodoroThemes.getTheme()==="light" && localStorage.getItem("pomodoro.theme.v1")===null')
     client.call('Emulation.setEmulatedMedia',{'features':[{'name':'prefers-color-scheme','value':'dark'},{'name':'prefers-reduced-motion','value':'reduce'}]})
-    time.sleep(.1)
+    # matchMedia change events are asynchronous; a busy screenshot/compositor
+    # queue can exceed 100 ms. Await the actual system event's outcome while
+    # retaining the exact theme assertion and a bounded failure timeout.
+    for _ in range(100):
+        if js('matchMedia("(prefers-color-scheme: dark)").matches && PomodoroThemes.getTheme()==="dark"'):
+            break
+        time.sleep(.05)
     assert js('PomodoroThemes.getTheme()')=='dark'
     assert js('getComputedStyle($("ringFg")).transitionDuration')=='0s'
     js('$("appearanceClose").click()')
@@ -93,4 +99,4 @@ def run(client, capture):
     assert js('document.activeElement.id==="appearanceOpen" && $("focusInput").value==="31" && document.querySelector("#themeOptions input:checked").value==="light"')
     js('$("closeSettingsBtn").click()')
     assert js('uiErrors')==[]
-    print('PASS: fourteen themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')
+    print('PASS: seventeen themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')
