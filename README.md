@@ -81,9 +81,9 @@ The header palette button opens a responsive Appearance dialog with miniature ti
 
 Selections apply immediately using the original `pomodoro.theme.v1` string key. Existing preferences need no conversion. Invalid values fall back safely to the system setting. Reset to system default clears the explicit choice and follows system changes. Theme selection never changes timer, task or productivity state.
 
-`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` centralizes the base palettes, typography tokens and shared surface styles; immersive stylesheets isolate additional visual skins. There are seventeen themes, including seven immersive environments. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. The registry's `kind`, `environment`, `contrastTarget`, optional `timerContrastBackground` and `timerColors` describe appearance capabilities; the shared controller never branches on individual theme IDs.
+`js/themes.js` owns the registry and persistence and runs before stylesheets to prevent flashing. `css/themes.css` centralizes the base palettes, typography tokens and shared surface styles; immersive stylesheets isolate additional visual skins. There are eighteen themes, including eight immersive environments. Underwater Sanctuary adds a panoramic aquarium room with gentle fish, jellyfish, light and bubble motion. The timer selects focus/break tokens through `data-session-mode`. The supplied Ivory accent is darkened for small text contrast. The registry's `kind`, `environment`, `contrastTarget`, optional `timerContrastBackground` and `timerColors` describe appearance capabilities; the shared controller never branches on individual theme IDs.
 
-There is one functional HTML tree and one implementation each for the timer, tasks, analytics, study methods and recommendations. New functional components use the existing palette tokens (`--surface`, `--surface-soft`, `--text`, `--text-dim`, `--border`, `--accent`) and `--font-ui`. Use `.panel` for an outer panel or dialog; `.theme-surface` opts an existing frame into immersive surface styling without changing its minimalist appearance. New panels automatically receive the active theme, including environment opacity/blur and the higher dialog opacity bound. Inner controls keep using surface tokens without another backdrop blur.
+There is one functional HTML tree and one implementation each for the timer, tasks, analytics, study methods and recommendations. The shared responsive shell lives in `css/interface.css`; the underwater environment uses a self-contained SVG panorama and lightweight CSS motion. New functional components use the existing palette tokens (`--surface`, `--surface-soft`, `--text`, `--text-dim`, `--border`, `--accent`) and `--font-ui`. Use `.panel` for an outer panel or dialog; `.theme-surface` opts an existing frame into immersive surface styling without changing its minimalist appearance. New panels automatically receive the active theme, including environment opacity/blur and the higher dialog opacity bound. Inner controls keep using surface tokens without another backdrop blur.
 
 To add a theme later, register its ID, preview palette and capabilities, add name/description keys to all three locales in `js/i18n.js`, and define its visual tokens in `css/themes.css`. Immersive glass uses `--panel-background` as its opaque fallback and `--glass-start`, `--glass-end`, and optional `--glass-brightness` for the supported gradient. Wallpapers, panel finishes, timer decorations and animations belong in visual CSS or inert SVG layers. Keep decorative layers `data-theme-decoration`, `aria-hidden="true"` and `inert`; their descendants cannot receive pointer events. Pseudo-elements must also be non-interactive. Never clone functional markup, bind theme-specific functional listeners, or add theme branches to productivity modules. Timer appearance and environment preferences retain their independent storage keys and formats.
 
@@ -328,7 +328,7 @@ cannot fit every viewport without cropping, so all objects may not be visible at
 once. The background itself is static; only small overlay transforms/opacity animate.
 
 `python tests/browser_check.py` includes the immersive regression tests and the
-expanded seventeen-theme matrices for existing UI features. Set
+expanded eighteen-theme matrices for existing UI features. Set
 `POMODORO_IMMERSIVE_ONLY=1` to run the focused environment checks with that same
 browser harness. Screenshots and synthetic data use an isolated Chrome profile.
 The glass checks measure 4.5:1 text contrast against screenshot pixels from the
@@ -393,7 +393,7 @@ only when Forest is active; the mobile variant is used below 600px. All paths ar
 relative for GitHub Pages. The environment remains inert and hidden from assistive
 technology, with no pointer or keyboard targets in decorative layers.
 
-Run `python tests/browser_check.py` for the complete seventeen-theme regression suite,
+Run `python tests/browser_check.py` for the complete eighteen-theme regression suite,
 or set `POMODORO_FOREST_ONLY=1` for `tests/forest_check.py`. The focused check covers
 selection, lazy loading, unchanged source hash, independent preferences, active
 sessions, HUD toggle, timer colors, large/empty lists, composited contrast,
@@ -439,7 +439,7 @@ Native desktop notifications retain the operating system's styling.
 Run the full suite with `python tests/browser_check.py`, or set
 `POMODORO_KAWAII_ONLY=1` for focused Kawaii integration tests and
 `POMODORO_WALLPAPER_ONLY=1` for decoded/composited wallpaper switching tests across
-all seven immersive themes. The full suite includes all supported languages,
+all eight immersive themes. The full suite includes all supported languages,
 mobile/desktop contrast, independent settings, timer continuity and custom colors,
 HUD/large lists, reduced motion, failed artwork loading and screenshots.
 
@@ -486,13 +486,13 @@ remain scoped to their active scene, preserving the disappearing-wallpaper fix.
 The shared renderer accepts scene-local native dimensions; earlier scenes keep
 their original 1672:941 geometry. No functional HTML or application logic is cloned.
 
-Run `python tests/browser_check.py` for the complete seventeen-theme suite.
+Run `python tests/browser_check.py` for the complete eighteen-theme suite.
 `POMODORO_WARRIORS_ONLY=1` runs the focused source/darkness, controls, preferences,
 HUD, custom colors, active timer, long lists, responsive/language/contrast/motion
 and failed-wallpaper checks. The printed artifact folder includes desktop/mobile
 `warriors-1440-hud-on/off.png` and `warriors-390-hud-on/off.png`, populated task,
 dialog and fallback screenshots. `POMODORO_WALLPAPER_ONLY=1` exercises decoded and
-visibly composited artwork through switches/reloads across all seven immersive themes.
+visibly composited artwork through switches/reloads across all eight immersive themes.
 
 ### Lunar Dreams
 
@@ -521,8 +521,8 @@ available, so no character movement or animated Earth/cloud layer is attempted.
 Portrait view uses the same centered artwork crop rather than a modified image.
 Native desktop notifications retain the operating system's appearance.
 
-Run `python tests/browser_check.py` for the full seventeen-theme suite, including
-all seven immersive wallpapers and the ten minimalist themes. For focused checks,
+Run `python tests/browser_check.py` for the full eighteen-theme suite, including
+all eight immersive wallpapers and the ten minimalist themes. For focused checks,
 set `POMODORO_LUNAR_ONLY=1`. `tests/lunar_check.py` verifies the original hash,
 lazy loading, preferences, timer continuity, HUD controls, long task lists,
 custom colors/glow, rendered contrast, three languages, dialogs, responsive
@@ -598,8 +598,8 @@ No separated artwork is available, so independently moving nebula textures
 are deliberately omitted. Portrait screens use a centered cover crop of the
 original image. Native desktop notifications retain system styling.
 
-Run `python tests/browser_check.py` for the complete seventeen-theme suite
-(seven immersive and ten minimalist). `POMODORO_COSMIC_ONLY=1` runs focused source
+Run `python tests/browser_check.py` for the complete eighteen-theme suite
+(eight immersive and ten minimalist). `POMODORO_COSMIC_ONLY=1` runs focused source
 hash, lazy loading, preferences, live timer, custom colors/glow, minimum-opacity
 rendered contrast, HUD, long-list, locale/dialog, crop/mask, motion and failed-image
 checks. It also verifies randomized shooting-star timing bounds, particle quality

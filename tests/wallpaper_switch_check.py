@@ -14,22 +14,22 @@ def run(client, capture):
         return result['result'].get('value')
 
     def verify(theme, mobile):
-        active = {'lofi-midnight':'midnight','forest-retreat':'forest','kawaii-cafe':'kawaii','warriors-refuge':'warriors','lunar-dreams':'lunar','cosmic-serenity':'cosmic','quiet-library':'quiet-library'}[theme]
-        for inactive in ['midnight','forest','kawaii','warriors','lunar','cosmic','quiet-library']:
+        active = {'lofi-midnight':'midnight','forest-retreat':'forest','kawaii-cafe':'kawaii','warriors-refuge':'warriors','lunar-dreams':'lunar','cosmic-serenity':'cosmic','underwater-sanctuary':'underwater','quiet-library':'quiet-library'}[theme]
+        for inactive in ['midnight','forest','kawaii','warriors','lunar','cosmic','underwater','quiet-library']:
             if inactive == active:
                 continue
             assert js(f'getComputedStyle(document.querySelector(".{inactive}-scene")).display') == 'none'
             assert js(f'getComputedStyle(document.querySelector(".{inactive}-wallpaper")).backgroundImage') == 'none'
         assert js(f'getComputedStyle(document.querySelector(".{active}-scene")).display') == 'block'
         background = js(f'getComputedStyle(document.querySelector(".{active}-wallpaper")).backgroundImage')
-        filename = 'Nebulosa%20C%C3%B3smica%20com%20Gal%C3%A1xia%20Espiral.webp' if theme=='cosmic-serenity' else 'Contempla%C3%A7%C3%A3o%20C%C3%B3smica%20Cyberpunk.webp' if theme=='lunar-dreams' else 'Biblioteca%20Aconchegante%20com%20Livro%20Fechado.png' if theme=='quiet-library' else ('background-mobile.webp' if mobile else 'background.webp')
+        filename = 'background.svg' if theme=='underwater-sanctuary' else 'Nebulosa%20C%C3%B3smica%20com%20Gal%C3%A1xia%20Espiral.webp' if theme=='cosmic-serenity' else 'Contempla%C3%A7%C3%A3o%20C%C3%B3smica%20Cyberpunk.webp' if theme=='lunar-dreams' else 'Biblioteca%20Aconchegante%20com%20Livro%20Fechado.png' if theme=='quiet-library' else ('background-mobile.webp' if mobile else 'background.webp')
         folder = 'kawai-cafe' if theme == 'kawaii-cafe' else theme
         assert f'/assets/themes/{folder}/{filename}' in background, background
         url = background[5:-2]
         result = awaited('''(async()=>{const url=''' + json.dumps(url) + ''';
           const response=await fetch(url);const image=new Image();image.src=url;await image.decode();
           return {status:response.status,width:image.naturalWidth};})()''')
-        expected_width = 1671 if theme in ['cosmic-serenity','quiet-library'] else 1672 if theme=='lunar-dreams' else 960 if mobile else (1671 if theme=='warriors-refuge' else 1672)
+        expected_width = 1671 if theme in ['cosmic-serenity','quiet-library'] else 1672 if theme in ['lunar-dreams','underwater-sanctuary'] else 960 if mobile else (1671 if theme=='warriors-refuge' else 1672)
         assert result == dict(status=200, width=expected_width), result
         # Compare the actual composition with/without only the bitmap. A decoded
         # image hidden by an opaque layer or bad stacking would produce no change.
@@ -80,7 +80,10 @@ def run(client, capture):
             ['quiet-library','cosmic-serenity','quiet-library'],
             ['quiet-library','lunar-dreams','quiet-library'],
             ['quiet-library','kawaii-cafe','quiet-library'],
-            ['quiet-library','lofi-midnight','quiet-library']]
+            ['quiet-library','lofi-midnight','quiet-library'],
+            ['underwater-sanctuary','dark','underwater-sanctuary'],
+            ['underwater-sanctuary','quiet-library','underwater-sanctuary'],
+            ['underwater-sanctuary','cosmic-serenity','underwater-sanctuary']]
         client.call('Network.enable')
         client.call('Network.setCacheDisabled', {'cacheDisabled': True})
         for width, height in [(1440, 1000), (390, 844)]:
@@ -95,7 +98,7 @@ def run(client, capture):
                     else:
                         assert js('getComputedStyle(document.getElementById("immersiveEnvironment")).display') == 'none'
                         assert js('[...document.querySelectorAll("[data-environment-scene]")].every(n=>getComputedStyle(n).display==="none")')
-            for theme in ['lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+            for theme in ['lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
                 js(f'PomodoroThemes.setTheme({json.dumps(theme)})')
                 client.reload()
                 freeze()
@@ -103,11 +106,11 @@ def run(client, capture):
                 capture(f'wallpaper-switch-{theme}-{width}.png')
             # Pending image downloads must not change the final theme's bitmap.
             client.call('Network.emulateNetworkConditions', dict(offline=False, latency=150, downloadThroughput=500000, uploadThroughput=500000))
-            for final in ['lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+            for final in ['lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
                 js('''for(let i=0;i<30;i++){
-                  const themes=['lofi-midnight','forest-retreat','kawaii-cafe','warriors-refuge','lunar-dreams','cosmic-serenity','quiet-library'];
-                  PomodoroThemes.setTheme(themes[i%7]);
-                  getComputedStyle(document.querySelector(['.midnight-wallpaper','.forest-wallpaper','.kawaii-wallpaper','.warriors-wallpaper','.lunar-wallpaper','.cosmic-wallpaper','.quiet-library-wallpaper'][i%7])).backgroundImage;
+                  const themes=['lofi-midnight','forest-retreat','kawaii-cafe','warriors-refuge','lunar-dreams','cosmic-serenity','underwater-sanctuary','quiet-library'];
+                  PomodoroThemes.setTheme(themes[i%8]);
+                  getComputedStyle(document.querySelector(['.midnight-wallpaper','.forest-wallpaper','.kawaii-wallpaper','.warriors-wallpaper','.lunar-wallpaper','.cosmic-wallpaper','.underwater-wallpaper','.quiet-library-wallpaper'][i%8])).backgroundImage;
                   }
                   PomodoroThemes.setTheme(''' + json.dumps(final) + ')')
                 verify(final, mobile)

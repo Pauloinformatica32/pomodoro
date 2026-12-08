@@ -18,6 +18,7 @@
     ['warriors-refuge','#080d12','#172326','#a17b4b','#e99545'],
     ['lunar-dreams','#080c18','#18243e','#54cdeb','#54cdeb'],
     ['cosmic-serenity','#080b14','#1b2138','#92849e','#c4a18c'],
+    ['underwater-sanctuary','#041a2b','#0d2c43','#3f9aaa','#50e5e6'],
     ['quiet-library','#151210','#38291f','#73533b','#c7a16a'],
   ];
   // Appearance capabilities belong to definitions, never to functional modules.
@@ -32,6 +33,11 @@
       environmentDefaults:Object.freeze({panelOpacity:50,dim:0,blur:14,intensity:'low',decorativeHUD:true}),
       contrastTarget:'#e8ddc8',timerContrastBackground:'#38291f',
       timerColors:Object.freeze({focus:'#c7a16a',short:'#a8b69a',long:'#b99c83'})},
+    'underwater-sanctuary': {kind:'immersive',environment:true,decorativeHUD:true,
+      environmentKey:'pomodoro.environment.underwater-sanctuary.v1',
+      environmentDefaults:Object.freeze({panelOpacity:52,dim:10,blur:14,intensity:'low',decorativeHUD:true}),
+      contrastTarget:'#e9ffff',timerContrastBackground:'#0b3a55',
+      timerColors:Object.freeze({focus:'#50e5e6',short:'#80ddc6',long:'#8bbdff'})},
     'lunar-dreams': {kind:'immersive',environment:true,decorativeHUD:true,
       environmentKey:'pomodoro.environment.lunar-dreams.v1',
       environmentDefaults:Object.freeze({panelOpacity:50,dim:2,blur:14,intensity:'low',decorativeHUD:true}),

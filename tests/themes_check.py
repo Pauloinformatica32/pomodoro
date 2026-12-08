@@ -6,7 +6,7 @@ import time
 def run(client, capture):
     from theme_architecture_check import run as run_architecture
     run_architecture(client)
-    print('Checking appearance matrix: seventeen themes, three locales, three modes and three viewports.', flush=True)
+    print('Checking appearance matrix: eighteen themes, three locales, three modes and three viewports.', flush=True)
     js = client.js
     ids = js('PomodoroThemes.themes.map(t=>t.id)')
     immersive = set(js('PomodoroThemes.themes.filter(t=>t.kind==="immersive").map(t=>t.id)'))
@@ -99,4 +99,4 @@ def run(client, capture):
     assert js('document.activeElement.id==="appearanceOpen" && $("focusInput").value==="31" && document.querySelector("#themeOptions input:checked").value==="light"')
     js('$("closeSettingsBtn").click()')
     assert js('uiErrors')==[]
-    print('PASS: seventeen themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')
+    print('PASS: eighteen themes, three locales/modes, desktop/mobile, preview grids, rendered text contrast, modal keyboard/focus, active sessions, persistence, system reset and reduced motion.')

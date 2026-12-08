@@ -1,0 +1,78 @@
+/* Underwater Sanctuary: quiet aquarium light over a hand-drawn panorama. */
+:root[data-theme="underwater-sanctuary"] body { background: var(--bg); isolation: isolate; }
+:root[data-theme="underwater-sanctuary"] #immersiveEnvironment { display: block; }
+:root[data-theme="underwater-sanctuary"] .underwater-scene { display: block; background: radial-gradient(ellipse at 72% 28%, #087a9a, #063650 52%, #031625 100%); }
+:root[data-theme="underwater-sanctuary"] .underwater-wallpaper {
+  --wallpaper-desktop: url('../assets/themes/underwater-sanctuary/background.svg');
+  --wallpaper-mobile: url('../assets/themes/underwater-sanctuary/background.svg');
+}
+:root[data-theme="underwater-sanctuary"] .environment-dim { background: #021827; }
+:root[data-theme="underwater-sanctuary"] :is(.header,.intro,.footer) { border-color: var(--border); }
+:root[data-theme="underwater-sanctuary"] .app > .header { border: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="underwater-sanctuary"] .intro { padding: 11px 15px; border: 1px solid #7cecf026; border-radius: 16px; background: linear-gradient(105deg,#06253ac9,#06253a70); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+:root[data-theme="underwater-sanctuary"] .intro > p:last-child { color: #d6f4f8; text-shadow: 0 1px 5px #001421b3; }
+:root[data-theme="underwater-sanctuary"] :is(dialog,.settings-panel) { --glass-opacity: max(.94,var(--environment-panel-alpha,.52)); }
+:root[data-theme="underwater-sanctuary"] :is(.modes,.language-picker,.timer-color-editor,.recommendation-section) { background: #03253b70; }
+:root[data-theme="underwater-sanctuary"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { background-color: #082a40ed; border-color: var(--border); color: var(--text); }
+:root[data-theme="underwater-sanctuary"] select option { background: #0b2c43; color: var(--text); }
+:root[data-theme="underwater-sanctuary"] :focus-visible { outline-color: #8cffff; }
+:root[data-theme="underwater-sanctuary"] .mode-btn.active { background: color-mix(in srgb,var(--timer-accent) 17%,#07283c); border-color: var(--timer-readable); box-shadow: inset 0 1px #c9ffff38,0 3px 15px color-mix(in srgb,var(--timer-accent) 18%,transparent); }
+:root[data-theme="underwater-sanctuary"] .ctrl-btn.primary { box-shadow: 0 6px 18px #02131f70,inset 0 1px #e3ffff70,0 0 20px color-mix(in srgb,var(--timer-accent) 25%,transparent); }
+:root[data-theme="underwater-sanctuary"] .timer-card { border-radius: 50%; background: radial-gradient(circle,#052b45b8 0%,#0734546b 58%,transparent 74%); }
+:root[data-theme="underwater-sanctuary"] .time { color: #f1ffff; text-shadow: 0 2px 12px #00111db8; }
+:root[data-theme="underwater-sanctuary"] .progress-ring { position: relative; z-index: 1; }
+:root[data-theme="underwater-sanctuary"] .progress-ring__ticks { stroke: #8affff78; }
+:root[data-theme="underwater-sanctuary"] .progress-ring__bg { stroke: #69dce947; }
+:root[data-theme="underwater-sanctuary"] .progress-ring__fg { filter: drop-shadow(0 0 4px color-mix(in srgb,var(--timer-accent) var(--timer-glow),transparent)) drop-shadow(0 0 12px color-mix(in srgb,var(--timer-accent) calc(var(--timer-glow) * .55),transparent)); }
+.underwater-timer-decoration { display: none; }
+.underwater-timer-decoration svg { display: block; width: 100%; height: 100%; }
+:root[data-theme="underwater-sanctuary"]:not([data-decorative-hud="false"]) .underwater-timer-decoration { display: block; position: absolute; inset: 0; z-index: 1; color: #70f5ec; pointer-events: none; }
+:root[data-theme="underwater-sanctuary"] .timer-display { z-index: 2; }
+:root[data-theme="underwater-sanctuary"] .underwater-timer-wave { animation: underwater-wave 16s ease-in-out infinite alternate; transform-origin: center; }
+:root[data-theme="underwater-sanctuary"] .underwater-timer-wave-b { animation-delay: -8s; animation-duration: 21s; }
+:root[data-theme="underwater-sanctuary"] .underwater-timer-fish { animation: underwater-timer-drift 19s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+:root[data-theme="underwater-sanctuary"] .appearance-card[data-theme-id="underwater-sanctuary"] .theme-preview { background: linear-gradient(#07395535,#03182744),url('../assets/themes/underwater-sanctuary/background.svg') center / cover; }
+.appearance-card[data-theme-id="underwater-sanctuary"] :is(.preview-timer,.preview-tasks) { background: #062c43d9; color: #e9ffff; border-color: #67e8ed8c; }
+
+.underwater-ray { transform-box: fill-box; transform-origin: center top; animation: underwater-ray-sway 31s ease-in-out infinite alternate; }
+.underwater-ray-b { animation-delay: -13s; animation-duration: 38s; opacity: .72; }
+.underwater-ray-c { animation-delay: -21s; animation-duration: 43s; opacity: .62; }
+.underwater-fish, .underwater-school, .underwater-jelly, .underwater-bubble { transform-box: fill-box; transform-origin: center; }
+.underwater-fish-a { animation: underwater-fish-drift 39s ease-in-out infinite alternate; }
+.underwater-fish-b { animation: underwater-fish-drift-b 46s ease-in-out infinite alternate; }
+.underwater-school-a { animation: underwater-school-drift 52s ease-in-out infinite alternate; }
+.underwater-jelly-a { animation: underwater-jelly-float 18s ease-in-out infinite alternate; }
+.underwater-jelly-b { animation: underwater-jelly-float 23s ease-in-out -9s infinite alternate; }
+.underwater-bubble-a { animation: underwater-bubble-rise 18s ease-in-out infinite; }
+.underwater-bubble-b { animation: underwater-bubble-rise 23s ease-in-out -7s infinite; }
+.underwater-bubble-c { animation: underwater-bubble-rise 20s ease-in-out -12s infinite; }
+.underwater-bubble-d { animation: underwater-bubble-rise 27s ease-in-out -17s infinite; }
+.underwater-bubble-e { animation: underwater-bubble-rise 25s ease-in-out -6s infinite; }
+.underwater-bubble-f { animation: underwater-bubble-rise 21s ease-in-out -14s infinite; }
+.underwater-caustic-line { animation: underwater-caustic 17s ease-in-out infinite alternate; transform-origin: center; }
+:root[data-environment-intensity="low"] .underwater-scene { --underwater-opacity: .62; }
+:root[data-environment-intensity="low"] .underwater-effects { opacity: .68; }
+:root[data-environment-intensity="low"] .underwater-timer-decoration { opacity: .72; }
+:root[data-environment-intensity="off"] .underwater-effects { opacity: .28; }
+:root:not([data-theme="underwater-sanctuary"]) .underwater-scene *,
+:root:not([data-theme="underwater-sanctuary"]) .underwater-timer-decoration * { animation-play-state: paused; }
+
+@keyframes underwater-ray-sway { from { transform: scaleX(.96); opacity: .46; } to { transform: scaleX(1.04); opacity: .9; } }
+@keyframes underwater-fish-drift { from { transform: translateX(-12px) translateY(1px); } to { transform: translateX(35px) translateY(-8px); } }
+@keyframes underwater-fish-drift-b { from { transform: translateX(20px) translateY(-4px); } to { transform: translateX(-24px) translateY(6px); } }
+@keyframes underwater-school-drift { from { transform: translateX(-8px) translateY(2px); } to { transform: translateX(22px) translateY(-8px); } }
+@keyframes underwater-jelly-float { from { transform: translateY(8px) scale(.98); } to { transform: translateY(-13px) scale(1.02); } }
+@keyframes underwater-bubble-rise { 0%,100% { transform: translateY(8px); opacity: .35; } 45% { opacity: .8; } 80% { transform: translateY(-25px); opacity: .5; } }
+@keyframes underwater-caustic { from { transform: translateY(0) scaleX(.99); opacity: .16; } to { transform: translateY(-7px) scaleX(1.01); opacity: .36; } }
+@keyframes underwater-wave { from { transform: translateY(-2px) scaleX(.98); } to { transform: translateY(3px) scaleX(1.02); } }
+@keyframes underwater-timer-drift { from { transform: translateX(-5px); } to { transform: translateX(6px); } }
+
+@media (max-width: 600px) {
+  :root[data-theme="underwater-sanctuary"] .underwater-scene { --scene-width: max(100%,calc(100vh * 1672 / 941)); left: calc((100% - var(--scene-width)) * .5); }
+  :root[data-theme="underwater-sanctuary"] .underwater-ray { opacity: .5; }
+  :root[data-theme="underwater-sanctuary"] .underwater-effects { opacity: .58; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .underwater-scene *, .underwater-timer-decoration * { animation: none !important; animation-play-state: paused !important; }
+}
+@media (forced-colors: active) { .underwater-timer-decoration { display: none !important; } }

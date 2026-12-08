@@ -199,7 +199,7 @@ def main():
         selected_checks = os.environ.get('POMODORO_CHECKS')
         if selected_checks:
             import importlib
-            available = {'themes_check','timer_colors_check','immersive_check','wallpaper_switch_check',
+            available = {'themes_check','timer_colors_check','immersive_check','wallpaper_switch_check','underwater_check',
                          'forest_check','kawaii_check','warriors_check','lunar_check',
                          'cosmic_check','quiet_library_check','analytics_check','methods_check','recommendations_check'}
             for module_name in selected_checks.split(','):
@@ -235,6 +235,8 @@ def main():
             return
         from wallpaper_switch_check import run as run_wallpaper_switch
         run_wallpaper_switch(client, capture)
+        from underwater_check import run as run_underwater
+        run_underwater(client, capture)
         if os.environ.get('POMODORO_WALLPAPER_ONLY') == '1':
             print(f'Screenshots: {artifacts}')
             return
@@ -380,7 +382,7 @@ def main():
                 assert client.js(f'Array.from(document.querySelectorAll("[data-i18n-{attribute}]")).every(node => node.getAttribute("{attribute}") === PomodoroI18n.t(node.getAttribute("data-i18n-{attribute}")))')
 
             # Verify all translated strings in both themes and at narrow/landscape sizes.
-            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
                 client.js(f'PomodoroThemes.setTheme("{theme}")')
                 for width, height in [(1440, 1000), (810, 900), (390, 844), (320, 568), (280, 640), (844, 390)]:
                     client.call('Emulation.setDeviceMetricsOverride', dict(width=width, height=height, deviceScaleFactor=1, mobile=False))
@@ -499,7 +501,7 @@ def main():
 
         # Both theme controls share the registry/controller and preserve session
         # state, data and drafts. Changing the language only translates labels.
-        assert client.js('PomodoroThemes.themes.map(theme => theme.id)') == ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']
+        assert client.js('PomodoroThemes.themes.map(theme => theme.id)') == ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']
         client.js('window.$ = id => document.getElementById(id); PomodoroThemes.setTheme("dark"); $("taskInput").value="Unsaved task"; $("startPauseBtn").click(); uiTick(); window.themeMarker = {}; window.themeSentinel = themeMarker; $("settingsBtn").click(); $("focusInput").value=53')
         theme_clock = client.js('$("timeDisplay").textContent')
         preserved = client.js('Object.fromEntries(["pomodoro.settings.v1", "pomodoro.tasks.v1", "pomodoro.state.v1"].map(key => [key, localStorage.getItem(key)]))')
@@ -509,7 +511,7 @@ def main():
             client.js(f'PomodoroI18n.setLanguage("{locale}")')
             assert client.js('PomodoroThemes.getTheme()') == before
             assert client.js('Array.from(document.querySelectorAll(".theme-option .theme-name")).slice(0,2).map(node => node.textContent)') == names
-            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
                 client.js(f'document.querySelector(\'#themeOptions input[value="{theme}"]\').click()')
                 assert client.js('document.documentElement.dataset.theme') == theme
                 assert client.js('PomodoroThemes.getTheme()') == theme
@@ -641,7 +643,7 @@ def main():
         client.js('window.$ = id => document.getElementById(id)')
         assert client.js('$("taskFilter").value==="pending" && $("taskSort").value==="priority" && $("activeTask").textContent.includes("Alpha edited")')
         for locale in ['pt-BR','en','es']:
-            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
                 client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}"); $("taskAdvanced").focus(); $("taskAdvanced").click()')
                 for width in [320,768,1440]:
                     client.call('Emulation.setDeviceMetricsOverride',dict(width=width,height=800,deviceScaleFactor=1,mobile=width==320))
@@ -700,7 +702,7 @@ def main():
         assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[9].estimatedMinutes')==90
         assert client.js('JSON.parse(localStorage.getItem("pomodoro.tasks.v1"))[10].text')=='Custom renamed'
         for locale in ['pt-BR','en','es']:
-            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
                 client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}"); $("quickDurationSelect").value="custom"; $("quickDurationSelect").dispatchEvent(new Event("change")); document.querySelectorAll(".task-duration")[9].click()')
                 assert client.js('$("quickDurationSelect").getAttribute("aria-label") === PomodoroI18n.t("duration.label")')
                 assert client.js('$("quickDurationSelect").options[0].textContent === PomodoroI18n.t("duration.none")')
@@ -761,7 +763,7 @@ def main():
         assert client.js('document.querySelectorAll(".task-time-comparison").length')==3
         assert client.js('document.querySelectorAll(".task-time-progress").length')==0
         for locale in ['pt-BR','en','es']:
-            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+            for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
                 client.js(f'PomodoroI18n.setLanguage("{locale}"); PomodoroThemes.setTheme("{theme}")')
                 half='0.5' if locale=='en' else '0,5'
                 assert client.js('document.querySelector(".time-under.task-time-comparison").textContent')==client.js(f'PomodoroI18n.t("tracking.under",{{minutes:"{half}",percent:50}})')

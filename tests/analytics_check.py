@@ -92,7 +92,7 @@ def run(client, capture):
     # Every tab, theme and language is checked at desktop and mobile widths.
     for locale in ['pt-BR', 'en', 'es']:
         js(f'PomodoroI18n.setLanguage("{locale}")')
-        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'quiet-library']:
+        for theme in ['dark', 'light', 'midnight', 'graphite', 'lavender', 'sage', 'coffee', 'ocean', 'ivory', 'rosewood', 'lofi-midnight', 'forest-retreat', 'kawaii-cafe', 'warriors-refuge', 'lunar-dreams', 'cosmic-serenity', 'underwater-sanctuary', 'quiet-library']:
             js(f'PomodoroThemes.setTheme("{theme}")')
             for tab in ['overview', 'time', 'tasks', 'planning', 'history']:
                 js(f'$("analyticsTab-{tab}").click()')

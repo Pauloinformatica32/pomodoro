@@ -19,11 +19,58 @@
   <link rel="stylesheet" href="./css/lunar-dreams.css" />
   <link rel="stylesheet" href="./css/cosmic-serenity.css" />
   <link rel="stylesheet" href="./css/quiet-library.css" />
+  <link rel="stylesheet" href="./css/underwater-sanctuary.css" />
+  <link rel="stylesheet" href="./css/interface.css" />
 </head>
 <body>
   <!-- Each scene's wallpaper and effects share its native coordinate system.
        Original artwork stays untouched; environment SVGs contain only ambient effects. -->
   <div id="immersiveEnvironment" data-theme-decoration aria-hidden="true" inert>
+    <div class="underwater-scene" data-environment-scene="underwater-sanctuary">
+      <div class="underwater-wallpaper" data-environment-wallpaper></div>
+      <svg class="underwater-effects" data-environment-effects viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <defs>
+          <linearGradient id="underwaterRay" x1="0" y1="0" x2=".45" y2="1"><stop stop-color="#a6ffff" stop-opacity=".22"/><stop offset="1" stop-color="#69e9f4" stop-opacity="0"/></linearGradient>
+          <linearGradient id="underwaterJelly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c5ffff" stop-opacity=".76"/><stop offset="1" stop-color="#66dbef" stop-opacity=".12"/></linearGradient>
+          <radialGradient id="underwaterBubble"><stop stop-color="#d9ffff" stop-opacity=".16"/><stop offset=".75" stop-color="#75edff" stop-opacity=".12"/><stop offset="1" stop-color="#8effff" stop-opacity=".65"/></radialGradient>
+          <clipPath id="underwaterGlass"><path d="M270 24H1650V714H320L270 625Z"/></clipPath>
+        </defs>
+        <g clip-path="url(#underwaterGlass)">
+          <path class="underwater-ray underwater-ray-a" d="M390 0h125l430 720H700Z" fill="url(#underwaterRay)"/>
+          <path class="underwater-ray underwater-ray-b" d="M850 0h90l350 720h-170Z" fill="url(#underwaterRay)"/>
+          <path class="underwater-ray underwater-ray-c" d="M1270 0h75l240 720h-130Z" fill="url(#underwaterRay)"/>
+          <g class="underwater-school underwater-school-a" fill="#8bf5ff" opacity=".78">
+            <path d="M0 0q13-9 27 0-14 9-27 0Zm22 0 9-7v14Z" transform="translate(415 256) scale(1.2)"/>
+            <path d="M0 0q13-9 27 0-14 9-27 0Zm22 0 9-7v14Z" transform="translate(457 232) scale(.75)"/>
+            <path d="M0 0q13-9 27 0-14 9-27 0Zm22 0 9-7v14Z" transform="translate(485 268) scale(.9)"/>
+            <path d="M0 0q13-9 27 0-14 9-27 0Zm22 0 9-7v14Z" transform="translate(521 240) scale(.65)"/>
+          </g>
+          <g class="underwater-fish underwater-fish-a" fill="#60e4fa" opacity=".68">
+            <path d="M0 18q25-26 61-3-31 30-61 3Zm54-3 27-21-3 39Z" transform="translate(1000 280) scale(1.6)"/>
+            <circle cx="1032" cy="306" r="2" fill="#092945"/>
+          </g>
+          <g class="underwater-fish underwater-fish-b" fill="#9ef7f5" opacity=".7">
+            <path d="M0 12q17-17 42-2-21 21-42 2Zm37-1 19-15-2 28Z" transform="translate(690 408) scale(.9)"/>
+            <circle cx="722" cy="417" r="1.5" fill="#092945"/>
+          </g>
+          <g class="underwater-jelly underwater-jelly-a" stroke="#9cffff" stroke-width="2" fill="none" opacity=".57">
+            <path d="M1120 191c-5-35 10-55 34-55s40 20 34 55c-18 13-50 13-68 0Z" fill="url(#underwaterJelly)" stroke="none"/>
+            <path d="M1127 189q-5 26 0 39m12-38q4 29-3 46m24-46q-2 22 5 39m13-40q8 22 3 35" stroke-linecap="round"/>
+          </g>
+          <g class="underwater-jelly underwater-jelly-b" stroke="#91dfff" stroke-width="1.5" fill="none" opacity=".48">
+            <path d="M1408 369c-4-26 8-42 27-42s31 16 27 42c-14 10-40 10-54 0Z" fill="url(#underwaterJelly)" stroke="none"/>
+            <path d="M1414 367q-3 20 1 31m10-30q3 23-2 35m20-35q-1 17 4 29m10-29q6 15 3 26" stroke-linecap="round"/>
+          </g>
+          <g fill="url(#underwaterBubble)" stroke="#a7ffff" stroke-opacity=".52" stroke-width="1">
+            <circle class="underwater-bubble underwater-bubble-a" cx="390" cy="640" r="6"/><circle class="underwater-bubble underwater-bubble-b" cx="445" cy="688" r="3.5"/>
+            <circle class="underwater-bubble underwater-bubble-c" cx="1260" cy="560" r="5"/><circle class="underwater-bubble underwater-bubble-d" cx="1320" cy="620" r="3"/>
+            <circle class="underwater-bubble underwater-bubble-e" cx="980" cy="680" r="4"/><circle class="underwater-bubble underwater-bubble-f" cx="1500" cy="510" r="3.5"/>
+          </g>
+        </g>
+        <path class="underwater-caustic-line" d="M320 690q145-18 263 5t243-5 270 3 270-6 284 8" fill="none" stroke="#8af7f2" stroke-width="2" opacity=".24"/>
+      </svg>
+      <div class="underwater-waterline" aria-hidden="true"></div>
+    </div>
     <div class="midnight-scene" data-environment-scene="lofi-midnight">
       <div class="midnight-wallpaper"></div>
       <svg class="midnight-effects" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
@@ -178,17 +225,30 @@
     <div class="environment-dim"></div>
   </div>
   <div class="app">
+    <aside class="sidebar theme-surface" data-i18n-aria-label="nav.label" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">◷</span><div><h1 data-i18n="app.name">Pomodoro Timer</h1><p data-i18n="brand.subtitle">A little structure. A lot more focus.</p></div></div>
+      </div>
+      <nav id="primaryNav" class="primary-nav" aria-label="Primary navigation">
+        <a class="nav-link is-current" href="#focusPanel" data-nav-section="focus" data-i18n-title="nav.focus" data-i18n-aria-label="nav.focus" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav.focus">Focus</span></a>
+        <a class="nav-link" href="#tasks" data-nav-section="tasks" data-i18n-title="nav.tasks" data-i18n-aria-label="nav.tasks"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 4V2h6v2m-7 7 2 2 5-5m-7 9h8"/></svg><span data-i18n="nav.tasks">Tasks</span></a>
+        <button class="nav-link" type="button" data-nav-action="methods" data-i18n-title="nav.methods" data-i18n-aria-label="nav.methods"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22Zm0 0V21m4-13h8m-8 4h8"/></svg><span data-i18n="nav.methods">Methods</span></button>
+        <button id="analyticsBtn" class="nav-link" type="button" data-i18n-title="analytics.open" data-i18n-aria-label="analytics.open" aria-haspopup="dialog" aria-controls="analyticsDialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg><span data-i18n="nav.analytics">Insights</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <p class="sidebar-caption" data-i18n="nav.caption">A quieter rhythm for your day.</p>
+        <button id="sidebarToggle" class="icon-btn sidebar-toggle" type="button" aria-controls="primaryNav" aria-expanded="true" aria-label="Collapse menu" title="Collapse menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7m6-14-7 7 7 7"/></svg><span>Collapse menu</span></button>
+      </div>
+    </aside>
     <header class="header theme-surface">
-      <div class="brand"><span class="brand-mark" aria-hidden="true">◷</span><div><h1 data-i18n="app.name">Pomodoro Timer</h1><p data-i18n="brand.subtitle">A little structure. A lot more focus.</p></div></div>
       <div class="header-actions">
-        <button id="analyticsBtn" class="icon-btn" data-i18n-title="analytics.open" data-i18n-aria-label="analytics.open" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/></svg></button>
         <button id="themeBtn" class="icon-btn" aria-haspopup="dialog" aria-controls="appearanceDialog" data-i18n-title="appearance.open" data-i18n-aria-label="appearance.open"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.6 1.6 0 0 1 .8-3H17a4 4 0 0 0 4-4C21 6 17 3 12 3Z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="11" cy="6.8" r=".8"/><circle cx="16" cy="8" r=".8"/></svg></button>
         <button data-i18n-title="settings.open" data-i18n-aria-label="settings.open" id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg></button>
       </div>
     </header>
     <div class="intro theme-surface"><p class="eyebrow" data-i18n="intro.eyebrow">LESS DISTRACTION, MORE INTENTION</p><h2><span data-i18n="intro.title">Make room for</span> <span class="intro-highlight" data-i18n="intro.highlight">deep work.</span></h2><p data-i18n="intro.description">Choose a task. Find your rhythm. Take a breath.</p></div>
     <main class="workspace">
-      <section data-i18n-aria-label="timer.region" class="focus-panel panel" aria-label="Session timer">
+      <section id="focusPanel" data-i18n-aria-label="timer.region" class="focus-panel panel" aria-label="Session timer">
         <div class="panel-heading"><h2 data-i18n="timer.heading">Your focus space</h2><span class="session-status" id="sessionStatus" role="status">Ready when you are</span></div>
         <button id="methodBtn" class="task-action method-selector" aria-haspopup="dialog"></button>
         <div data-i18n-aria-label="timer.modeGroup" class="modes" role="group" aria-label="Session mode">
@@ -251,6 +311,16 @@
               <path d="M170 235v12l4-3 4 3v-12" fill="currentColor" opacity=".55"/>
             </svg>
           </div>
+          <div class="underwater-timer-decoration" data-theme-decoration data-environment-animation aria-hidden="true" inert>
+            <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <circle cx="150" cy="150" r="145" fill="none" stroke="currentColor" stroke-width=".7" opacity=".42"/>
+              <circle cx="150" cy="150" r="137" fill="none" stroke="#a7ffff" stroke-width="1" stroke-dasharray="1 12" opacity=".48"/>
+              <path class="underwater-timer-wave" d="M28 207q27-12 54 0t54 0 54 0 54 0 28 0v48H28Z" fill="#36dce5" opacity=".09"/>
+              <path class="underwater-timer-wave underwater-timer-wave-b" d="M26 216q25-10 50 0t50 0 50 0 50 0 42 0" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".58"/>
+              <g fill="none" stroke="#b5ffff" stroke-width=".85" opacity=".65"><circle cx="73" cy="198" r="5"/><circle cx="87" cy="183" r="2.5"/><circle cx="223" cy="192" r="4"/><circle cx="212" cy="174" r="2"/></g>
+              <g class="underwater-timer-fish" fill="currentColor" opacity=".7"><path d="M0 8q11-10 24 0-13 10-24 0Zm20 0 11-8v16Z" transform="translate(88 225) scale(.65)"/></g>
+            </svg>
+          </div>
           <div class="timer-display">
             <div data-i18n-aria-label="timer.remaining" class="time" id="timeDisplay" role="timer" aria-label="Time remaining">25:00</div>
             <div class="session-label" id="sessionLabel">Focus time</div>
@@ -276,7 +346,7 @@
         <p data-i18n="timer.note" class="timer-note">Small steps. Meaningful progress.</p>
       </section>
       <aside data-i18n-aria-label="tasks.region" class="side-panel" aria-label="Tasks and daily progress">
-        <section class="tasks panel" aria-labelledby="tasksHeading">
+        <section id="tasks" class="tasks panel" aria-labelledby="tasksHeading">
           <div class="panel-heading"><h2 data-i18n="tasks.heading" id="tasksHeading">Your tasks</h2><span data-i18n="tasks.tag" class="section-tag">ONE AT A TIME</span></div>
           <p data-i18n="tasks.description" class="section-description">Clear your mind. Give your next step a name.</p>
           <form id="taskForm" class="task-form">
@@ -476,5 +546,6 @@
   <script src="./js/method-analytics.js"></script>
   <script src="./js/method-ui.js"></script>
   <script src="./js/analytics.js"></script>
+  <script src="./js/navigation.js"></script>
 </body>
 </html>

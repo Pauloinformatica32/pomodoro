@@ -174,6 +174,19 @@
   --ambient: color-mix(in srgb, var(--accent) 4%, transparent); --ambient-purple: transparent;
   --shadow: 0 12px 40px #0000001a;
 }
+:root[data-theme="underwater-sanctuary"] {
+  color-scheme: dark;
+  --bg: #041a2b; --surface: #0d2c43; --surface-soft: #08263b; --border: #69c4d56e; --ring-bg: #65dce84a;
+  --focus: #50e5e6; --short: #80ddc6; --long: #8bbdff; --accent: #50e5e6;
+  --text: #e9ffff; --text-dim: #b4d8e2; --hover: #16455e;
+  --accent-ink: #042230; --danger: #ffb4bd; --time-under: #8ee1c9; --time-over: #ffd08a;
+  --backdrop: #031421c9; --radius: 24px;
+  --shadow: 0 16px 42px #00111e54,inset 0 1px 0 #c0ffff22,inset 0 0 24px #3ddde40b;
+  --panel-background: #0b2c43f5; --glass-start: 15 71 101; --glass-end: 4 27 47;
+  --glass-brightness: clamp(.58,calc(.58 + (var(--environment-panel-alpha,.52) - .4) * 1.5 + var(--environment-dim,.1) * .35),.9);
+  --font-heading: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --duration: 220ms;
+}
 
 :root:is([data-theme="midnight"],[data-theme="graphite"],[data-theme="lavender"],[data-theme="sage"],[data-theme="coffee"],[data-theme="ocean"],[data-theme="ivory"],[data-theme="rosewood"]) body { background: var(--bg); }
 
