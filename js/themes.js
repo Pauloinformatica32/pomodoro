@@ -77,6 +77,10 @@
   } catch { /* Storage is optional. */ }
   const TIMER_KEY = 'pomodoro.timerAppearance.v1';
   const ENVIRONMENT_KEY = 'pomodoro.environment.v1';
+  const AMBIENT_KEY = 'pomodoro.ambientIntensity.v1';
+  const ambientLevels = ['off','light','normal','immersive'];
+  let ambientIntensity = 'normal';
+  try { const saved=localStorage.getItem(AMBIENT_KEY); if (ambientLevels.includes(saved)) ambientIntensity=saved; } catch { /* Storage is optional. */ }
   const environmentDefaults = Object.freeze({panelOpacity:55,dim:18,blur:16,intensity:'low'});
   const environmentKey = () => activeTheme().environmentKey || ENVIRONMENT_KEY;
   const currentEnvironmentDefaults = () => ({...environmentDefaults,...activeTheme().environmentDefaults});
@@ -102,9 +106,10 @@
     root.style.setProperty('--environment-panel-alpha',environmentSettings.panelOpacity/100);
     root.style.setProperty('--environment-blur',environmentSettings.blur+'px');
     root.style.setProperty('--environment-dim',environmentSettings.dim/100);
-    root.dataset.environmentIntensity=environmentSettings.intensity;
+    root.dataset.environmentIntensity={off:'off',light:'low',normal:'normal',immersive:'full'}[ambientIntensity];
+    root.dataset.ambientIntensity=ambientIntensity;
     root.dataset.decorativeHud=String(environmentSettings.decorativeHUD!==false);
-    root.dataset.environmentPaused=String(document.hidden || !activeTheme().environment);
+    root.dataset.environmentPaused=String(document.hidden);
     if (!controlsReady) return;
     document.getElementById('environmentControls').hidden=!activeTheme().environment;
     document.getElementById('environmentDecorativeRow').hidden=!activeTheme().decorativeHUD;
@@ -113,7 +118,7 @@
       document.getElementById(id).value=environmentSettings[key];
       document.getElementById(id+'Value').textContent=environmentSettings[key]+(key==='blur'?'px':'%');
     }
-    document.querySelectorAll('[name="environment-intensity"]').forEach(input=>{input.checked=input.value===environmentSettings.intensity;});
+    document.querySelectorAll('[name="ambient-intensity"]').forEach(input=>{input.checked=input.value===ambientIntensity;});
     document.getElementById('environmentError').hidden=!environmentStorageFailed;
   }
   function setEnvironment(patch) {
@@ -121,6 +126,12 @@
     environmentSettings=sanitizeEnvironment({...environmentSettings,...patch});
     try {localStorage.setItem(environmentKey(),JSON.stringify(environmentSettings));environmentStorageFailed=false;}
     catch {environmentStorageFailed=true;}
+    applyEnvironment();return true;
+  }
+  function setAmbientIntensity(value) {
+    if (!ambientLevels.includes(value)) return false;
+    ambientIntensity=value;
+    try {localStorage.setItem(AMBIENT_KEY,value);} catch { /* Animation preference still applies this session. */ }
     applyEnvironment();return true;
   }
   document.addEventListener('visibilitychange',applyEnvironment);
@@ -250,6 +261,11 @@
   applyTheme(currentTheme,false);
   system?.addEventListener('change',() => {if (followsSystem) applyTheme(systemTheme(),false);});
   window.addEventListener('storage',event => {
+    if(event.key===AMBIENT_KEY || event.key===null) {
+      ambientIntensity=ambientLevels.includes(event.newValue)?event.newValue:'normal';
+      applyEnvironment();
+      if(event.key!==null)return;
+    }
     if(event.key===environmentKey() || event.key===null) {
       try {environmentSettings=sanitizeEnvironment(JSON.parse(event.key===null?null:event.newValue));} catch {environmentSettings=currentEnvironmentDefaults();}
       applyEnvironment();
@@ -265,7 +281,8 @@
     applyTheme(followsSystem ? systemTheme() : event.newValue,false);
   });
   window.PomodoroThemes = Object.freeze({themes,getTheme:() => currentTheme,setTheme:id => applyTheme(id),reset,
-    getEnvironmentSettings:()=>({...environmentSettings}),setEnvironmentSettings:setEnvironment,
+    getEnvironmentSettings:()=>({...environmentSettings,intensity:ambientIntensity}),setEnvironmentSettings:setEnvironment,
+    getAmbientIntensity:()=>ambientIntensity,setAmbientIntensity,
     resetEnvironment:()=>setEnvironment(currentEnvironmentDefaults()),
     getTimerSettings:()=>({...timerSettings}),setTimerSettings:setTimer,resetTimer:()=>setTimer({mode:"theme",glow:24}),
     toggle:() => applyTheme(themes[(themes.findIndex(theme => theme.id === currentTheme)+1)%themes.length].id)});
@@ -341,7 +358,7 @@
     document.getElementById('environmentBlur').addEventListener('input',event=>setEnvironment({blur:Number(event.target.value)}));
     document.getElementById('environmentReset').addEventListener('click',()=>setEnvironment(currentEnvironmentDefaults()));
     document.getElementById('environmentDecorativeHUD').addEventListener('change',event=>setEnvironment({decorativeHUD:event.target.checked}));
-    document.querySelectorAll('[name="environment-intensity"]').forEach(input=>input.addEventListener('change',()=>{if(input.checked)setEnvironment({intensity:input.value});}));
+    document.querySelectorAll('[name="ambient-intensity"]').forEach(input=>input.addEventListener('change',()=>{if(input.checked)setAmbientIntensity(input.value);}));
     document.getElementById('timerColorsReset').addEventListener('click',()=>setTimer({mode:'theme',glow:24}));
     document.querySelectorAll('[data-preview-mode]').forEach(button=>button.addEventListener('click',()=>{previewMode=button.dataset.previewMode;updateTimerControls();}));
     let opener;

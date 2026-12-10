@@ -41,7 +41,10 @@
     refs.querySelector('summary').textContent=m('science');
   }
   function refresh(){
-    $('methodBtn').textContent=m('selected',{method:methods.name(methods.current())});
+    const methodName=methods.name(methods.current());
+    $('methodCurrentName').textContent=methodName;
+    $('methodBtn').setAttribute('aria-label',m('selected',{method:methodName}));
+    $('methodBtn').title=m('selected',{method:methodName});
     document.querySelectorAll('[data-method-key]').forEach(n=>n.textContent=m(n.dataset.methodKey));
     if(dialog.open){const value=choice.value;populate(value);renderInfo();renderRecommendation();}
   }

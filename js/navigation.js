@@ -17,13 +17,19 @@
     toggle.title = label;
     toggle.querySelector('span').textContent = label;
   }
-  setCollapsed(compactAt.matches);
+  setCollapsed(true);
   compactAt.addEventListener('change', event => {
     if (!userExpandedChoice) setCollapsed(event.matches);
   });
   toggle.addEventListener('click', () => {
     userExpandedChoice = true;
     setCollapsed(!app.classList.contains('nav-collapsed'));
+  });
+  const tasksToggle = document.getElementById('tasksToggle');
+  const tasksContent = document.getElementById('tasksContent');
+  tasksToggle?.addEventListener('click', () => {
+    tasksContent.hidden = !tasksContent.hidden;
+    tasksToggle.setAttribute('aria-expanded', String(!tasksContent.hidden));
   });
 
   function selectPage(name) {
@@ -37,7 +43,10 @@
 
   nav.addEventListener('click', event => {
     const section = event.target.closest('[data-nav-section]');
-    if (section) selectPage(section.dataset.navSection);
+    if (section) {
+      selectPage(section.dataset.navSection);
+      if (section.dataset.navSection === 'tasks' && tasksContent.hidden) tasksToggle.click();
+    }
     const action = event.target.closest('[data-nav-action]');
     if (!action) return;
     if (action.dataset.navAction === 'methods') {

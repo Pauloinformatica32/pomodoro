@@ -1,0 +1,37 @@
+/* Two low-cost ambient layers for palette themes, behind all controls. */
+#ambientPalette { display:none; position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.app { position:relative; z-index:1; }
+:root[data-theme-kind="minimalist"] #ambientPalette { display:block; }
+#ambientPalette::before,#ambientPalette::after { content:""; position:absolute; width:clamp(140px,22vw,320px); aspect-ratio:1; border-radius:50%; opacity:var(--ambient-opacity,.09); background:radial-gradient(circle,var(--ambient-color,var(--accent)) 0%,transparent 68%); will-change:transform,opacity; }
+#ambientPalette::before { left:var(--ambient-left,14%); top:var(--ambient-top,16%); animation:ambient-drift 38s ease-in-out infinite alternate; }
+#ambientPalette::after { right:var(--ambient-right,12%); bottom:var(--ambient-bottom,10%); animation:ambient-breathe 32s ease-in-out -11s infinite alternate; }
+:root[data-theme="dark"] #ambientPalette { --ambient-left:72%; --ambient-top:9%; --ambient-right:7%; --ambient-bottom:12%; --ambient-color:#6e9eb8; }
+:root[data-theme="light"] #ambientPalette { --ambient-left:17%; --ambient-top:12%; --ambient-right:21%; --ambient-bottom:24%; --ambient-color:#83b8c0; }
+:root[data-theme="midnight"] #ambientPalette { --ambient-left:75%; --ambient-top:13%; --ambient-right:15%; --ambient-bottom:17%; --ambient-color:#967fce; }
+:root[data-theme="graphite"] #ambientPalette { --ambient-left:62%; --ambient-top:18%; --ambient-right:24%; --ambient-bottom:9%; --ambient-color:#a4a4a4; --ambient-opacity:.055; }
+:root[data-theme="lavender"] #ambientPalette { --ambient-left:14%; --ambient-top:19%; --ambient-right:13%; --ambient-bottom:12%; --ambient-color:#ac91cb; }
+:root[data-theme="sage"] #ambientPalette { --ambient-left:72%; --ambient-top:11%; --ambient-right:18%; --ambient-bottom:14%; --ambient-color:#a4c6a6; }
+:root[data-theme="coffee"] #ambientPalette { --ambient-left:19%; --ambient-top:24%; --ambient-right:9%; --ambient-bottom:22%; --ambient-color:#d9ab7b; }
+:root[data-theme="ocean"] #ambientPalette { --ambient-left:70%; --ambient-top:15%; --ambient-right:17%; --ambient-bottom:8%; --ambient-color:#65b9c9; }
+:root[data-theme="ivory"] #ambientPalette { --ambient-left:23%; --ambient-top:11%; --ambient-right:14%; --ambient-bottom:17%; --ambient-color:#c7a782; }
+:root[data-theme="rosewood"] #ambientPalette { --ambient-left:68%; --ambient-top:14%; --ambient-right:12%; --ambient-bottom:19%; --ambient-color:#d093aa; }
+:root[data-theme="light"] #ambientPalette::before,:root[data-theme="ivory"] #ambientPalette::before { animation-name:ambient-breathe; }
+:root[data-theme="ocean"] #ambientPalette::before,:root[data-theme="sage"] #ambientPalette::before { animation-name:ambient-sway; }
+:root[data-theme="midnight"] #ambientPalette::after,:root[data-theme="dark"] #ambientPalette::after { animation-name:ambient-twinkle; }
+:root[data-theme="coffee"] #ambientPalette::after,:root[data-theme="rosewood"] #ambientPalette::after { animation-name:ambient-warmth; }
+:root[data-ambient-intensity="light"] :is([data-environment-effects],.midnight-effects,.forest-effects) { opacity:.55 !important; }
+:root[data-ambient-intensity="normal"] :is([data-environment-effects],.midnight-effects,.forest-effects) { opacity:.8 !important; }
+:root[data-ambient-intensity="immersive"] :is([data-environment-effects],.midnight-effects,.forest-effects) { opacity:1 !important; }
+:root[data-ambient-intensity="light"] #ambientPalette { --ambient-opacity:.045; }
+:root[data-ambient-intensity="immersive"] #ambientPalette { --ambient-opacity:.16; }
+:root[data-ambient-intensity="off"] #ambientPalette { display:none; }
+:root[data-ambient-intensity="off"] #ambientPalette::before,:root[data-ambient-intensity="off"] #ambientPalette::after { animation:none; }
+:root[data-environment-intensity="off"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation:none !important; }
+:root[data-environment-paused="true"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation-play-state:paused !important; }
+:root[data-environment-paused="true"] #ambientPalette::before,:root[data-environment-paused="true"] #ambientPalette::after { animation-play-state:paused; }
+@keyframes ambient-drift { to { transform:translate3d(18px,-14px,0); opacity:.7; } }
+@keyframes ambient-breathe { to { transform:scale(1.12); opacity:.5; } }
+@keyframes ambient-sway { to { transform:translate3d(-12px,10px,0) scaleX(1.08); opacity:.65; } }
+@keyframes ambient-twinkle { to { transform:scale(.86); opacity:.3; } }
+@keyframes ambient-warmth { to { transform:translate3d(8px,-8px,0) scale(1.06); opacity:.55; } }
+@media (prefers-reduced-motion:reduce) { #ambientPalette::before,#ambientPalette::after { animation:none !important; will-change:auto; } }

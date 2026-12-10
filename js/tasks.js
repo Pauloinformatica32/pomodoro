@@ -198,15 +198,17 @@
       duration.append(clock,node('span',''));duration.addEventListener('click',()=>editDuration(task));
       heading.append(node('span','task-text',task.text),duration);body.append(heading);
       if(durationEditor?.id===task.id)body.append(durationEditor.container);
-      if(task.description) body.append(node('p','task-description',task.description));
+      const details=node('details','task-details');
+      const detailSummary=node('summary','task-details-toggle','•••'); details.append(detailSummary);
+      if(task.description) details.append(node('p','task-description',task.description));
       const meta=node('div','task-meta'); const pr=node('span','task-priority'); pr.dataset.label='tasks.'+task.priority; meta.append(pr);
       if(task.category) meta.append(node('span','task-category',task.category));
       if(task.dueDate) { const due=node('time',''); due.dateTime=task.dueDate; meta.append(due);
         if(!task.done && task.dueDate<today) { const late=node('span','task-overdue'); late.dataset.label='tasks.overdue'; meta.append(late); }
       }
-      body.append(meta,node('span','task-progress-label'));
-      const progress=node('progress','task-progress'); progress.max=task.estimatedPomodoros; progress.value=Math.min(task.completedPomodoros,task.estimatedPomodoros); body.append(progress);
-      const timeStats=node('div','task-time-stats');timeStats.dataset.taskId=task.id;body.append(timeStats);
+      details.append(meta,node('span','task-progress-label'));
+      const progress=node('progress','task-progress'); progress.max=task.estimatedPomodoros; progress.value=Math.min(task.completedPomodoros,task.estimatedPomodoros); details.append(progress);
+      const timeStats=node('div','task-time-stats');timeStats.dataset.taskId=task.id;details.append(timeStats);
       const actions=node('div','task-actions');
       const focus=button('task-focus','tasks.focus',()=>{willChange();active=active===task.id?null:task.id;didChange();persist();render(task.id,'.task-focus');}); focus.setAttribute('aria-pressed',String(active===task.id));
       actions.append(focus,button('task-edit','tasks.edit',()=>open(task)),button('task-delete','tasks.delete',()=>{
@@ -215,7 +217,7 @@
       }));
       // Deletion labels contain the task name, while the visible action stays compact.
       actions.lastChild.dataset.label='tasks.remove';
-      body.append(actions); row.append(check,body); $('taskList').append(row);
+      details.append(actions); body.append(details); row.append(check,body); $('taskList').append(row);
     });
     if(!visible.length) $('taskList').append(node('li','task-empty'));
     translate();

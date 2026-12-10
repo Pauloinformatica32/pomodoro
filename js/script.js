@@ -160,6 +160,7 @@
       btn.classList.toggle('active', btn.dataset.mode === mode);
       btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
     });
+    document.querySelector('.modes').style.setProperty('--mode-index',String([...el.modeButtons].filter(btn=>!btn.hidden).findIndex(btn=>btn.dataset.mode===mode)));
     if (resetTimer) {
       pauseTimer();
       session = null;
