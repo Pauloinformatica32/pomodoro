@@ -12,6 +12,13 @@
   // without innerHTML, including messages that contain a user's task name.
   const translations = {
     'pt-BR': {
+      'music.presets': 'Sons e trilhas do site',
+      'preset.lofi': 'Lo-fi',
+      'preset.jazz': 'Jazz suave',
+      'preset.rain': 'Chuva',
+      'preset.ocean': 'Oceano',
+      'preset.fireplace': 'Lareira',
+      'preset.brown': 'Ruído marrom',
       'wallpaper.heading': 'Wallpaper personalizado',
       'wallpaper.description': 'Use uma imagem, GIF ou vídeo seu como fundo, por cima de qualquer tema. O arquivo fica salvo neste navegador.',
       'wallpaper.choose': 'Escolher imagem, GIF ou vídeo',
@@ -595,6 +602,13 @@
       'notification.work': 'Hora de voltar ao trabalho 💪',
     },
     en: {
+      'music.presets': 'Built-in sounds and tracks',
+      'preset.lofi': 'Lo-fi',
+      'preset.jazz': 'Smooth jazz',
+      'preset.rain': 'Rain',
+      'preset.ocean': 'Ocean',
+      'preset.fireplace': 'Fireplace',
+      'preset.brown': 'Brown noise',
       'wallpaper.heading': 'Custom wallpaper',
       'wallpaper.description': 'Use your own image, GIF or video as the background, over any theme. The file is stored in this browser.',
       'wallpaper.choose': 'Choose an image, GIF or video',
@@ -1178,6 +1192,13 @@
       'notification.work': 'Time to get back to work 💪',
     },
     es: {
+      'music.presets': 'Sonidos y pistas del sitio',
+      'preset.lofi': 'Lo-fi',
+      'preset.jazz': 'Jazz suave',
+      'preset.rain': 'Lluvia',
+      'preset.ocean': 'Océano',
+      'preset.fireplace': 'Chimenea',
+      'preset.brown': 'Ruido marrón',
       'wallpaper.heading': 'Fondo personalizado',
       'wallpaper.description': 'Usa tu propia imagen, GIF o video como fondo, sobre cualquier tema. El archivo se guarda en este navegador.',
       'wallpaper.choose': 'Elegir imagen, GIF o video',

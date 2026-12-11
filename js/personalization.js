@@ -256,6 +256,7 @@
     currentIndex: -1,
     currentObjectUrl: null,
     seeking: false,
+    activePreset: null,
   };
 
   function musicStatus(key) {
@@ -291,18 +292,20 @@
     });
     $('musicEmpty').hidden = music.tracks.length > 0;
     $('musicClear').disabled = music.tracks.length === 0;
-    $('musicNow').textContent = music.currentIndex >= 0
-      ? music.tracks[music.currentIndex].name
-      : t('music.none');
+    $('musicNow').textContent = music.activePreset
+      ? `♪ ${t(`preset.${music.activePreset}`)}`
+      : music.currentIndex >= 0
+        ? music.tracks[music.currentIndex].name
+        : t('music.none');
     updatePlayButton();
   }
 
   function updatePlayButton() {
     const button = $('musicPlay');
-    const playing = !audio.paused && music.currentIndex >= 0;
+    const playing = Boolean(music.activePreset) || (!audio.paused && music.currentIndex >= 0);
     button.textContent = playing ? '⏸' : '▶';
     button.setAttribute('aria-label', t(playing ? 'music.pause' : 'music.play'));
-    button.disabled = music.tracks.length === 0;
+    button.disabled = music.tracks.length === 0 && !music.activePreset;
     $('musicPrev').disabled = music.tracks.length === 0;
     $('musicNext').disabled = music.tracks.length === 0;
   }
@@ -316,10 +319,257 @@
     navigator.mediaSession.setActionHandler('nexttrack', () => stepTrack(1));
   }
 
+  /* ---------- Sons e trilhas gerados no navegador ----------
+     Sem arquivos de áudio e sem música de terceiros: chuva/oceano/lareira
+     são ruído filtrado e lo-fi/jazz são acordes sintetizados com Web Audio.
+     Nada pesa no repositório e funciona offline, depois da página aberta. */
+  let audioCtx = null;
+  let presetGain = null;
+  let presetNodes = [];
+  let presetTimers = [];
+  const noiseBuffers = {};
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return null;
+      audioCtx = new Context();
+      presetGain = audioCtx.createGain();
+      presetGain.gain.value = (music.settings.volume / 100) * 0.9;
+      presetGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+  function noiseBuffer(kind) {
+    if (noiseBuffers[kind]) return noiseBuffers[kind];
+    const length = audioCtx.sampleRate * 3;
+    const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let brown = 0;
+    for (let i = 0; i < length; i += 1) {
+      const white = Math.random() * 2 - 1;
+      if (kind === 'brown') {
+        brown = (brown + 0.02 * white) / 1.02;
+        data[i] = brown * 3.2;
+      } else {
+        data[i] = white;
+      }
+    }
+    noiseBuffers[kind] = buffer;
+    return buffer;
+  }
+  function trackNode(node) { presetNodes.push(node); return node; }
+  function noiseLayer({ kind = 'white', type = 'lowpass', frequency = 1000, q = 0.4, gain = 0.2, highpass = 0 }) {
+    const source = trackNode(audioCtx.createBufferSource());
+    source.buffer = noiseBuffer(kind);
+    source.loop = true;
+    let head = source;
+    if (highpass) {
+      const hp = trackNode(audioCtx.createBiquadFilter());
+      hp.type = 'highpass'; hp.frequency.value = highpass;
+      head.connect(hp); head = hp;
+    }
+    const filter = trackNode(audioCtx.createBiquadFilter());
+    filter.type = type; filter.frequency.value = frequency; filter.Q.value = q;
+    const gainNode = trackNode(audioCtx.createGain());
+    gainNode.gain.value = gain;
+    head.connect(filter); filter.connect(gainNode); gainNode.connect(presetGain);
+    source.start();
+    return { source, filter, gainNode };
+  }
+  function lfo({ frequency, depth, target }) {
+    const osc = trackNode(audioCtx.createOscillator());
+    const gainNode = trackNode(audioCtx.createGain());
+    osc.frequency.value = frequency;
+    gainNode.gain.value = depth;
+    osc.connect(gainNode); gainNode.connect(target);
+    osc.start();
+    return osc;
+  }
+  function crackle({ minDelay = 90, maxDelay = 450, maxGain = 0.06, frequency = 1800 }) {
+    const pop = () => {
+      if (!music.activePreset) return;
+      const now = audioCtx.currentTime;
+      const source = audioCtx.createBufferSource();
+      source.buffer = noiseBuffer('white');
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass'; filter.frequency.value = frequency + Math.random() * 1200; filter.Q.value = 1.2;
+      const gainNode = audioCtx.createGain();
+      const peak = 0.01 + Math.random() * maxGain;
+      gainNode.gain.setValueAtTime(peak, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.03 + Math.random() * 0.06);
+      source.connect(filter); filter.connect(gainNode); gainNode.connect(presetGain);
+      source.start(now, Math.random() * 2);
+      source.stop(now + 0.12);
+      presetTimers.push(setTimeout(pop, minDelay + Math.random() * (maxDelay - minDelay)));
+    };
+    presetTimers.push(setTimeout(pop, 120));
+  }
+  const midiFreq = (midi) => 440 * (2 ** ((midi - 69) / 12));
+  function padChord(midis, start, duration, { type = 'triangle', gain = 0.035, cutoff = 950 } = {}) {
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.value = cutoff;
+    filter.connect(presetGain);
+    midis.forEach((midi) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = midiFreq(midi);
+      osc.detune.value = Math.random() * 6 - 3;
+      const gainNode = audioCtx.createGain();
+      gainNode.gain.setValueAtTime(0, start);
+      gainNode.gain.linearRampToValueAtTime(gain, start + Math.min(0.5, duration * 0.25));
+      gainNode.gain.setValueAtTime(gain, start + duration * 0.7);
+      gainNode.gain.linearRampToValueAtTime(0, start + duration);
+      osc.connect(gainNode); gainNode.connect(filter);
+      osc.start(start); osc.stop(start + duration + 0.05);
+    });
+  }
+  function bassNote(midi, start, duration, gain = 0.11) {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = midiFreq(midi);
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.setValueAtTime(0, start);
+    gainNode.gain.linearRampToValueAtTime(gain, start + 0.03);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gainNode); gainNode.connect(presetGain);
+    osc.start(start); osc.stop(start + duration + 0.05);
+  }
+  function kick(start) {
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(115, start);
+    osc.frequency.exponentialRampToValueAtTime(45, start + 0.22);
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.setValueAtTime(0.16, start);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, start + 0.26);
+    osc.connect(gainNode); gainNode.connect(presetGain);
+    osc.start(start); osc.stop(start + 0.3);
+  }
+  function hat(start, { gain = 0.025, duration = 0.05, frequency = 6500 } = {}) {
+    const source = audioCtx.createBufferSource();
+    source.buffer = noiseBuffer('white');
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'highpass'; filter.frequency.value = frequency;
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.setValueAtTime(gain, start);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    source.connect(filter); filter.connect(gainNode); gainNode.connect(presetGain);
+    source.start(start, Math.random() * 2);
+    source.stop(start + duration + 0.02);
+  }
+  function chordLoop({ beat, chords, scheduleChord }) {
+    let index = 0;
+    let nextTime = audioCtx.currentTime + 0.08;
+    const tick = () => {
+      while (nextTime < audioCtx.currentTime + 0.7) {
+        scheduleChord(chords[index % chords.length], nextTime, beat);
+        nextTime += beat * 4;
+        index += 1;
+      }
+    };
+    tick();
+    presetTimers.push(setInterval(tick, 220));
+  }
+  const PRESET_BUILDERS = {
+    rain() {
+      const layer = noiseLayer({ highpass: 450, frequency: 1500, gain: 0.32 });
+      noiseLayer({ frequency: 750, gain: 0.16 });
+      lfo({ frequency: 0.07, depth: 320, target: layer.filter.frequency });
+    },
+    ocean() {
+      const layer = noiseLayer({ kind: 'brown', frequency: 650, gain: 0.3 });
+      lfo({ frequency: 0.08, depth: 0.17, target: layer.gainNode.gain });
+      lfo({ frequency: 0.05, depth: 220, target: layer.filter.frequency });
+    },
+    fireplace() {
+      noiseLayer({ kind: 'brown', frequency: 420, gain: 0.34 });
+      crackle({});
+    },
+    brown() {
+      noiseLayer({ kind: 'brown', frequency: 480, gain: 0.55 });
+    },
+    lofi() {
+      noiseLayer({ highpass: 3200, frequency: 9000, gain: 0.006 });
+      crackle({ minDelay: 500, maxDelay: 1800, maxGain: 0.012, frequency: 3400 });
+      chordLoop({
+        beat: 60 / 72,
+        chords: [
+          { pad: [57, 60, 64, 67], bass: 45 },
+          { pad: [53, 57, 60, 64], bass: 41 },
+          { pad: [55, 60, 64, 67], bass: 48 },
+          { pad: [55, 59, 62, 64], bass: 43 },
+        ],
+        scheduleChord(chord, start, beat) {
+          padChord(chord.pad, start, beat * 4, { gain: 0.034, cutoff: 880 });
+          bassNote(chord.bass, start, beat * 1.8);
+          bassNote(chord.bass + 7, start + beat * 2, beat * 1.6, 0.08);
+          kick(start); kick(start + beat * 2);
+          [0.5, 1.5, 2.5, 3.5].forEach((b) => hat(start + beat * b, { gain: 0.018 }));
+        },
+      });
+    },
+    jazz() {
+      chordLoop({
+        beat: 60 / 96,
+        chords: [
+          { pad: [53, 57, 60, 64], bass: [38, 42, 45, 47] },
+          { pad: [53, 59, 62, 65], bass: [43, 47, 50, 52] },
+          { pad: [52, 55, 59, 62], bass: [36, 40, 43, 45] },
+          { pad: [52, 57, 60, 64], bass: [33, 37, 40, 42] },
+        ],
+        scheduleChord(chord, start, beat) {
+          padChord(chord.pad, start, beat * 4, { type: 'sine', gain: 0.045, cutoff: 1600 });
+          chord.bass.forEach((midi, i) => bassNote(midi + 12, start + beat * i, beat * 0.95, 0.1));
+          [0, 1, 2, 3].forEach((b) => {
+            hat(start + beat * b, { gain: 0.014, duration: 0.16, frequency: 5200 });
+            hat(start + beat * (b + 0.66), { gain: 0.01, duration: 0.12, frequency: 5200 });
+          });
+        },
+      });
+    },
+  };
+  function stopPreset() {
+    presetTimers.forEach((timer) => { clearInterval(timer); clearTimeout(timer); });
+    presetTimers = [];
+    presetNodes.forEach((node) => {
+      try { node.stop?.(); } catch { /* já parado */ }
+      try { node.disconnect(); } catch { /* já desconectado */ }
+    });
+    presetNodes = [];
+    music.activePreset = null;
+    document.querySelectorAll('[data-music-preset]').forEach((button) => {
+      button.setAttribute('aria-pressed', 'false');
+    });
+  }
+  function startPreset(id) {
+    if (!ensureAudioContext()) { musicStatus('music.error'); return; }
+    stopPreset();
+    audio.pause();
+    music.activePreset = id;
+    presetGain.gain.value = (music.settings.volume / 100) * 0.9;
+    PRESET_BUILDERS[id]();
+    document.querySelectorAll('[data-music-preset]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.musicPreset === id));
+    });
+    musicStatus(null);
+    renderPlaylist();
+  }
+  function togglePreset(id) {
+    if (music.activePreset === id) {
+      stopPreset();
+      renderPlaylist();
+    } else {
+      startPreset(id);
+    }
+  }
+
   async function playTrack(index) {
     const track = music.tracks[index];
     if (!track) return;
     musicStatus(null);
+    stopPreset();
     if (music.currentObjectUrl) { URL.revokeObjectURL(music.currentObjectUrl); music.currentObjectUrl = null; }
     if (track.blob) {
       music.currentObjectUrl = URL.createObjectURL(track.blob);
@@ -440,7 +690,11 @@
       if (files.length) addTracks(files);
     });
     $('musicClear').addEventListener('click', clearTracks);
+    document.querySelectorAll('[data-music-preset]').forEach((button) => {
+      button.addEventListener('click', () => togglePreset(button.dataset.musicPreset));
+    });
     $('musicPlay').addEventListener('click', () => {
+      if (music.activePreset) { stopPreset(); renderPlaylist(); return; }
       if (music.currentIndex < 0) { playTrack(0); return; }
       if (audio.paused) audio.play().catch(() => musicStatus('music.error'));
       else audio.pause();
@@ -463,6 +717,7 @@
     $('musicVolume').addEventListener('input', (event) => {
       music.settings.volume = Number(event.target.value);
       audio.volume = music.settings.volume / 100;
+      if (presetGain) presetGain.gain.value = (music.settings.volume / 100) * 0.9;
       $('musicVolumeValue').textContent = `${music.settings.volume}%`;
       saveMusicSettings();
     });

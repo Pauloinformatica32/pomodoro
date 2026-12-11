@@ -103,3 +103,19 @@
 @media (max-width: 600px) {
   .wallpaper-url-row { flex-direction: column; }
 }
+
+.music-presets-title { margin: 14px 0 8px; font-size: 13px; font-weight: 600; }
+.music-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.music-preset {
+  min-height: 44px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.music-preset:hover { color: var(--text); }
+.music-preset[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
