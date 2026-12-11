@@ -12,6 +12,8 @@
   // without innerHTML, including messages that contain a user's task name.
   const translations = {
     'pt-BR': {
+      'music.collapse': 'Minimizar player',
+      'music.expand': 'Expandir player',
       'music.presets': 'Sons e trilhas do site',
       'preset.lofi': 'Lo-fi',
       'preset.jazz': 'Jazz suave',
@@ -602,6 +604,8 @@
       'notification.work': 'Hora de voltar ao trabalho 💪',
     },
     en: {
+      'music.collapse': 'Minimize player',
+      'music.expand': 'Expand player',
       'music.presets': 'Built-in sounds and tracks',
       'preset.lofi': 'Lo-fi',
       'preset.jazz': 'Smooth jazz',
@@ -1192,6 +1196,8 @@
       'notification.work': 'Time to get back to work 💪',
     },
     es: {
+      'music.collapse': 'Minimizar reproductor',
+      'music.expand': 'Expandir reproductor',
       'music.presets': 'Sonidos y pistas del sitio',
       'preset.lofi': 'Lo-fi',
       'preset.jazz': 'Jazz suave',

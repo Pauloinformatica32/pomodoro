@@ -408,10 +408,10 @@
           <div class="cycle-row"><span data-i18n="progress.cycle">Current cycle</span><div data-i18n-aria-label="progress.cycleLabel" class="dots" id="pomodoroDots" aria-label="Cycle progress"></div></div>
         </section>
         <section id="musicPanel" class="music-panel panel" aria-labelledby="musicHeading">
-          <div class="panel-heading"><h2 data-i18n="music.heading" id="musicHeading">Música</h2><span aria-hidden="true">♪</span></div>
-          <p class="section-description" data-i18n="music.description"></p>
-          <h3 class="music-presets-title" data-i18n="music.presets"></h3>
-          <div class="music-presets" role="group" data-i18n-aria-label="music.presets" aria-label="Sons e trilhas do site">
+          <div class="panel-heading"><h2 data-i18n="music.heading" id="musicHeading">Música</h2><button id="musicToggle" class="music-toggle" type="button" aria-expanded="true" aria-label="Minimizar player" title="Minimizar player">⌄</button></div>
+          <p class="section-description music-collapsible" data-i18n="music.description"></p>
+          <h3 class="music-presets-title music-collapsible" data-i18n="music.presets"></h3>
+          <div class="music-presets music-collapsible" role="group" data-i18n-aria-label="music.presets" aria-label="Sons e trilhas do site">
             <button class="music-preset" type="button" data-music-preset="lofi" aria-pressed="false" data-i18n="preset.lofi"></button>
             <button class="music-preset" type="button" data-music-preset="jazz" aria-pressed="false" data-i18n="preset.jazz"></button>
             <button class="music-preset" type="button" data-music-preset="rain" aria-pressed="false" data-i18n="preset.rain"></button>
@@ -422,7 +422,7 @@
           <p id="musicNow" class="music-now" role="status"></p>
           <div class="music-progress">
             <span id="musicCurrentTime">0:00</span>
-            <input id="musicSeek" type="range" min="0" max="1000" step="1" value="0" data-i18n-aria-label="music.seek" aria-label="Posição da música" />
+            <input id="musicSeek" class="music-range" type="range" min="0" max="1000" step="1" value="0" data-i18n-aria-label="music.seek" aria-label="Posição da música" />
             <span id="musicDuration">0:00</span>
           </div>
           <div class="music-controls">
@@ -432,15 +432,15 @@
             <button id="musicNext" class="ctrl-btn secondary" type="button" data-i18n-title="music.next" data-i18n-aria-label="music.next" title="Próxima música" aria-label="Próxima música">⏭</button>
             <button id="musicRepeat" class="ctrl-btn secondary" type="button" aria-pressed="false" data-i18n-title="music.repeat" data-i18n-aria-label="music.repeat" title="Repetir playlist" aria-label="Repetir playlist">↻</button>
           </div>
-          <label class="timer-glow-control music-volume" for="musicVolume"><span data-i18n="music.volume"></span><output id="musicVolumeValue" for="musicVolume">80%</output><input id="musicVolume" type="range" min="0" max="100" step="1" value="80" /></label>
-          <div class="music-actions">
+          <div class="music-volume music-collapsible"><span class="music-volume-icon" aria-hidden="true">🔊</span><input id="musicVolume" class="music-range" type="range" min="0" max="100" step="1" value="80" data-i18n-aria-label="music.volume" aria-label="Volume" /><output id="musicVolumeValue" for="musicVolume">80%</output></div>
+          <div class="music-actions music-collapsible">
             <button id="musicAdd" class="task-action" type="button" data-i18n="music.add"></button>
             <input id="musicFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" multiple aria-hidden="true" tabindex="-1" />
             <button id="musicClear" class="task-action" type="button" data-i18n="music.clear"></button>
           </div>
-          <p id="musicEmpty" class="music-empty" data-i18n="music.empty"></p>
-          <ul id="musicList" class="music-list"></ul>
-          <p id="musicStatus" class="music-status" role="status"></p>
+          <p id="musicEmpty" class="music-empty music-collapsible" data-i18n="music.empty"></p>
+          <ul id="musicList" class="music-list music-collapsible"></ul>
+          <p id="musicStatus" class="music-status music-collapsible" role="status"></p>
         </section>
       </aside>
     </main>

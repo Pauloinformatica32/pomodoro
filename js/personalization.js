@@ -251,7 +251,7 @@
   const audio = new Audio();
   audio.preload = 'metadata';
   const music = {
-    settings: readSettings(MUSIC_KEY, { volume: 80, shuffle: false, repeat: false }),
+    settings: readSettings(MUSIC_KEY, { volume: 80, shuffle: false, repeat: false, collapsed: false }),
     tracks: [],
     currentIndex: -1,
     currentObjectUrl: null,
@@ -264,6 +264,21 @@
     if (node) node.textContent = key ? t(key) : '';
   }
   function saveMusicSettings() { saveSettings(MUSIC_KEY, music.settings); }
+  function paintRange(input) {
+    const min = Number(input.min || 0);
+    const max = Number(input.max || 100);
+    const percent = max > min ? ((Number(input.value) - min) / (max - min)) * 100 : 0;
+    input.style.setProperty('--range-fill', `${percent}%`);
+  }
+  function applyMusicCollapsed() {
+    const panel = $('musicPanel');
+    const toggle = $('musicToggle');
+    panel.classList.toggle('is-collapsed', Boolean(music.settings.collapsed));
+    toggle.setAttribute('aria-expanded', String(!music.settings.collapsed));
+    const label = t(music.settings.collapsed ? 'music.expand' : 'music.collapse');
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
+  }
   function formatTime(seconds) {
     if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
     const total = Math.floor(seconds);
@@ -647,6 +662,7 @@
       audio.load();
       music.currentIndex = -1;
       $('musicSeek').value = 0;
+      paintRange($('musicSeek'));
       $('musicCurrentTime').textContent = '0:00';
       $('musicDuration').textContent = '0:00';
     } else if (index < music.currentIndex) {
@@ -680,6 +696,14 @@
     audio.volume = music.settings.volume / 100;
     $('musicVolume').value = music.settings.volume;
     $('musicVolumeValue').textContent = `${music.settings.volume}%`;
+    paintRange($('musicVolume'));
+    paintRange($('musicSeek'));
+    applyMusicCollapsed();
+    $('musicToggle').addEventListener('click', () => {
+      music.settings.collapsed = !music.settings.collapsed;
+      saveMusicSettings();
+      applyMusicCollapsed();
+    });
     $('musicShuffle').setAttribute('aria-pressed', String(music.settings.shuffle));
     $('musicRepeat').setAttribute('aria-pressed', String(music.settings.repeat));
 
@@ -719,11 +743,13 @@
       audio.volume = music.settings.volume / 100;
       if (presetGain) presetGain.gain.value = (music.settings.volume / 100) * 0.9;
       $('musicVolumeValue').textContent = `${music.settings.volume}%`;
+      paintRange(event.target);
       saveMusicSettings();
     });
     const seek = $('musicSeek');
     seek.addEventListener('input', () => {
       music.seeking = true;
+      paintRange(seek);
       if (Number.isFinite(audio.duration)) {
         $('musicCurrentTime').textContent = formatTime((seek.value / 1000) * audio.duration);
       }
@@ -735,6 +761,7 @@
     audio.addEventListener('timeupdate', () => {
       if (!music.seeking && Number.isFinite(audio.duration) && audio.duration > 0) {
         seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
+        paintRange(seek);
       }
       $('musicCurrentTime').textContent = formatTime(audio.currentTime);
     });
@@ -752,6 +779,7 @@
     refreshWallpaperVisibility();
     if (wallpaper.media) wallpaperStatus('wallpaper.current', { name: wallpaper.settings.name });
     renderPlaylist();
+    if ($('musicPanel')) applyMusicCollapsed();
   });
 
   initWallpaper();
