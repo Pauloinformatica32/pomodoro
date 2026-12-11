@@ -2,9 +2,9 @@
 #ambientPalette { display:none; position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
 .app { position:relative; z-index:1; }
 :root[data-theme-kind="minimalist"] #ambientPalette { display:block; }
-#ambientPalette::before,#ambientPalette::after { content:""; position:absolute; width:clamp(140px,22vw,320px); aspect-ratio:1; border-radius:50%; opacity:var(--ambient-opacity,.09); background:radial-gradient(circle,var(--ambient-color,var(--accent)) 0%,transparent 68%); will-change:transform,opacity; }
-#ambientPalette::before { left:var(--ambient-left,14%); top:var(--ambient-top,16%); animation:ambient-drift 38s ease-in-out infinite alternate; }
-#ambientPalette::after { right:var(--ambient-right,12%); bottom:var(--ambient-bottom,10%); animation:ambient-breathe 32s ease-in-out -11s infinite alternate; }
+#ambientPalette::before,#ambientPalette::after { content:""; position:absolute; width:clamp(140px,22vw,320px); aspect-ratio:1; border-radius:50%; opacity:var(--ambient-opacity,.15); background:radial-gradient(circle,var(--ambient-color,var(--accent)) 0%,transparent 68%); will-change:transform,opacity; }
+#ambientPalette::before { left:var(--ambient-left,14%); top:var(--ambient-top,16%); animation:ambient-drift 27s ease-in-out infinite alternate; }
+#ambientPalette::after { right:var(--ambient-right,12%); bottom:var(--ambient-bottom,10%); animation:ambient-breathe 23s ease-in-out -11s infinite alternate; }
 :root[data-theme="dark"] #ambientPalette { --ambient-left:72%; --ambient-top:9%; --ambient-right:7%; --ambient-bottom:12%; --ambient-color:#6e9eb8; }
 :root[data-theme="light"] #ambientPalette { --ambient-left:17%; --ambient-top:12%; --ambient-right:21%; --ambient-bottom:24%; --ambient-color:#83b8c0; }
 :root[data-theme="midnight"] #ambientPalette { --ambient-left:75%; --ambient-top:13%; --ambient-right:15%; --ambient-bottom:17%; --ambient-color:#967fce; }
@@ -22,16 +22,16 @@
 :root[data-ambient-intensity="light"] :is([data-environment-effects],.midnight-effects,.forest-effects) { opacity:.55 !important; }
 :root[data-ambient-intensity="normal"] :is([data-environment-effects],.midnight-effects,.forest-effects) { opacity:.8 !important; }
 :root[data-ambient-intensity="immersive"] :is([data-environment-effects],.midnight-effects,.forest-effects) { opacity:1 !important; }
-:root[data-ambient-intensity="light"] #ambientPalette { --ambient-opacity:.045; }
-:root[data-ambient-intensity="immersive"] #ambientPalette { --ambient-opacity:.16; }
+:root[data-ambient-intensity="light"] #ambientPalette { --ambient-opacity:.08; }
+:root[data-ambient-intensity="immersive"] #ambientPalette { --ambient-opacity:.24; }
 :root[data-ambient-intensity="off"] #ambientPalette { display:none; }
 :root[data-ambient-intensity="off"] #ambientPalette::before,:root[data-ambient-intensity="off"] #ambientPalette::after { animation:none; }
 :root[data-environment-intensity="off"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation:none !important; }
 :root[data-environment-paused="true"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation-play-state:paused !important; }
 :root[data-environment-paused="true"] #ambientPalette::before,:root[data-environment-paused="true"] #ambientPalette::after { animation-play-state:paused; }
-@keyframes ambient-drift { to { transform:translate3d(18px,-14px,0); opacity:.7; } }
-@keyframes ambient-breathe { to { transform:scale(1.12); opacity:.5; } }
-@keyframes ambient-sway { to { transform:translate3d(-12px,10px,0) scaleX(1.08); opacity:.65; } }
-@keyframes ambient-twinkle { to { transform:scale(.86); opacity:.3; } }
-@keyframes ambient-warmth { to { transform:translate3d(8px,-8px,0) scale(1.06); opacity:.55; } }
+@keyframes ambient-drift { to { transform:translate3d(46px,-34px,0); opacity:.85; } }
+@keyframes ambient-breathe { to { transform:scale(1.24); opacity:.65; } }
+@keyframes ambient-sway { to { transform:translate3d(-30px,24px,0) scaleX(1.16); opacity:.8; } }
+@keyframes ambient-twinkle { to { transform:scale(.78); opacity:.45; } }
+@keyframes ambient-warmth { to { transform:translate3d(22px,-20px,0) scale(1.14); opacity:.72; } }
 @media (prefers-reduced-motion:reduce) { #ambientPalette::before,#ambientPalette::after { animation:none !important; will-change:auto; } }

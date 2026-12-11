@@ -5,7 +5,10 @@
 :root[data-theme="lofi-midnight"] #immersiveEnvironment { display: block; }
 /* Cover without stretching: the bitmap and effects always use the same scale.
    Hidden minimalist scenes do not fetch either wallpaper variant. */
-[data-environment-scene] { display: none; --scene-width: max(100%,calc(100vh * var(--scene-native-width,1672) / var(--scene-native-height,941))); position: absolute; left: calc((100% - var(--scene-width)) * .5); top: 50%; width: var(--scene-width); aspect-ratio: var(--scene-native-width,1672) / var(--scene-native-height,941); transform: translateY(-50%); }
+[data-environment-scene] { display: none; --scene-width: max(100%,calc(100vh * var(--scene-native-width,1672) / var(--scene-native-height,941))); --scene-scale-from:1.03; --scene-scale-to:1.07; --scene-shift:.55%; position: absolute; left: calc((100% - var(--scene-width)) * .5); top: 50%; width: var(--scene-width); aspect-ratio: var(--scene-native-width,1672) / var(--scene-native-height,941); transform: translateY(-50%); will-change: transform; animation: environment-scene-breathe 42s ease-in-out infinite alternate; }
+:root[data-environment-intensity="low"] [data-environment-scene] { --scene-scale-from:1.015; --scene-scale-to:1.04; --scene-shift:.3%; animation-duration:60s; }
+:root[data-environment-intensity="full"] [data-environment-scene] { --scene-scale-from:1.04; --scene-scale-to:1.1; --scene-shift:.8%; animation-duration:34s; }
+@keyframes environment-scene-breathe { from { transform: translate3d(calc(var(--scene-shift) * -1),-50%,0) scale(var(--scene-scale-from)); } to { transform: translate3d(var(--scene-shift),-50.6%,0) scale(var(--scene-scale-to)); } }
 :root[data-theme="lofi-midnight"] .midnight-scene { display: block; }
 [data-environment-wallpaper],[data-environment-effects],.midnight-wallpaper,.forest-wallpaper,.midnight-effects,.forest-effects { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* URLs belong to each scene, resolved relative to this stylesheet (also on
@@ -73,18 +76,18 @@
 .environment-controls .timer-color-modes { margin: 8px 0; }
 .environment-controls input { accent-color: var(--accent); }
 .appearance-card[data-theme-kind="immersive"] .theme-preview { background: radial-gradient(ellipse at 5% 90%,#c88d6260,transparent 65%),linear-gradient(125deg,#242541,#544267); }
-.ambient-rain { opacity: .19; animation: midnight-rain 18s linear infinite; }
-.ambient-steam { opacity: .1; animation: midnight-steam 10s ease-in-out infinite; }
-.ambient-lamp { opacity: .13; animation: midnight-lamp 14s ease-in-out infinite; }
+.ambient-rain { opacity: .34; animation: midnight-rain 14s linear infinite; }
+.ambient-steam { opacity: .2; animation: midnight-steam 8s ease-in-out infinite; }
+.ambient-lamp { opacity: .24; animation: midnight-lamp 10s ease-in-out infinite; }
 :root[data-environment-intensity="low"] :is(#immersiveEnvironment,[data-environment-animation]) { --motion-scale: .4; }
 :root[data-environment-intensity="full"] :is(#immersiveEnvironment,[data-environment-animation]) { --motion-scale: 1; }
-:root[data-environment-intensity="low"] .ambient-rain { opacity: .09; animation-duration: 28s; }
+:root[data-environment-intensity="low"] .ambient-rain { opacity: .18; animation-duration: 22s; }
 :root[data-environment-intensity="low"] :is(.ambient-steam,.ambient-lamp) { animation-duration: 20s; }
 :root[data-environment-intensity="off"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation: none; animation-play-state: paused; }
 :root[data-environment-paused="true"] :is(#immersiveEnvironment,[data-environment-animation]) * { animation-play-state: paused; }
 @keyframes midnight-rain { to { transform: translateY(180px); } }
-@keyframes midnight-steam { 0%,100% { transform: translateY(0); opacity: .06; } 50% { transform: translateY(calc(-12px * var(--motion-scale,1))); opacity: calc(.06 + .1 * var(--motion-scale,1)); } }
-@keyframes midnight-lamp { 0%,100% { opacity: .08; } 50% { opacity: calc(.08 + .08 * var(--motion-scale,1)); } }
+@keyframes midnight-steam { 0%,100% { transform: translateY(0); opacity: .12; } 50% { transform: translateY(calc(-24px * var(--motion-scale,1))); opacity: calc(.12 + .18 * var(--motion-scale,1)); } }
+@keyframes midnight-lamp { 0%,100% { opacity: .15; } 50% { opacity: calc(.15 + .17 * var(--motion-scale,1)); } }
 @media(max-width:600px) {
   /* Favor the desk/mug in portrait crops; no separate effect positioning. */
   .midnight-scene { left: calc((100% - var(--scene-width)) * .24); }

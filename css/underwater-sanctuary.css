@@ -39,22 +39,22 @@
 :root[data-theme="underwater-sanctuary"] .appearance-card[data-theme-id="underwater-sanctuary"] .theme-preview { background: linear-gradient(#07395535,#03182744),url('../assets/themes/underwater-sanctuary/underwater-sanctuary.webp') center / cover; }
 .appearance-card[data-theme-id="underwater-sanctuary"] :is(.preview-timer,.preview-tasks) { background: #062c43d9; color: #e9ffff; border-color: #67e8ed8c; }
 
-.underwater-ray { transform-box: fill-box; transform-origin: center top; animation: underwater-ray-sway 31s ease-in-out infinite alternate; }
+.underwater-ray { transform-box: fill-box; transform-origin: center top; animation: underwater-ray-sway 24s ease-in-out infinite alternate; }
 .underwater-ray-b { animation-delay: -13s; animation-duration: 38s; opacity: .72; }
 .underwater-ray-c { animation-delay: -21s; animation-duration: 43s; opacity: .62; }
 .underwater-fish, .underwater-school, .underwater-jelly, .underwater-bubble { transform-box: fill-box; transform-origin: center; }
-.underwater-fish-a { animation: underwater-fish-drift 39s ease-in-out infinite alternate; }
-.underwater-fish-b { animation: underwater-fish-drift-b 46s ease-in-out infinite alternate; }
-.underwater-school-a { animation: underwater-school-drift 52s ease-in-out infinite alternate; }
-.underwater-jelly-a { animation: underwater-jelly-float 18s ease-in-out infinite alternate; }
-.underwater-jelly-b { animation: underwater-jelly-float 23s ease-in-out -9s infinite alternate; }
+.underwater-fish-a { animation: underwater-fish-drift 30s ease-in-out infinite alternate; }
+.underwater-fish-b { animation: underwater-fish-drift-b 36s ease-in-out infinite alternate; }
+.underwater-school-a { animation: underwater-school-drift 40s ease-in-out infinite alternate; }
+.underwater-jelly-a { animation: underwater-jelly-float 14s ease-in-out infinite alternate; }
+.underwater-jelly-b { animation: underwater-jelly-float 18s ease-in-out -9s infinite alternate; }
 .underwater-bubble-a { animation: underwater-bubble-rise 18s ease-in-out infinite; }
 .underwater-bubble-b { animation: underwater-bubble-rise 23s ease-in-out -7s infinite; }
 .underwater-bubble-c { animation: underwater-bubble-rise 20s ease-in-out -12s infinite; }
 .underwater-bubble-d { animation: underwater-bubble-rise 27s ease-in-out -17s infinite; }
 .underwater-bubble-e { animation: underwater-bubble-rise 25s ease-in-out -6s infinite; }
 .underwater-bubble-f { animation: underwater-bubble-rise 21s ease-in-out -14s infinite; }
-.underwater-caustic-line { animation: underwater-caustic 17s ease-in-out infinite alternate; transform-origin: center; }
+.underwater-caustic-line { animation: underwater-caustic 12s ease-in-out infinite alternate; transform-origin: center; }
 :root[data-environment-intensity="low"] .underwater-scene { --underwater-opacity: .62; }
 :root[data-environment-intensity="low"] .underwater-effects { opacity: .68; }
 :root[data-environment-intensity="low"] .underwater-timer-decoration { opacity: .72; }
@@ -62,13 +62,13 @@
 :root:not([data-theme="underwater-sanctuary"]) .underwater-scene *,
 :root:not([data-theme="underwater-sanctuary"]) .underwater-timer-decoration * { animation-play-state: paused; }
 
-@keyframes underwater-ray-sway { from { transform: scaleX(.96); opacity: .46; } to { transform: scaleX(1.04); opacity: .9; } }
-@keyframes underwater-fish-drift { from { transform: translateX(-12px) translateY(1px); } to { transform: translateX(35px) translateY(-8px); } }
-@keyframes underwater-fish-drift-b { from { transform: translateX(20px) translateY(-4px); } to { transform: translateX(-24px) translateY(6px); } }
-@keyframes underwater-school-drift { from { transform: translateX(-8px) translateY(2px); } to { transform: translateX(22px) translateY(-8px); } }
-@keyframes underwater-jelly-float { from { transform: translateY(8px) scale(.98); } to { transform: translateY(-13px) scale(1.02); } }
-@keyframes underwater-bubble-rise { 0%,100% { transform: translateY(8px); opacity: .35; } 45% { opacity: .8; } 80% { transform: translateY(-25px); opacity: .5; } }
-@keyframes underwater-caustic { from { transform: translateY(0) scaleX(.99); opacity: .16; } to { transform: translateY(-7px) scaleX(1.01); opacity: .36; } }
+@keyframes underwater-ray-sway { from { transform: scaleX(.9); opacity: .5; } to { transform: scaleX(1.12); opacity: .95; } }
+@keyframes underwater-fish-drift { from { transform: translateX(-28px) translateY(3px); } to { transform: translateX(72px) translateY(-17px); } }
+@keyframes underwater-fish-drift-b { from { transform: translateX(44px) translateY(-9px); } to { transform: translateX(-54px) translateY(13px); } }
+@keyframes underwater-school-drift { from { transform: translateX(-22px) translateY(5px); } to { transform: translateX(54px) translateY(-18px); } }
+@keyframes underwater-jelly-float { from { transform: translateY(15px) scale(.97); } to { transform: translateY(-26px) scale(1.045); } }
+@keyframes underwater-bubble-rise { 0%,100% { transform: translateY(12px); opacity: .5; } 45% { opacity: .95; } 80% { transform: translateY(-52px); opacity: .65; } }
+@keyframes underwater-caustic { from { transform: translateY(0) scaleX(.98); opacity: .3; } to { transform: translateY(-15px) scaleX(1.025); opacity: .58; } }
 @keyframes underwater-wave { from { transform: translateY(-2px) scaleX(.98); } to { transform: translateY(3px) scaleX(1.02); } }
 @keyframes underwater-timer-drift { from { transform: translateX(-5px); } to { transform: translateX(6px); } }
 

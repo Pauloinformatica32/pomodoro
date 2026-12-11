@@ -81,19 +81,19 @@
   background:linear-gradient(#15121018,#15121028),url('../assets/themes/quiet-library/Biblioteca Aconchegante com Livro Fechado.png') center / cover;
 }
 .appearance-card[data-theme-id="quiet-library"] :is(.preview-timer,.preview-tasks) { background:#38291fbf; color:#e8ddc8; border-color:#c7a16a80; }
-.quiet-library-rain { opacity:.1; animation:quiet-library-rain 20s linear infinite; }
-.quiet-library-steam { opacity:.075; transform-origin:1190px 602px; animation:quiet-library-steam 18s ease-in-out infinite; }
-.quiet-library-dust { opacity:.24; animation:quiet-library-dust var(--environment-cycle-duration,68s) ease-in-out infinite; animation-delay:var(--environment-cycle-delay,-28s); }
-.quiet-library-candlewash { opacity:.45; animation:quiet-library-candle 34s ease-in-out infinite alternate; }
+.quiet-library-rain { opacity:.22; animation:quiet-library-rain 15s linear infinite; }
+.quiet-library-steam { opacity:.16; transform-origin:1190px 602px; animation:quiet-library-steam 13s ease-in-out infinite; }
+.quiet-library-dust { opacity:.45; animation:quiet-library-dust var(--environment-cycle-duration,68s) ease-in-out infinite; animation-delay:var(--environment-cycle-delay,-28s); }
+.quiet-library-candlewash { opacity:.56; animation:quiet-library-candle 22s ease-in-out infinite alternate; }
 :root[data-environment-intensity="low"] .quiet-library-rain { opacity:.055; animation-duration:32s; }
 :root[data-environment-intensity="low"] .quiet-library-steam { opacity:.045; animation-duration:29s; }
 :root[data-environment-intensity="low"] .quiet-library-dust { opacity:.13; animation-duration:92s; }
 :root[data-environment-intensity="low"] .quiet-library-candlewash { opacity:.32; animation-duration:48s; }
 :root:not([data-theme="quiet-library"]) :is(.quiet-library-scene,.quiet-library-timer-decoration,.quiet-library-task-decoration) * { animation-play-state:paused; }
 @keyframes quiet-library-rain { to { transform:translateY(176px); } }
-@keyframes quiet-library-steam { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
-@keyframes quiet-library-dust { 50% { transform:translate(2px,-3px); opacity:.42; } }
-@keyframes quiet-library-candle { to { opacity:.58; } }
+@keyframes quiet-library-steam { 0%,100% { transform:translateY(0); opacity:.11; } 50% { transform:translateY(-17px); opacity:.26; } }
+@keyframes quiet-library-dust { 50% { transform:translate(7px,-10px); opacity:.68; } }
+@keyframes quiet-library-candle { to { opacity:.78; } }
 @media(max-width:600px) {
   :root[data-theme="quiet-library"] .quiet-library-scene { left:calc((100% - var(--scene-width)) * .72); }
   :root[data-theme="quiet-library"] { --shadow:0 5px 18px #100c0938,inset 0 1px 1px #e8ddc81a; }

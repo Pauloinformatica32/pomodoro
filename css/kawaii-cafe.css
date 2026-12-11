@@ -42,19 +42,19 @@
 /* The open gallery loads a tiny derivative, never the inactive full wallpaper. */
 .appearance-dialog[open] .appearance-card[data-theme-id="kawaii-cafe"] .theme-preview { background: linear-gradient(#fff1e625,#f4d2cf35),url('../assets/themes/kawai-cafe/thumbnail.webp') center 65% / cover; }
 .appearance-card[data-theme-id="kawaii-cafe"] :is(.preview-timer,.preview-tasks) { background: #fff1e6d9; color: #79545c; border-color: #d9a3b3; }
-.kawaii-rain { opacity: .16; animation: kawaii-rain 22s linear infinite; }
-.kawaii-steam { opacity: .08; animation: kawaii-steam 14s ease-in-out infinite; }
-.kawaii-lamplight { opacity: .06; animation: kawaii-lamplight 20s ease-in-out infinite; }
-.kawaii-petal { opacity: 0; transform-box: fill-box; transform-origin: center; animation: kawaii-petal 38s ease-in-out infinite; }
+.kawaii-rain { opacity: .3; animation: kawaii-rain 16s linear infinite; }
+.kawaii-steam { opacity: .18; animation: kawaii-steam 10s ease-in-out infinite; }
+.kawaii-lamplight { opacity: .14; animation: kawaii-lamplight 14s ease-in-out infinite; }
+.kawaii-petal { opacity: 0; transform-box: fill-box; transform-origin: center; animation: kawaii-petal 29s ease-in-out infinite; }
 .kawaii-petal-b { animation-delay: -19s; animation-duration: 47s; }
 :root[data-environment-intensity="low"] .kawaii-rain { opacity: .08; animation-duration: 34s; }
 :root[data-environment-intensity="low"] .kawaii-steam { opacity: .04; animation-duration: 22s; }
 :root[data-environment-intensity="low"] .kawaii-petal-a { animation-duration: 58s; }
 :root[data-environment-intensity="low"] .kawaii-petal-b { display: none; }
 @keyframes kawaii-rain { to { transform: translateY(160px); } }
-@keyframes kawaii-steam { 0%,100% { transform: translateY(0); } 50% { transform: translateY(calc(-9px * var(--motion-scale,1))); } }
-@keyframes kawaii-lamplight { 0%,100% { opacity: .025; } 50% { opacity: .065; } }
-@keyframes kawaii-petal { 0%,70%,100% { opacity: 0; transform: translate(0,0) rotate(0); } 75% { opacity: .35; } 96% { opacity: 0; transform: translate(25px,145px) rotate(80deg); } }
+@keyframes kawaii-steam { 0%,100% { transform: translateY(0); opacity: .12; } 50% { transform: translateY(calc(-20px * var(--motion-scale,1))); opacity: .28; } }
+@keyframes kawaii-lamplight { 0%,100% { opacity: .07; } 50% { opacity: .19; } }
+@keyframes kawaii-petal { 0%,70%,100% { opacity: 0; transform: translate(0,0) rotate(0); } 75% { opacity: .6; } 96% { opacity: 0; transform: translate(45px,190px) rotate(95deg); } }
 @media(max-width:600px) {
   /* Keep the foreground mug on the right; the SVG shares this exact crop. */
   :root[data-theme="kawaii-cafe"] .kawaii-scene { left: calc((100% - var(--scene-width)) * .7); }

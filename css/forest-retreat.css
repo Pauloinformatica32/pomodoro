@@ -49,19 +49,19 @@
 .appearance-card[data-theme-id="forest-retreat"] :is(.preview-timer,.preview-tasks) { background: #20332399; border-color: #b8df9570; }
 
 /* A few outdoor motes and tiny leaves; no motion or warping of the camera/art. */
-.forest-sunlight { opacity: .08; animation: forest-sunlight 18s ease-in-out infinite; }
-.forest-pollen { opacity: .3; animation: forest-pollen 18s ease-in-out infinite alternate; }
+.forest-sunlight { opacity: .18; animation: forest-sunlight 13s ease-in-out infinite; }
+.forest-pollen { opacity: .55; animation: forest-pollen 13s ease-in-out infinite alternate; }
 .forest-pollen-b { animation-delay: -9s; animation-duration: 23s; }
-.forest-reflections { opacity: .14; animation: forest-reflections 9s ease-in-out infinite; }
-.forest-leaf { opacity: 0; transform-box: fill-box; transform-origin: center; animation: forest-leaf 35s ease-in-out infinite; }
+.forest-reflections { opacity: .26; animation: forest-reflections 7s ease-in-out infinite; }
+.forest-leaf { opacity: 0; transform-box: fill-box; transform-origin: center; animation: forest-leaf 27s ease-in-out infinite; }
 .forest-leaf-b { animation-delay: -17s; animation-duration: 43s; }
 :root[data-environment-intensity="low"] :is(.forest-pollen,.forest-reflections) { opacity: .12; animation-duration: 28s; }
 :root[data-environment-intensity="low"] .forest-leaf-b { display: none; }
 :root[data-environment-intensity="low"] .forest-leaf-a { animation-duration: 55s; }
-@keyframes forest-sunlight { 0%,100% { opacity: .03; } 50% { opacity: .12; } }
-@keyframes forest-pollen { from { transform: translate(0,0); } to { transform: translate(-10px,-18px); } }
-@keyframes forest-reflections { 0%,100% { transform: translateX(-2px); opacity: .06; } 50% { transform: translateX(3px); opacity: .22; } }
-@keyframes forest-leaf { 0%,74%,100% { opacity: 0; transform: translate(0,0) rotate(0); } 77% { opacity: .35; } 95% { opacity: 0; transform: translate(-35px,180px) rotate(95deg); } }
+@keyframes forest-sunlight { 0%,100% { opacity: .08; } 50% { opacity: .27; } }
+@keyframes forest-pollen { from { transform: translate(0,0); } to { transform: translate(-26px,-40px); } }
+@keyframes forest-reflections { 0%,100% { transform: translateX(-7px); opacity: .14; } 50% { transform: translateX(9px); opacity: .4; } }
+@keyframes forest-leaf { 0%,74%,100% { opacity: 0; transform: translate(0,0) rotate(0); } 77% { opacity: .6; } 95% { opacity: 0; transform: translate(-60px,230px) rotate(110deg); } }
 @media(max-width:600px) {
   /* Favor the stream and mug in portrait, using the same crop for every effect. */
   :root[data-theme="forest-retreat"] .forest-scene { left: calc((100% - var(--scene-width)) * .65); }

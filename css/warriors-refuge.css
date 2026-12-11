@@ -42,17 +42,17 @@
 .appearance-dialog[open] .appearance-card[data-theme-id="warriors-refuge"] .theme-preview { background: linear-gradient(#080d1210,#080d1220),url('../assets/themes/warriors-refuge/thumbnail.webp') center 65% / cover; }
 .appearance-card[data-theme-id="warriors-refuge"] :is(.preview-timer,.preview-tasks) { background: #172326bf; color: #f0d5ab; border-color: #a17b4b80; }
 /* Small, artwork-aligned effects. No cartoon flame is added to the scene. */
-.warriors-firelight { opacity: .065; animation: refuge-firelight 13s ease-in-out infinite; }
-.warriors-ember { opacity: 0; animation: refuge-ember 12s ease-out infinite; }
+.warriors-firelight { opacity: .14; animation: refuge-firelight 9s ease-in-out infinite; }
+.warriors-ember { opacity: 0; animation: refuge-ember 9s ease-out infinite; }
 .warriors-ember-b { animation-delay: -4s; animation-duration: 15s; }
 .warriors-ember-c { animation-delay: -8s; animation-duration: 18s; }
-.warriors-firefly,.warriors-hud-firefly { opacity: .25; animation: refuge-firefly 19s ease-in-out infinite alternate; }
+.warriors-firefly,.warriors-hud-firefly { opacity: .48; animation: refuge-firefly 14s ease-in-out infinite alternate; }
 .warriors-firefly-b,.warriors-hud-firefly-b { animation-delay: -8s; animation-duration: 27s; }
 .warriors-firefly-c { animation-delay: -13s; }
-.warriors-mist { opacity: .14; animation: refuge-mist 38s ease-in-out infinite alternate; }
-.warriors-reflections { opacity: .08; animation: refuge-reflections 17s ease-in-out infinite; }
-.warriors-groundlight { opacity: .06; animation: refuge-reflections 21s ease-in-out infinite; }
-.warriors-steam { opacity: .07; animation: refuge-steam 15s ease-in-out infinite; }
+.warriors-mist { opacity: .26; animation: refuge-mist 28s ease-in-out infinite alternate; }
+.warriors-reflections { opacity: .17; animation: refuge-reflections 12s ease-in-out infinite; }
+.warriors-groundlight { opacity: .13; animation: refuge-reflections 15s ease-in-out infinite; }
+.warriors-steam { opacity: .15; animation: refuge-steam 11s ease-in-out infinite; }
 .warriors-hud-flame { transform-origin: 150px 262px; animation: refuge-hud-flame 4.3s ease-in-out infinite; }
 .warriors-hud-ember { opacity: 0; animation: refuge-hud-ember 7s ease-out infinite; }
 .warriors-hud-ember-b { animation-delay: -3.5s; }
@@ -60,12 +60,12 @@
 :root[data-environment-intensity="low"] .warriors-ember { animation-duration: 21s; }
 :root[data-environment-intensity="low"] .warriors-steam { opacity: .035; animation-duration: 24s; }
 :root[data-environment-intensity="low"] .warriors-mist { opacity: .08; animation-duration: 52s; }
-@keyframes refuge-firelight { 0%,100% { opacity: .035; } 27% { opacity: .065; } 56% { opacity: .045; } 79% { opacity: .075; } }
-@keyframes refuge-ember { 0%,100% { opacity: 0; transform: translate(0,0); } 15% { opacity: .4; } 80% { opacity: .1; transform: translate(calc(14px * var(--motion-scale,1)),calc(-110px * var(--motion-scale,1))); } }
-@keyframes refuge-firefly { 0% { opacity: .12; transform: translate(0,0); } 48% { opacity: .4; } 100% { opacity: .18; transform: translate(calc(10px * var(--motion-scale,1)),calc(-7px * var(--motion-scale,1))); } }
-@keyframes refuge-mist { from { transform: translateX(0); } to { transform: translateX(calc(16px * var(--motion-scale,1))); } }
-@keyframes refuge-reflections { 0%,100% { opacity: .035; } 50% { opacity: .09; } }
-@keyframes refuge-steam { 0%,100% { transform: translateY(0); } 50% { transform: translateY(calc(-8px * var(--motion-scale,1))); } }
+@keyframes refuge-firelight { 0%,100% { opacity: .09; } 27% { opacity: .17; } 56% { opacity: .11; } 79% { opacity: .2; } }
+@keyframes refuge-ember { 0%,100% { opacity: 0; transform: translate(0,0); } 15% { opacity: .7; } 80% { opacity: .18; transform: translate(calc(22px * var(--motion-scale,1)),calc(-155px * var(--motion-scale,1))); } }
+@keyframes refuge-firefly { 0% { opacity: .28; transform: translate(0,0); } 48% { opacity: .7; } 100% { opacity: .34; transform: translate(calc(20px * var(--motion-scale,1)),calc(-15px * var(--motion-scale,1))); } }
+@keyframes refuge-mist { from { transform: translateX(0); } to { transform: translateX(calc(38px * var(--motion-scale,1))); } }
+@keyframes refuge-reflections { 0%,100% { opacity: .09; } 50% { opacity: .22; } }
+@keyframes refuge-steam { 0%,100% { transform: translateY(0); } 50% { transform: translateY(calc(-18px * var(--motion-scale,1))); } }
 @keyframes refuge-hud-flame { 0%,100% { transform: scaleY(.96); opacity: .65; } 33% { transform: scaleY(1.025); opacity: .8; } 71% { transform: scaleY(.985); opacity: .7; } }
 @keyframes refuge-hud-ember { 0%,100% { opacity: 0; transform: translateY(0); } 25% { opacity: .5; } 85% { opacity: 0; transform: translateY(-9px); } }
 @media(max-width:600px) {

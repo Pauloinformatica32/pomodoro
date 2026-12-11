@@ -44,19 +44,19 @@
 :root[data-theme="lunar-dreams"]:not([data-decorative-hud="false"]) .lunar-task-decoration { display:block; height:100px; margin-top:18px; color:#54cdeb; border-top:1px solid #54cdeb26; }
 .appearance-dialog[open] .appearance-card[data-theme-id="lunar-dreams"] .theme-preview { background:url('../assets/themes/lunar-dreams/Contemplação Cósmica Cyberpunk.webp') center / cover; }
 .appearance-card[data-theme-id="lunar-dreams"] :is(.preview-timer,.preview-tasks) { background:#18243eb3; color:#dfe7f7; border-color:#54cdeb66; }
-.lunar-orbiter { transform-origin:150px 150px; animation:lunar-orbit 90s linear infinite; }
-.lunar-star { opacity:.22; animation:lunar-twinkle 11s ease-in-out infinite alternate; }
+.lunar-orbiter { transform-origin:150px 150px; animation:lunar-orbit 62s linear infinite; }
+.lunar-star { opacity:.4; animation:lunar-twinkle 7s ease-in-out infinite alternate; }
 .lunar-star:nth-child(2n) { animation-delay:-7s; animation-duration:17s; }
 .lunar-star:nth-child(3n) { animation-delay:-12s; animation-duration:23s; }
-.lunar-nebula { opacity:.025; animation:lunar-breathe 37s ease-in-out infinite alternate; }
-.lunar-earthglow { opacity:.035; animation:lunar-breathe 29s ease-in-out infinite alternate; }
-.lunar-clothing { opacity:.08; animation:lunar-breathe 19s ease-in-out infinite alternate; }
+.lunar-nebula { opacity:.075; animation:lunar-breathe 26s ease-in-out infinite alternate; }
+.lunar-earthglow { opacity:.1; animation:lunar-breathe 21s ease-in-out infinite alternate; }
+.lunar-clothing { opacity:.17; animation:lunar-breathe 14s ease-in-out infinite alternate; }
 .lunar-shooting { opacity:0; animation:lunar-shoot 83s linear infinite; }
 :root[data-environment-intensity="low"] .lunar-shooting { display:none; }
 :root[data-environment-intensity="low"] :is(.lunar-nebula,.lunar-earthglow,.lunar-clothing) { animation-duration:49s; }
 :root:not([data-theme="lunar-dreams"]) :is(.lunar-scene,.lunar-timer-decoration,.lunar-task-decoration) * { animation-play-state:paused; }
 @keyframes lunar-orbit { to { transform:rotate(360deg); } }
-@keyframes lunar-twinkle { to { opacity:.6; } }
-@keyframes lunar-breathe { to { opacity:calc(.035 + .055 * var(--motion-scale,1)); } }
-@keyframes lunar-shoot { 0%,94%,96%,100% { opacity:0; transform:translate(0,0); } 94.2% { opacity:.35; } 95.8% { opacity:0; transform:translate(70px,36px); } }
+@keyframes lunar-twinkle { to { opacity:.88; } }
+@keyframes lunar-breathe { to { opacity:calc(.1 + .1 * var(--motion-scale,1)); } }
+@keyframes lunar-shoot { 0%,92%,97%,100% { opacity:0; transform:translate(0,0); } 92.7% { opacity:.65; } 96.4% { opacity:0; transform:translate(115px,58px); } }
 @media(forced-colors:active) { .lunar-timer-decoration,.lunar-task-decoration { display:none!important; } }
