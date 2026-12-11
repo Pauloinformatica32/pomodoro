@@ -1,0 +1,504 @@
+/* Personalização: wallpaper próprio (imagem, GIF ou vídeo) e player de
+   música com playlist. Arquivos do usuário ficam no IndexedDB deste
+   navegador (nada é enviado para servidor nenhum); ajustes leves ficam no
+   localStorage. Sem IndexedDB, tudo continua funcionando só na sessão. */
+(() => {
+  const t = (key, values) => window.PomodoroI18n?.t(key, values) ?? key;
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- IndexedDB mínimo (promises) ---------- */
+  const DB_NAME = 'pomodoro-personalization';
+  let dbPromise = null;
+  function openDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('no-indexeddb'));
+    if (!dbPromise) {
+      dbPromise = new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains('media')) db.createObjectStore('media');
+          if (!db.objectStoreNames.contains('tracks')) {
+            db.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    return dbPromise;
+  }
+  async function idb(store, mode, run) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(store, mode);
+      const request = run(tx.objectStore(store));
+      tx.oncomplete = () => resolve(request?.result);
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+  const idbGet = (store, key) => idb(store, 'readonly', (s) => s.get(key));
+  const idbGetAll = (store) => idb(store, 'readonly', (s) => s.getAll());
+  const idbPut = (store, value, key) => idb(store, 'readwrite', (s) => (key === undefined ? s.put(value) : s.put(value, key)));
+  const idbDelete = (store, key) => idb(store, 'readwrite', (s) => s.delete(key));
+  const idbClear = (store) => idb(store, 'readwrite', (s) => s.clear());
+
+  function readSettings(key, fallback) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key));
+      return parsed && typeof parsed === 'object' ? { ...fallback, ...parsed } : { ...fallback };
+    } catch {
+      return { ...fallback };
+    }
+  }
+  function saveSettings(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* sessão continua */ }
+  }
+
+  /* ---------- Wallpaper personalizado ---------- */
+  const WALLPAPER_KEY = 'pomodoro.customWallpaper.v1';
+  const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
+  const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
+  const layer = $('customWallpaper');
+  const wallpaper = {
+    settings: readSettings(WALLPAPER_KEY, { enabled: false, dim: 25, blur: 0, source: null, url: '', kind: null, name: '' }),
+    objectUrl: null,
+    media: null,
+  };
+
+  function wallpaperStatus(key, values) {
+    const node = $('wallpaperStatus');
+    if (node) node.textContent = key ? t(key, values) : '';
+  }
+  function wallpaperError(key) {
+    const node = $('wallpaperError');
+    if (!node) return;
+    node.hidden = !key;
+    node.textContent = key ? t(key) : '';
+  }
+  function saveWallpaperSettings() { saveSettings(WALLPAPER_KEY, wallpaper.settings); }
+
+  function videoShouldPlay() {
+    return wallpaper.settings.enabled
+      && !document.hidden
+      && !reducedMotion.matches
+      && root.dataset.environmentIntensity !== 'off'
+      && root.dataset.ambientIntensity !== 'off';
+  }
+  function syncWallpaperVideo() {
+    if (wallpaper.media?.tagName !== 'VIDEO') return;
+    if (videoShouldPlay()) wallpaper.media.play().catch(() => {});
+    else wallpaper.media.pause();
+  }
+
+  function applyWallpaperMedia(kind, src, name) {
+    layer.querySelector('.custom-wallpaper-media')?.remove();
+    const media = document.createElement(kind === 'video' ? 'video' : 'img');
+    media.className = 'custom-wallpaper-media';
+    media.src = src;
+    if (kind === 'video') {
+      media.muted = true;
+      media.loop = true;
+      media.playsInline = true;
+      media.preload = 'auto';
+      media.setAttribute('aria-hidden', 'true');
+    } else {
+      media.alt = '';
+      media.setAttribute('aria-hidden', 'true');
+    }
+    layer.prepend(media);
+    wallpaper.media = media;
+    wallpaper.settings.kind = kind;
+    wallpaper.settings.name = name;
+    refreshWallpaperVisibility();
+    syncWallpaperVideo();
+  }
+
+  function refreshWallpaperVisibility() {
+    const active = Boolean(wallpaper.settings.enabled && wallpaper.media);
+    layer.hidden = !active;
+    root.dataset.customWallpaper = String(active);
+    layer.style.setProperty('--custom-wallpaper-dim', String(wallpaper.settings.dim / 100));
+    layer.style.setProperty('--custom-wallpaper-blur', `${wallpaper.settings.blur}px`);
+    const toggle = $('wallpaperEnabled');
+    if (toggle) {
+      toggle.checked = wallpaper.settings.enabled;
+      toggle.disabled = !wallpaper.media;
+    }
+    const remove = $('wallpaperRemove');
+    if (remove) remove.disabled = !wallpaper.media && !wallpaper.settings.source;
+    if (!wallpaper.media) wallpaperStatus('wallpaper.none');
+    else if (!$('wallpaperStatus').textContent) wallpaperStatus('wallpaper.current', { name: wallpaper.settings.name });
+  }
+
+  async function chooseWallpaperFile(file) {
+    wallpaperError(null);
+    const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+    const isImage = file.type.startsWith('image/');
+    if (!isVideo && !isImage) { wallpaperError('wallpaper.invalidType'); return; }
+    if (file.size > (isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) { wallpaperError('wallpaper.tooLarge'); return; }
+    let stored = true;
+    try {
+      await idbPut('media', { blob: file, type: file.type, name: file.name, kind: isVideo ? 'video' : 'image' }, 'wallpaper');
+    } catch { stored = false; }
+    if (wallpaper.objectUrl) URL.revokeObjectURL(wallpaper.objectUrl);
+    wallpaper.objectUrl = URL.createObjectURL(file);
+    wallpaper.settings = { ...wallpaper.settings, enabled: true, source: 'file', url: '' };
+    applyWallpaperMedia(isVideo ? 'video' : 'image', wallpaper.objectUrl, file.name);
+    saveWallpaperSettings();
+    wallpaperStatus(stored ? 'wallpaper.saved' : 'wallpaper.sessionOnly');
+  }
+
+  function applyWallpaperUrl() {
+    wallpaperError(null);
+    const raw = $('wallpaperUrl').value.trim();
+    let url;
+    try { url = new URL(raw); } catch { wallpaperError('wallpaper.invalidUrl'); return; }
+    if (!['http:', 'https:'].includes(url.protocol)) { wallpaperError('wallpaper.invalidUrl'); return; }
+    const kind = /\.(mp4|webm|mov)$/i.test(url.pathname) ? 'video' : 'image';
+    if (wallpaper.objectUrl) { URL.revokeObjectURL(wallpaper.objectUrl); wallpaper.objectUrl = null; }
+    wallpaper.settings = { ...wallpaper.settings, enabled: true, source: 'url', url: url.href };
+    applyWallpaperMedia(kind, url.href, url.hostname + url.pathname);
+    saveWallpaperSettings();
+    wallpaperStatus('wallpaper.saved');
+    if (wallpaper.media.tagName === 'IMG') {
+      wallpaper.media.addEventListener('error', () => wallpaperError('wallpaper.error'), { once: true });
+    }
+  }
+
+  async function removeWallpaper() {
+    wallpaperError(null);
+    try { await idbDelete('media', 'wallpaper'); } catch { /* já não estava salvo */ }
+    if (wallpaper.objectUrl) { URL.revokeObjectURL(wallpaper.objectUrl); wallpaper.objectUrl = null; }
+    wallpaper.media?.remove();
+    wallpaper.media = null;
+    wallpaper.settings = { ...wallpaper.settings, enabled: false, source: null, url: '', kind: null, name: '' };
+    $('wallpaperUrl').value = '';
+    saveWallpaperSettings();
+    wallpaperStatus(null);
+    refreshWallpaperVisibility();
+  }
+
+  async function restoreWallpaper() {
+    const { source, url, kind, name } = wallpaper.settings;
+    $('wallpaperDim').value = wallpaper.settings.dim;
+    $('wallpaperDimValue').textContent = `${wallpaper.settings.dim}%`;
+    $('wallpaperBlur').value = wallpaper.settings.blur;
+    $('wallpaperBlurValue').textContent = `${wallpaper.settings.blur}px`;
+    if (source === 'url' && url) {
+      $('wallpaperUrl').value = url;
+      applyWallpaperMedia(kind === 'video' ? 'video' : 'image', url, name || url);
+      wallpaperStatus('wallpaper.current', { name: wallpaper.settings.name });
+    } else if (source === 'file') {
+      try {
+        const saved = await idbGet('media', 'wallpaper');
+        if (saved?.blob) {
+          wallpaper.objectUrl = URL.createObjectURL(saved.blob);
+          applyWallpaperMedia(saved.kind === 'video' ? 'video' : 'image', wallpaper.objectUrl, saved.name || name);
+          wallpaperStatus('wallpaper.current', { name: wallpaper.settings.name });
+        }
+      } catch { /* sem armazenamento: segue sem wallpaper */ }
+    }
+    refreshWallpaperVisibility();
+  }
+
+  function initWallpaper() {
+    if (!layer) return;
+    $('wallpaperChoose').addEventListener('click', () => $('wallpaperFile').click());
+    $('wallpaperFile').addEventListener('change', (event) => {
+      const [file] = event.target.files;
+      event.target.value = '';
+      if (file) chooseWallpaperFile(file);
+    });
+    $('wallpaperApplyUrl').addEventListener('click', applyWallpaperUrl);
+    $('wallpaperUrl').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') { event.preventDefault(); applyWallpaperUrl(); }
+    });
+    $('wallpaperEnabled').addEventListener('change', (event) => {
+      wallpaper.settings.enabled = event.target.checked;
+      saveWallpaperSettings();
+      refreshWallpaperVisibility();
+      syncWallpaperVideo();
+    });
+    $('wallpaperDim').addEventListener('input', (event) => {
+      wallpaper.settings.dim = Number(event.target.value);
+      $('wallpaperDimValue').textContent = `${wallpaper.settings.dim}%`;
+      saveWallpaperSettings();
+      refreshWallpaperVisibility();
+    });
+    $('wallpaperBlur').addEventListener('input', (event) => {
+      wallpaper.settings.blur = Number(event.target.value);
+      $('wallpaperBlurValue').textContent = `${wallpaper.settings.blur}px`;
+      saveWallpaperSettings();
+      refreshWallpaperVisibility();
+    });
+    $('wallpaperRemove').addEventListener('click', removeWallpaper);
+    document.addEventListener('visibilitychange', syncWallpaperVideo);
+    reducedMotion.addEventListener?.('change', syncWallpaperVideo);
+    /* Desligar as animações do tema também pausa o vídeo de fundo. */
+    new MutationObserver(syncWallpaperVideo).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-environment-intensity', 'data-ambient-intensity'],
+    });
+    restoreWallpaper();
+  }
+
+  /* ---------- Player de música ---------- */
+  const MUSIC_KEY = 'pomodoro.musicPlayer.v1';
+  const MAX_TRACK_BYTES = 50 * 1024 * 1024;
+  const audio = new Audio();
+  audio.preload = 'metadata';
+  const music = {
+    settings: readSettings(MUSIC_KEY, { volume: 80, shuffle: false, repeat: false }),
+    tracks: [],
+    currentIndex: -1,
+    currentObjectUrl: null,
+    seeking: false,
+  };
+
+  function musicStatus(key) {
+    const node = $('musicStatus');
+    if (node) node.textContent = key ? t(key) : '';
+  }
+  function saveMusicSettings() { saveSettings(MUSIC_KEY, music.settings); }
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const total = Math.floor(seconds);
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function renderPlaylist() {
+    const list = $('musicList');
+    list.replaceChildren();
+    music.tracks.forEach((track, index) => {
+      const item = document.createElement('li');
+      item.className = `music-track${index === music.currentIndex ? ' is-current' : ''}`;
+      const name = document.createElement('button');
+      name.type = 'button';
+      name.className = 'music-track-name';
+      name.textContent = `${index === music.currentIndex && !audio.paused ? '♪ ' : ''}${track.name}`;
+      name.addEventListener('click', () => playTrack(index));
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'music-track-remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', t('music.removeTrack', { name: track.name }));
+      remove.addEventListener('click', () => removeTrack(index));
+      item.append(name, remove);
+      list.append(item);
+    });
+    $('musicEmpty').hidden = music.tracks.length > 0;
+    $('musicClear').disabled = music.tracks.length === 0;
+    $('musicNow').textContent = music.currentIndex >= 0
+      ? music.tracks[music.currentIndex].name
+      : t('music.none');
+    updatePlayButton();
+  }
+
+  function updatePlayButton() {
+    const button = $('musicPlay');
+    const playing = !audio.paused && music.currentIndex >= 0;
+    button.textContent = playing ? '⏸' : '▶';
+    button.setAttribute('aria-label', t(playing ? 'music.pause' : 'music.play'));
+    button.disabled = music.tracks.length === 0;
+    $('musicPrev').disabled = music.tracks.length === 0;
+    $('musicNext').disabled = music.tracks.length === 0;
+  }
+
+  function setMediaSession(track) {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: 'Pomodoro Timer' });
+    navigator.mediaSession.setActionHandler('play', () => audio.play().catch(() => {}));
+    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    navigator.mediaSession.setActionHandler('previoustrack', () => stepTrack(-1));
+    navigator.mediaSession.setActionHandler('nexttrack', () => stepTrack(1));
+  }
+
+  async function playTrack(index) {
+    const track = music.tracks[index];
+    if (!track) return;
+    musicStatus(null);
+    if (music.currentObjectUrl) { URL.revokeObjectURL(music.currentObjectUrl); music.currentObjectUrl = null; }
+    if (track.blob) {
+      music.currentObjectUrl = URL.createObjectURL(track.blob);
+      audio.src = music.currentObjectUrl;
+    } else if (track.url) {
+      audio.src = track.url;
+    }
+    music.currentIndex = index;
+    audio.volume = music.settings.volume / 100;
+    try {
+      await audio.play();
+      setMediaSession(track);
+    } catch {
+      musicStatus('music.error');
+    }
+    renderPlaylist();
+  }
+
+  function stepTrack(direction, { fromEnded = false } = {}) {
+    if (!music.tracks.length) return;
+    if (music.settings.shuffle && music.tracks.length > 1) {
+      let next = music.currentIndex;
+      while (next === music.currentIndex) next = Math.floor(Math.random() * music.tracks.length);
+      playTrack(next);
+      return;
+    }
+    let next = music.currentIndex + direction;
+    if (next >= music.tracks.length) {
+      if (!music.settings.repeat && fromEnded) {
+        music.currentIndex = -1;
+        renderPlaylist();
+        return;
+      }
+      next = 0;
+    }
+    if (next < 0) next = music.tracks.length - 1;
+    playTrack(next);
+  }
+
+  async function addTracks(files) {
+    musicStatus(null);
+    let invalid = false;
+    let tooLarge = false;
+    let sessionOnly = false;
+    for (const file of files) {
+      const isAudio = file.type.startsWith('audio/') || /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|webm)$/i.test(file.name);
+      if (!isAudio) { invalid = true; continue; }
+      if (file.size > MAX_TRACK_BYTES) { tooLarge = true; continue; }
+      const track = { name: file.name, type: file.type, blob: file, addedAt: Date.now() };
+      try {
+        track.id = await idbPut('tracks', track);
+      } catch {
+        sessionOnly = true;
+        track.id = `session-${Date.now()}-${Math.random()}`;
+        track.url = URL.createObjectURL(file);
+        delete track.blob;
+      }
+      music.tracks.push(track);
+    }
+    renderPlaylist();
+    if (invalid) musicStatus('music.invalidType');
+    else if (tooLarge) musicStatus('music.tooLarge');
+    else if (sessionOnly) musicStatus('music.sessionOnly');
+  }
+
+  async function removeTrack(index) {
+    const [track] = music.tracks.splice(index, 1);
+    if (!track) return;
+    if (typeof track.id === 'number') {
+      try { await idbDelete('tracks', track.id); } catch { /* já removida */ }
+    }
+    if (index === music.currentIndex) {
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+      music.currentIndex = -1;
+      $('musicSeek').value = 0;
+      $('musicCurrentTime').textContent = '0:00';
+      $('musicDuration').textContent = '0:00';
+    } else if (index < music.currentIndex) {
+      music.currentIndex -= 1;
+    }
+    renderPlaylist();
+  }
+
+  async function clearTracks() {
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    music.tracks = [];
+    music.currentIndex = -1;
+    try { await idbClear('tracks'); } catch { /* sessão apenas */ }
+    renderPlaylist();
+  }
+
+  async function restoreTracks() {
+    try {
+      const saved = await idbGetAll('tracks');
+      music.tracks = (saved || []).sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+    } catch {
+      music.tracks = [];
+    }
+    renderPlaylist();
+  }
+
+  function initMusic() {
+    if (!$('musicPanel')) return;
+    audio.volume = music.settings.volume / 100;
+    $('musicVolume').value = music.settings.volume;
+    $('musicVolumeValue').textContent = `${music.settings.volume}%`;
+    $('musicShuffle').setAttribute('aria-pressed', String(music.settings.shuffle));
+    $('musicRepeat').setAttribute('aria-pressed', String(music.settings.repeat));
+
+    $('musicAdd').addEventListener('click', () => $('musicFile').click());
+    $('musicFile').addEventListener('change', (event) => {
+      const files = [...event.target.files];
+      event.target.value = '';
+      if (files.length) addTracks(files);
+    });
+    $('musicClear').addEventListener('click', clearTracks);
+    $('musicPlay').addEventListener('click', () => {
+      if (music.currentIndex < 0) { playTrack(0); return; }
+      if (audio.paused) audio.play().catch(() => musicStatus('music.error'));
+      else audio.pause();
+    });
+    $('musicNext').addEventListener('click', () => stepTrack(1));
+    $('musicPrev').addEventListener('click', () => {
+      if (audio.currentTime > 3) { audio.currentTime = 0; return; }
+      stepTrack(-1);
+    });
+    $('musicShuffle').addEventListener('click', (event) => {
+      music.settings.shuffle = !music.settings.shuffle;
+      event.currentTarget.setAttribute('aria-pressed', String(music.settings.shuffle));
+      saveMusicSettings();
+    });
+    $('musicRepeat').addEventListener('click', (event) => {
+      music.settings.repeat = !music.settings.repeat;
+      event.currentTarget.setAttribute('aria-pressed', String(music.settings.repeat));
+      saveMusicSettings();
+    });
+    $('musicVolume').addEventListener('input', (event) => {
+      music.settings.volume = Number(event.target.value);
+      audio.volume = music.settings.volume / 100;
+      $('musicVolumeValue').textContent = `${music.settings.volume}%`;
+      saveMusicSettings();
+    });
+    const seek = $('musicSeek');
+    seek.addEventListener('input', () => {
+      music.seeking = true;
+      if (Number.isFinite(audio.duration)) {
+        $('musicCurrentTime').textContent = formatTime((seek.value / 1000) * audio.duration);
+      }
+    });
+    seek.addEventListener('change', () => {
+      if (Number.isFinite(audio.duration)) audio.currentTime = (seek.value / 1000) * audio.duration;
+      music.seeking = false;
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (!music.seeking && Number.isFinite(audio.duration) && audio.duration > 0) {
+        seek.value = Math.round((audio.currentTime / audio.duration) * 1000);
+      }
+      $('musicCurrentTime').textContent = formatTime(audio.currentTime);
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      $('musicDuration').textContent = formatTime(audio.duration);
+    });
+    audio.addEventListener('play', renderPlaylist);
+    audio.addEventListener('pause', updatePlayButton);
+    audio.addEventListener('ended', () => stepTrack(1, { fromEnded: true }));
+    audio.addEventListener('error', () => { if (music.currentIndex >= 0) musicStatus('music.error'); });
+    restoreTracks();
+  }
+
+  document.addEventListener('pomodoro:languagechange', () => {
+    refreshWallpaperVisibility();
+    if (wallpaper.media) wallpaperStatus('wallpaper.current', { name: wallpaper.settings.name });
+    renderPlaylist();
+  });
+
+  initWallpaper();
+  initMusic();
+})();

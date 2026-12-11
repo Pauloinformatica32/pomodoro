@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="./css/underwater-sanctuary.css" />
   <link rel="stylesheet" href="./css/interface.css" />
   <link rel="stylesheet" href="./css/ambient.css" />
+  <link rel="stylesheet" href="./css/personalization.css" />
 </head>
 <body>
   <!-- Each scene's wallpaper and effects share its native coordinate system.
@@ -226,6 +227,7 @@
     <div class="environment-dim"></div>
   </div>
   <div id="ambientPalette" aria-hidden="true" inert></div>
+  <div id="customWallpaper" aria-hidden="true" inert hidden><div class="custom-wallpaper-dim"></div></div>
   <div class="app">
     <aside class="sidebar theme-surface" data-i18n-aria-label="nav.label" aria-label="Primary navigation">
       <div class="sidebar-top">
@@ -405,6 +407,32 @@
           <div class="pomodoro-count"><span id="pomodoroCount">0</span><div><span data-i18n="progress.completed">Pomodoros completed</span><span data-i18n="progress.caption" class="count-caption">Today’s focused sessions</span></div></div>
           <div class="cycle-row"><span data-i18n="progress.cycle">Current cycle</span><div data-i18n-aria-label="progress.cycleLabel" class="dots" id="pomodoroDots" aria-label="Cycle progress"></div></div>
         </section>
+        <section id="musicPanel" class="music-panel panel" aria-labelledby="musicHeading">
+          <div class="panel-heading"><h2 data-i18n="music.heading" id="musicHeading">Música</h2><span aria-hidden="true">♪</span></div>
+          <p class="section-description" data-i18n="music.description"></p>
+          <p id="musicNow" class="music-now" role="status"></p>
+          <div class="music-progress">
+            <span id="musicCurrentTime">0:00</span>
+            <input id="musicSeek" type="range" min="0" max="1000" step="1" value="0" data-i18n-aria-label="music.seek" aria-label="Posição da música" />
+            <span id="musicDuration">0:00</span>
+          </div>
+          <div class="music-controls">
+            <button id="musicShuffle" class="ctrl-btn secondary" type="button" aria-pressed="false" data-i18n-title="music.shuffle" data-i18n-aria-label="music.shuffle" title="Aleatório" aria-label="Aleatório">⇄</button>
+            <button id="musicPrev" class="ctrl-btn secondary" type="button" data-i18n-title="music.previous" data-i18n-aria-label="music.previous" title="Música anterior" aria-label="Música anterior">⏮</button>
+            <button id="musicPlay" class="ctrl-btn primary music-play" type="button" aria-label="Tocar">▶</button>
+            <button id="musicNext" class="ctrl-btn secondary" type="button" data-i18n-title="music.next" data-i18n-aria-label="music.next" title="Próxima música" aria-label="Próxima música">⏭</button>
+            <button id="musicRepeat" class="ctrl-btn secondary" type="button" aria-pressed="false" data-i18n-title="music.repeat" data-i18n-aria-label="music.repeat" title="Repetir playlist" aria-label="Repetir playlist">↻</button>
+          </div>
+          <label class="timer-glow-control music-volume" for="musicVolume"><span data-i18n="music.volume"></span><output id="musicVolumeValue" for="musicVolume">80%</output><input id="musicVolume" type="range" min="0" max="100" step="1" value="80" /></label>
+          <div class="music-actions">
+            <button id="musicAdd" class="task-action" type="button" data-i18n="music.add"></button>
+            <input id="musicFile" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus" multiple aria-hidden="true" tabindex="-1" />
+            <button id="musicClear" class="task-action" type="button" data-i18n="music.clear"></button>
+          </div>
+          <p id="musicEmpty" class="music-empty" data-i18n="music.empty"></p>
+          <ul id="musicList" class="music-list"></ul>
+          <p id="musicStatus" class="music-status" role="status"></p>
+        </section>
       </aside>
     </main>
     <footer data-i18n="footer" class="footer theme-surface">A calmer way to get things done.</footer>
@@ -491,6 +519,25 @@
       <button id="environmentReset" type="button" class="task-action" data-i18n="environment.reset"></button>
       <p id="environmentError" class="appearance-error" role="status" hidden data-i18n="environment.error"></p>
     </section>
+    <section id="wallpaperControls" class="wallpaper-controls" aria-labelledby="wallpaperTitle">
+      <h3 id="wallpaperTitle" data-i18n="wallpaper.heading"></h3>
+      <p class="section-description" data-i18n="wallpaper.description"></p>
+      <div class="wallpaper-actions">
+        <button id="wallpaperChoose" class="task-action" type="button" data-i18n="wallpaper.choose"></button>
+        <input id="wallpaperFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.gif,.mp4,.webm,.mov" aria-hidden="true" tabindex="-1" />
+        <button id="wallpaperRemove" class="task-action" type="button" data-i18n="wallpaper.remove"></button>
+      </div>
+      <label class="section-description" for="wallpaperUrl" data-i18n="wallpaper.urlLabel"></label>
+      <div class="wallpaper-url-row">
+        <input id="wallpaperUrl" type="url" inputmode="url" autocomplete="off" data-i18n-placeholder="wallpaper.urlPlaceholder" placeholder="https://exemplo.com/meu-fundo.mp4" />
+        <button id="wallpaperApplyUrl" class="task-action" type="button" data-i18n="wallpaper.applyUrl"></button>
+      </div>
+      <label class="setting-row switch-row"><span data-i18n="wallpaper.enabled"></span><input id="wallpaperEnabled" type="checkbox" role="switch" /></label>
+      <label class="timer-glow-control" for="wallpaperDim"><span data-i18n="wallpaper.dim"></span><output id="wallpaperDimValue" for="wallpaperDim">25%</output><input id="wallpaperDim" type="range" min="0" max="80" step="1" value="25" /></label>
+      <label class="timer-glow-control" for="wallpaperBlur"><span data-i18n="wallpaper.blur"></span><output id="wallpaperBlurValue" for="wallpaperBlur">0px</output><input id="wallpaperBlur" type="range" min="0" max="20" step="1" value="0" /></label>
+      <p id="wallpaperStatus" class="wallpaper-status" role="status"></p>
+      <p id="wallpaperError" class="appearance-error" role="status" hidden></p>
+    </section>
     <section class="timer-appearance" aria-labelledby="timerColorsTitle">
       <h3 id="timerColorsTitle" data-i18n="timerAppearance.heading"></h3>
       <p class="section-description" data-i18n="timerAppearance.description"></p>
@@ -547,5 +594,6 @@
   <script src="./js/method-ui.js"></script>
   <script src="./js/analytics.js"></script>
   <script src="./js/navigation.js"></script>
+  <script src="./js/personalization.js"></script>
 </body>
 </html>

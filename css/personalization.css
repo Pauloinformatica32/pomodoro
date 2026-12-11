@@ -1,0 +1,105 @@
+/* Personalização: wallpaper próprio (imagem/GIF/vídeo) e player de música.
+   Camada de fundo fica acima das cenas do tema e abaixo do app. */
+
+#customWallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg, #0b101b);
+}
+#customWallpaper[hidden] { display: none; }
+.custom-wallpaper-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Escala leve evita bordas claras quando o desfoque está ativo. */
+  transform: scale(1.04);
+  filter: blur(var(--custom-wallpaper-blur, 0px));
+}
+.custom-wallpaper-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--custom-wallpaper-dim, .25);
+}
+/* Com wallpaper próprio ativo, as cenas/ambiente do tema saem de cena:
+   um fundo só, sem gasto de animação escondida atrás dele. */
+:root[data-custom-wallpaper="true"] #immersiveEnvironment,
+:root[data-custom-wallpaper="true"] #ambientPalette { display: none !important; }
+
+.wallpaper-controls { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 16px; }
+.wallpaper-controls h3 { margin: 0 0 8px; font-size: 16px; }
+.wallpaper-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.wallpaper-url-row { display: flex; gap: 8px; margin: 12px 0; }
+.wallpaper-url-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.wallpaper-status { color: var(--text-dim); font-size: 13px; overflow-wrap: anywhere; }
+.wallpaper-controls input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Player de música */
+.music-panel { padding: clamp(17px, 1.8vw, 25px); }
+.music-now {
+  margin: 10px 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.music-controls { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 4px; }
+.music-controls .ctrl-btn.secondary { font-size: 17px; }
+.music-controls .music-play { min-width: 64px; min-height: 52px; padding: 10px 18px; font-size: 19px; }
+.music-controls .ctrl-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.music-progress { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; font-size: 12px; color: var(--text-dim); }
+.music-progress input { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.music-volume { margin: 4px 0; }
+.music-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.music-actions input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.music-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+.music-track { display: flex; align-items: center; gap: 8px; }
+.music-track-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.music-track-name:hover { color: var(--text); }
+.music-track.is-current .music-track-name { color: var(--accent); border-color: var(--accent); }
+.music-track-remove {
+  flex-shrink: 0;
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+.music-track-remove:hover { color: var(--danger, #e0655f); }
+.music-empty, .music-status { color: var(--text-dim); font-size: 13px; }
+
+@media (max-width: 600px) {
+  .wallpaper-url-row { flex-direction: column; }
+}
