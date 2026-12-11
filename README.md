@@ -1,4 +1,26 @@
-# Pomodoro Timer
+# Pomodoro Timer — versão personalizada (trabalho do curso)
+
+> **Projeto original:** [Pomodoro Timer](https://github.com/roitonen/pomodoro), de **roitonen** (licença MIT).
+> Este repositório é um fork feito para o trabalho prático do curso, com as modificações abaixo.
+>
+> **Site publicado:** https://pauloinformatica32.github.io/pomodoro/
+
+## Modificações realizadas neste fork
+
+**Funcionais**
+- Tradução e interface em português (pt-BR), inglês e espanhol, com troca instantânea de idioma.
+- Controles do ambiente por tema: opacidade dos painéis, escurecimento e desfoque do fundo.
+- Player minimizável e reguladores padronizados em toda a interface.
+
+**Visuais**
+- Sistema de temas expandido (18 temas, incluindo 8 temas especiais/imersivos com cenários ilustrados).
+- Animações dos temas especiais mais vivas: a cena inteira "respira" com zoom/deslocamento suaves e os efeitos (chuva, vapor, vaga-lumes, bolhas etc.) ficaram mais visíveis, com intensidade ajustável e respeito à preferência de movimento reduzido do sistema.
+
+**Funcionalidades novas**
+- **Wallpaper personalizado:** imagem, GIF ou vídeo do próprio usuário (arquivo ou link direto) como fundo, com escurecimento, desfoque, encaixe na tela (preencher ou mostrar inteiro com fundo desfocado) e salvamento no navegador.
+- **Player de música:** playlist com arquivos do usuário salva no navegador (tocar/pausar, anterior/próxima, aleatório, repetir, volume) e sons/trilhas gerados no próprio navegador (lo-fi, jazz suave, chuva, oceano, lareira e ruído marrom), sem arquivos de áudio de terceiros.
+
+---
 
 A simple Pomodoro timer made just for fun and as a small GitHub project.
 It is built with plain HTML, CSS, and JavaScript, with no frameworks, dependencies, or backend, so it can be easily hosted on GitHub Pages.
