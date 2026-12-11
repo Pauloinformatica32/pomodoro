@@ -816,4 +816,17 @@
 
   initWallpaper();
   initMusic();
+
+  /* Preenchimento dos reguladores padronizados: pinta todos (ambiente,
+     wallpaper, brilho, música) e acompanha qualquer mudança, inclusive
+     valores ajustados por botões de restaurar/tema. */
+  const paintAllRanges = () => {
+    document.querySelectorAll('input[type="range"]').forEach(paintRange);
+  };
+  paintAllRanges();
+  document.addEventListener('input', (event) => {
+    if (event.target.matches?.('input[type="range"]')) paintRange(event.target);
+  });
+  document.addEventListener('change', paintAllRanges);
+  document.addEventListener('click', () => setTimeout(paintAllRanges, 60));
 })();
