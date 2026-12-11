@@ -12,6 +12,10 @@
   // without innerHTML, including messages that contain a user's task name.
   const translations = {
     'pt-BR': {
+      'wallpaper.fit': 'Encaixe na tela',
+      'wallpaper.fitCover': 'Preencher a tela (corta as bordas)',
+      'wallpaper.fitContain': 'Mostrar inteiro (fundo desfocado)',
+      'wallpaper.errorLoad': 'Não consegui carregar esse link. Ele precisa apontar direto pro arquivo (terminar em .mp4, .webm, .gif ou .jpg) — link da página do Pinterest/Instagram não funciona. Baixe o vídeo e envie como arquivo.',
       'music.collapse': 'Minimizar player',
       'music.expand': 'Expandir player',
       'music.presets': 'Sons e trilhas do site',
@@ -604,6 +608,10 @@
       'notification.work': 'Hora de voltar ao trabalho 💪',
     },
     en: {
+      'wallpaper.fit': 'Screen fit',
+      'wallpaper.fitCover': 'Fill the screen (crops edges)',
+      'wallpaper.fitContain': 'Show the whole image (blurred backdrop)',
+      'wallpaper.errorLoad': 'Could not load that link. It must point directly to the file (ending in .mp4, .webm, .gif or .jpg) — a Pinterest/Instagram page link will not work. Download the video and add it as a file.',
       'music.collapse': 'Minimize player',
       'music.expand': 'Expand player',
       'music.presets': 'Built-in sounds and tracks',
@@ -1196,6 +1204,10 @@
       'notification.work': 'Time to get back to work 💪',
     },
     es: {
+      'wallpaper.fit': 'Ajuste a la pantalla',
+      'wallpaper.fitCover': 'Llenar la pantalla (recorta bordes)',
+      'wallpaper.fitContain': 'Mostrar entero (fondo desenfocado)',
+      'wallpaper.errorLoad': 'No pude cargar ese enlace. Debe apuntar directo al archivo (terminar en .mp4, .webm, .gif o .jpg); un enlace de página de Pinterest/Instagram no funciona. Descarga el video y súbelo como archivo.',
       'music.collapse': 'Minimizar reproductor',
       'music.expand': 'Expandir reproductor',
       'music.presets': 'Sonidos y pistas del sitio',

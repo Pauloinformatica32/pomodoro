@@ -63,7 +63,7 @@
   const MAX_VIDEO_BYTES = 100 * 1024 * 1024;
   const layer = $('customWallpaper');
   const wallpaper = {
-    settings: readSettings(WALLPAPER_KEY, { enabled: false, dim: 25, blur: 0, source: null, url: '', kind: null, name: '' }),
+    settings: readSettings(WALLPAPER_KEY, { enabled: false, dim: 25, blur: 0, fit: 'cover', source: null, url: '', kind: null, name: '' }),
     objectUrl: null,
     media: null,
   };
@@ -88,14 +88,28 @@
       && root.dataset.ambientIntensity !== 'off';
   }
   function syncWallpaperVideo() {
-    if (wallpaper.media?.tagName !== 'VIDEO') return;
-    if (videoShouldPlay()) wallpaper.media.play().catch(() => {});
-    else wallpaper.media.pause();
+    layer.querySelectorAll('video').forEach((video) => {
+      if (videoShouldPlay()) video.play().catch(() => {});
+      else video.pause();
+    });
   }
 
-  function applyWallpaperMedia(kind, src, name) {
-    layer.querySelector('.custom-wallpaper-media')?.remove();
+  function applyWallpaperMedia(kind, src, name, { fallback = false } = {}) {
+    layer.querySelectorAll('.custom-wallpaper-media, .custom-wallpaper-backdrop').forEach((node) => node.remove());
     const media = document.createElement(kind === 'video' ? 'video' : 'img');
+    media.addEventListener('error', () => {
+      if (wallpaper.media !== media) return;
+      // Link sem extensão pode ser vídeo disfarçado: tenta o outro formato
+      // uma vez antes de desistir, em vez de falhar em silêncio.
+      if (fallback && wallpaper.settings.source === 'url') {
+        applyWallpaperMedia(kind === 'video' ? 'image' : 'video', src, name);
+        return;
+      }
+      layer.querySelectorAll('.custom-wallpaper-media, .custom-wallpaper-backdrop').forEach((node) => node.remove());
+      wallpaper.media = null;
+      refreshWallpaperVisibility();
+      wallpaperError('wallpaper.errorLoad');
+    }, { once: true });
     media.className = 'custom-wallpaper-media';
     media.src = src;
     if (kind === 'video') {
@@ -108,7 +122,14 @@
       media.alt = '';
       media.setAttribute('aria-hidden', 'true');
     }
+    // Cópia desfocada atrás: no modo "mostrar inteiro" ela preenche as
+    // laterais (ex.: wallpaper de celular numa tela deitada) sem corte.
+    const backdrop = media.cloneNode();
+    backdrop.className = 'custom-wallpaper-backdrop';
+    if (kind === 'video') { backdrop.muted = true; backdrop.loop = true; backdrop.playsInline = true; }
+    backdrop.removeAttribute('id');
     layer.prepend(media);
+    layer.prepend(backdrop);
     wallpaper.media = media;
     wallpaper.settings.kind = kind;
     wallpaper.settings.name = name;
@@ -122,6 +143,7 @@
     root.dataset.customWallpaper = String(active);
     layer.style.setProperty('--custom-wallpaper-dim', String(wallpaper.settings.dim / 100));
     layer.style.setProperty('--custom-wallpaper-blur', `${wallpaper.settings.blur}px`);
+    layer.dataset.fit = wallpaper.settings.fit === 'contain' ? 'contain' : 'cover';
     const toggle = $('wallpaperEnabled');
     if (toggle) {
       toggle.checked = wallpaper.settings.enabled;
@@ -157,10 +179,14 @@
     let url;
     try { url = new URL(raw); } catch { wallpaperError('wallpaper.invalidUrl'); return; }
     if (!['http:', 'https:'].includes(url.protocol)) { wallpaperError('wallpaper.invalidUrl'); return; }
-    const kind = /\.(mp4|webm|mov)$/i.test(url.pathname) ? 'video' : 'image';
+    const looksVideo = /\.(mp4|webm|mov|m4v)$/i.test(url.pathname)
+      || /^(v|videos)\.pinimg\.com$/i.test(url.hostname)
+      || /\.mp4($|[?#])/i.test(url.href);
+    const looksImage = /\.(jpe?g|png|gif|webp|avif|svg)$/i.test(url.pathname);
+    const kind = looksVideo ? 'video' : 'image';
     if (wallpaper.objectUrl) { URL.revokeObjectURL(wallpaper.objectUrl); wallpaper.objectUrl = null; }
     wallpaper.settings = { ...wallpaper.settings, enabled: true, source: 'url', url: url.href };
-    applyWallpaperMedia(kind, url.href, url.hostname + url.pathname);
+    applyWallpaperMedia(kind, url.href, url.hostname + url.pathname, { fallback: !looksVideo && !looksImage });
     saveWallpaperSettings();
     wallpaperStatus('wallpaper.saved');
     if (wallpaper.media.tagName === 'IMG') {
@@ -183,6 +209,12 @@
 
   async function restoreWallpaper() {
     const { source, url, kind, name } = wallpaper.settings;
+    $('wallpaperFit').value = wallpaper.settings.fit === 'contain' ? 'contain' : 'cover';
+    $('wallpaperFit').addEventListener('change', (event) => {
+      wallpaper.settings.fit = event.target.value;
+      saveWallpaperSettings();
+      refreshWallpaperVisibility();
+    });
     $('wallpaperDim').value = wallpaper.settings.dim;
     $('wallpaperDimValue').textContent = `${wallpaper.settings.dim}%`;
     $('wallpaperBlur').value = wallpaper.settings.blur;

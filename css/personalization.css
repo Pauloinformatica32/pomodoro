@@ -222,3 +222,31 @@
 @media (prefers-reduced-motion: reduce) {
   .music-toggle, .music-preset, .music-controls .ctrl-btn { transition: none; }
 }
+
+/* Encaixe do wallpaper: preencher (corta) ou mostrar inteiro com fundo desfocado */
+.custom-wallpaper-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.15);
+  filter: blur(42px) brightness(.72) saturate(1.15);
+  display: none;
+}
+#customWallpaper[data-fit="contain"] .custom-wallpaper-backdrop { display: block; }
+#customWallpaper[data-fit="contain"] .custom-wallpaper-media {
+  object-fit: contain;
+  transform: none;
+}
+.wallpaper-fit-select {
+  max-width: 58%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
