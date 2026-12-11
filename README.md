@@ -4,6 +4,7 @@
 > Este repositório é um fork feito para o trabalho prático do curso, com as modificações abaixo.
 >
 > **Site publicado:** https://pauloinformatica32.github.io/pomodoro/
+> **Vídeo de apresentação:** https://drive.google.com/file/d/1_bhK4-897k6bMwAU4nF_Jc4NQ2bYkp4p/view?usp=drivesdk
 
 ## Modificações realizadas neste fork
 
